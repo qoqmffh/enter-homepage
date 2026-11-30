@@ -21,34 +21,66 @@
 .toc-body a:hover{ color:var(--hp-ink); }
 .toc-body a.is-current, .toc-body a.is-active{ color:var(--hp-accent-text); font-weight:700; border-left-color:var(--hp-accent); }
 
-/* 메뉴구조 개편 지시서(2026-11-27 오후) §A-3 — 정보마당 사이드 메뉴(5개 영역 전환).
-   읽을거리 페이지 전용 .toc-* 틀(위) 안에 끼워 넣어 1200px 이상은 같은 sticky
-   카드로, 1199 이하는 "정보마당 메뉴 ▾"/"이 페이지 목차 ▾" 접이식 둘로 보인다
-   (각자 다른 <details>라 따로 접고 펼 수 있음, @media(min-width:1200px)에서 둘 다
-   강제로 펼쳐지며 .article-toc 하나가 통째로 sticky돼 한 사이드바처럼 보인다). */
-.info-toc-brand{ display:block; background:var(--hp-ink); color:var(--hp-white); border-radius:var(--radius-btn); padding:10px 14px; font-size:14px; font-weight:700; margin-bottom:10px; }
-.info-toc-brand:hover{ background:var(--hp-grey); }
-.info-toc-group{ padding:8px 0; border-top:1px solid var(--hp-line); }
-.info-toc-group:first-of-type{ border-top:none; }
-.info-toc-group-label{ display:block; font-size:14px; font-weight:700; color:var(--hp-grey); padding:4px 0; }
-.info-toc-group-label:hover{ color:var(--hp-ink); }
-.info-toc-group.is-active .info-toc-group-label{ color:var(--hp-ink); }
-.info-toc-group-label.is-current{ color:var(--hp-accent-text); }
-.info-toc-chapters{ list-style:none; margin:4px 0 2px; padding:0; display:flex; flex-direction:column; gap:2px; }
-.info-toc-chapters a{ display:block; padding:6px 0 6px 10px; font-size:13.5px; color:var(--hp-grey); border-left:2px solid transparent; }
+/* 인트로일방향전환 지시서(2026-11-30) §B — 정보마당 사이드 메뉴를 상단 메가 메뉴의
+   정보마당 드롭다운(static/megamenu.css의 hp-mega-card·hp-mega-link)과 같은 토큰·
+   말투로 다시 만들었다. 검은 막대(이전 .info-toc-brand 배경)·▾ 삼각형·항목 구분선은
+   전부 뺐다 — 카드(흰 배경+테두리)와 간격만으로 구분한다("너무 성의 없다" 피드백,
+   2026-11-30). 1199 이하는 <details> 하나로 전부 접힌다(머리 줄은 "정보마당 · 현재
+   영역명 ▾"), @media(min-width:1200px)에서 강제로 펼쳐져 sticky 사이드바가 된다. */
+.info-toc-brand{
+  display:block; background:var(--hp-card-bg); border:1px solid var(--hp-card-border);
+  border-radius:var(--radius-card); padding:14px 16px; margin-bottom:20px;
+  transition:background-color .15s ease, border-color .15s ease;
+}
+.info-toc-brand:hover{ background:var(--hp-accent-tint); border-color:var(--hp-accent); }
+.info-toc-brand-title{ display:block; font-size:18px; font-weight:800; color:var(--hp-ink); letter-spacing:-.01em; }
+.info-toc-brand:hover .info-toc-brand-title,
+.info-toc-brand.is-current .info-toc-brand-title{ color:var(--hp-accent-text); }
+.info-toc-brand-sub{ display:block; font-size:13px; color:var(--hp-grey); margin-top:4px; }
+
+.info-toc-list{ display:flex; flex-direction:column; gap:14px; }
+/* 현재 영역만 왼쪽 3px 주황선 — 항상 자리를 띄워 두고(padding-left) 선 색만 켜서
+   켜질 때 글자가 옆으로 안 밀리게 한다. */
+.info-toc-group{ padding-left:13px; margin-left:-13px; border-left:3px solid transparent; }
+.info-toc-group.is-active{ border-left-color:var(--hp-accent); }
+.info-toc-group-label{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.info-toc-group-title{ font-size:16px; font-weight:800; color:var(--hp-ink); line-height:1.3; }
+.info-toc-group.is-active .info-toc-group-title,
+.info-toc-group-label.is-current .info-toc-group-title{ color:var(--hp-accent-text); }
+/* 마우스 올림: 상단 드롭다운과 같은 느낌으로 → 화살표가 살짝 밀려 나온다. */
+.info-toc-group-arrow{ font-size:14px; color:var(--hp-accent); opacity:0; transform:translateX(-4px); transition:opacity .15s ease, transform .15s ease; }
+.info-toc-group-label:hover .info-toc-group-arrow{ opacity:1; transform:translateX(0); }
+.info-toc-group-desc{ font-size:13px; color:var(--hp-grey); margin:4px 0 0; line-height:1.3; }
+
+/* 가이드 챕터 목록(현재 영역일 때만) — 왼쪽 2px 선은 유지하되 위 3px 영역선과
+   안 겹치게 더 안쪽(12px)에 둔다. */
+.info-toc-chapters{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:2px; }
+.info-toc-chapters a{ display:block; padding:6px 0 6px 12px; font-size:14px; color:var(--hp-grey); border-left:2px solid transparent; }
 .info-toc-chapters a:hover{ color:var(--hp-ink); }
 .info-toc-chapters a.is-current{ color:var(--hp-accent-text); font-weight:700; border-left-color:var(--hp-accent); }
 
+/* "이 페이지 목차"(caller) — 별도 박스가 아니라 목록 아래 24px 띄우고 얇은 선 하나 +
+   작은 라벨만. 안의 실제 링크 목록은 위 .toc-body a 공용 규칙을 쓰되 14px로 맞춘다. */
+.info-toc-page{ margin-top:24px; padding-top:16px; border-top:1px solid var(--hp-line); }
+.info-toc-page-label{ font-size:12px; font-weight:600; letter-spacing:.04em; color:var(--hp-grey); text-transform:uppercase; margin:0 0 10px; }
+.info-toc-page a{ font-size:14px; }
+
 @media (min-width:1200px){
-  .article-layout{ display:flex; align-items:flex-start; gap:40px; max-width:1040px; margin:0 auto; padding:0 20px; }
-  .article-layout--wide{ max-width:1480px; }
-  .article-toc{ position:sticky; top:96px; width:220px; flex:0 0 220px; margin-bottom:0; max-height:calc(100vh - 116px); overflow-y:auto; }
+  /* 인트로일방향전환 지시서(2026-11-30) §C — 사이드 메뉴·헤더 로고·본문 컨테이너
+     왼쪽 끝을 한 줄로 맞춘다. 전에는 이 컨테이너가 1040/1480px(제각각)이라 헤더
+     (.hp-header-inner·.hp-wrap, 둘 다 1200px+padding 0 20px)와 가운데 정렬 축이
+     달라 왼쪽 끝이 어긋났다 — 세 군데가 전부 같은 1200px/padding 20px를 쓰게
+     맞췄다(1280/1440/1920 각각 getBoundingClientRect().left 오차 1px 이내 확인,
+     2026-11-30). article-layout--wide는 이제 narrow와 같은 폭이라 사실상 제거해도
+     되지만, 호출부(sub_board.html 등)를 또 고치지 않으려고 클래스는 남겨 둔다. */
+  .article-layout, .article-layout--wide{ display:flex; align-items:flex-start; gap:40px; max-width:1200px; margin:0 auto; padding:0 40px; }
+  .article-toc{ position:sticky; top:100px; width:240px; flex:0 0 240px; margin-bottom:0; max-height:calc(100vh - 120px); overflow-y:auto; }
   .article-layout-main{ flex:1; min-width:0; }
-  /* 본문 최대폭만 조정(문단 폭은 그대로 720px 유지, §3 하지 말 것). sp-section/sp-proof는
-     이미 1200px라 폭은 안 바꾸고 가운데 정렬만 풀어 사이드바 옆에 붙인다. */
+  /* 본문 폭(가이드·블로그 글은 720px 문단 폭 그대로, §3 하지 말 것). FAQ·용어사전의
+     sp-section/sp-proof는 자기 max-width(1200px)보다 이 flex 칸(880px 안팎)이 항상
+     좁아서 어차피 꽉 채워진다 — 전엔 그 폭을 억지로 맞추려 margin만 풀었지만, 이제
+     컨테이너 자체가 좁아져 더 손댈 게 없다. */
   .article-layout-main .article-wrap{ max-width:720px; margin:0; padding:0; }
-  .article-layout--wide .article-layout-main .sp-section,
-  .article-layout--wide .article-layout-main .sp-proof{ max-width:1200px; margin:0; }
   /* 목차 클릭 이동 시 헤더에 안 가리게(§5 검증 항목). 헤더 실제 높이 76px + 여유. */
   .article-layout-main [id]{ scroll-margin-top:96px; }
   .toc-summary{ display:none; }

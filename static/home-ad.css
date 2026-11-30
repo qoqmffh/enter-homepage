@@ -25,18 +25,51 @@ html.ad-pending .hp-ad-stage{ display:block; }
 .hp-ad-canvas{ position:absolute; inset:0; z-index:1; display:block; width:100%; height:100%; opacity:0; transition:opacity 1s ease; }
 .hp-ad-stage--film .hp-ad-canvas{ opacity:1; }
 
-/* ---------- §B-4 끝 장면 도달 뒤: 고정(fixed)에서 문서 흐름(relative)으로 ----------
-   스크롤 잠금은 html.ad-pending 제거로 풀리지만, .hp-ad-stage 자신이 계속 position:fixed
-   라면 스크롤해도 화면에 안 움직인다 — 이 클래스가 붙으면 보통 블록처럼 100vh를 차지하며
-   흐름에 들어가 아래 #why가 바로 이어 붙는다(지시서 "인트로 화면이 위로 밀려 올라가고"). */
-.hp-ad-stage--settled{ display:block !important; position:relative; inset:auto; height:100vh; width:100%; z-index:1; }
-/* .hp-ad-txt·.hp-ad-end·.hp-ad-foot는 시안4 기준 position:fixed(뷰포트 기준) — 재생 중엔
-   무대 자체가 position:fixed라 상관없었지만, settled 뒤 무대가 position:relative로
-   문서 흐름에 들어가면 이 자식들만 뷰포트에 그대로 붙어 있어 스크롤해도 안 움직이고
-   아래 #why 위에 겹쳐 보인다(2026-11-27 확인) — settled일 땐 무대 기준 absolute로. */
-.hp-ad-stage--settled .hp-ad-txt,
-.hp-ad-stage--settled .hp-ad-end,
-.hp-ad-stage--settled .hp-ad-foot{ position:absolute; }
+/* ---------- 인트로일방향전환 지시서(2026-11-30) §A — 인트로는 늘 화면을 덮는 막 ----------
+   .hp-ad-stage는 settled 뒤에도 position:fixed를 벗어나지 않는다(문서 길이에 전혀 안
+   끼어든다 — 그래서 #why는 처음부터 scrollY 0 자리에 있다). --settled는 이제 순전히
+   "끝났다" 표시 CSS 클래스일 뿐(장면 막대·재생 조작 숨김, 다시 보기 버튼 표시) — 레이아웃을
+   바꾸지 않는다. 실제로 막이 사라지는 건 --exiting(아래)이 .hp-ad-stage를 밀어 올리고
+   난 뒤 JS가 display:none으로 완전히 치울 때뿐이다. */
+
+/* ---------- §A-2 전환(일방향) — "슈우웅" 올라가며 사라짐 ---------- */
+.hp-ad-stage--exiting{
+  transition:transform .7s cubic-bezier(.7,0,.2,1), filter .7s ease, opacity .7s ease;
+  transform:translateY(-100%) scale(.96);
+  filter:blur(6px);
+  opacity:.4;
+}
+/* #why는 처음부터 본문 그대로(검색 노출·JS 없을 때 대비) — 전환이 실제로 시작되는
+   순간에만 "아래서 살짝 올라와 자리잡는" 1회성 연출을 얹는다. */
+html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes hpWhyRevealIn{ from{ opacity:.6; transform:translateY(40px); } to{ opacity:1; transform:translateY(0); } }
+
+/* 위→아래로 스치는 가는 잔선 몇 줄(과하면 더 줄이거나 뺄 것) — 전환 트리거 순간에만. */
+.hp-ad-exit-streaks{ position:fixed; inset:0; z-index:32; pointer-events:none; display:none; }
+.hp-ad-exit-streaks.is-active{ display:block; }
+.hp-ad-exit-streaks span{
+  position:absolute; top:-30%; width:1px; height:160%;
+  background:rgba(110,110,115,.16); opacity:0; transform:translateY(-100%);
+}
+.hp-ad-exit-streaks.is-active span{ animation:hpAdStreak .4s ease-out forwards; }
+.hp-ad-exit-streaks span:nth-child(1){ left:10%; }
+.hp-ad-exit-streaks span:nth-child(2){ left:26%; animation-delay:.02s; }
+.hp-ad-exit-streaks span:nth-child(3){ left:42%; animation-delay:.05s; }
+.hp-ad-exit-streaks span:nth-child(4){ left:58%; animation-delay:.01s; }
+.hp-ad-exit-streaks span:nth-child(5){ left:74%; animation-delay:.04s; }
+.hp-ad-exit-streaks span:nth-child(6){ left:90%; animation-delay:.03s; }
+@keyframes hpAdStreak{
+  0%{ transform:translateY(-100%); opacity:0; }
+  20%{ opacity:1; }
+  100%{ transform:translateY(100%); opacity:0; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .hp-ad-stage--exiting{ transition:opacity .2s ease; transform:none; filter:none; }
+  html.hp-ad-exit-active #why{ animation:hpWhyRevealInReduced .2s ease both; }
+  .hp-ad-exit-streaks{ display:none !important; }
+}
+@keyframes hpWhyRevealInReduced{ from{ opacity:.6; } to{ opacity:1; } }
 
 /* ---------- §B-1 로딩바 ---------- */
 .hp-ad-loading{
@@ -213,7 +246,12 @@ html.ad-pending .hp-ad-stage{ display:block; }
 }
 
 /* ---------- 막 걷힘: 주황 띠 와이프 3장 ---------- */
-.hp-ad-wipe{ position:absolute; inset:0; z-index:6; pointer-events:none; }
+/* 인트로일방향전환 지시서(2026-11-30) §A-4 — 와이프는 더 이상 .hp-ad-stage 안이
+   아니라 그 형제(동급)다. 덮은 채로 무대를 display:none 치워야 하는데(finishExit),
+   무대 "자식"이면 무대가 사라지는 순간 와이프도 같이 사라져 덮인 상태가 끊겨 버린다
+   (2026-11-30 실제 재현 — 260ms에 잘림). position:fixed로 독립시키고, 헤더(z-index 40)
+   보다는 아래, 무대(30)보다는 위에 둔다. */
+.hp-ad-wipe{ position:fixed; inset:0; z-index:35; pointer-events:none; }
 .hp-ad-wipe-layer{ position:absolute; inset:0; transform:translateX(-100%); }
 .hp-ad-wipe-layer--1{ background:#E36B2C; }
 .hp-ad-wipe-layer--2{ background:#EA864D; }

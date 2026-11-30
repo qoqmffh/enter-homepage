@@ -15,6 +15,12 @@
   var stage = document.querySelector('[data-ad-stage]');
   if (!stage) return;
 
+  // 인트로일방향전환 지시서(2026-11-30) §A-6 — 인트로는 늘 화면을 덮는 막(overlay)일
+  // 뿐 문서 길이에 한 번도 끼어들지 않는다(막 전환 전후로 scrollY는 항상 0). 그런데도
+  // 브라우저가 새로고침·뒤가기에서 예전 스크롤 위치를 되돌리려 하면 그 틈에 어긋날 수
+  // 있어 꺼 둔다.
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+
   function safeGet(sel) { return stage.querySelector(sel); }
 
   var ONE_HOUR = 60 * 60 * 1000;
@@ -59,7 +65,9 @@
   var playerControls = safeGet('[data-ad-player-controls]');
   var playPauseBtn = safeGet('[data-ad-playpause]');
   var skipEndBtn = safeGet('[data-ad-skip-end]');
-  var wipeLayers = Array.prototype.slice.call(stage.querySelectorAll('.hp-ad-wipe-layer'));
+  // §A-4 — 와이프는 이제 무대(stage) 밖의 형제라 document에서 찾는다.
+  var wipeLayers = Array.prototype.slice.call(document.querySelectorAll('.hp-ad-wipe-layer'));
+  var exitStreaks = safeGet('[data-ad-exit-streaks]');
   var whyEl = document.getElementById('why');
 
   var copyEl = document.getElementById('hp-ad-copy');
@@ -72,8 +80,11 @@
 
   // ================= 상태 =================
   var introDone = false; // 로고 인트로(효과 없음)까지 끝나고 장면 재생이 시작됐는가
-  var settled = false;   // 마지막 장면에 도달해 스크롤 잠금이 풀렸는가(§B-4)
-  var transitioning = false;
+  var settled = false;   // 마지막 장면에 도달했는가(§A — 스크롤 잠금은 아직 안 풀림,
+                          // 전환이 실제로 일어나야 풀린다)
+  var exitArmed = false; // settled 뒤 0.6초 지나 "다음 아래 제스처 = 전환"이 켜졌는가
+  var exiting = false;   // 전환(막 걷힘) 애니메이션이 진행 중이거나 끝났는가(한 번만)
+  var transitioning = false; // 와이프(주황 띠) 애니메이션 진행 중
 
   function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 
@@ -613,15 +624,17 @@
     settleAtEnd(isSkip);
   }
 
-  // ================= §B-4 스크롤 잠금 해제 + 와이프 전환 =================
+  // ================= §A 끝 장면 도달 — 아직 전환은 아니다 =================
+  // 지시서(2026-11-30) §A — 끝 장면에 닿아도 스크롤 잠금은 그대로 둔다(인트로는
+  // 문서에 한 번도 안 끼어드는 막이라 풀 이유가 없다). 여기서 하는 일은 "끝났다"는
+  // 표시(조작 UI 숨김·다시 보기 버튼 등)와 0.6초 뒤 "다음 아래 제스처=전환" 무장뿐,
+  // 실제 전환(beginExit)은 별도다.
   function settleAtEnd(viaSkip) {
     if (settled) return;
     settled = true;
     playing = false; paused = false;
     if (raf) { cancelAnimationFrame(raf); raf = null; }
     target = 1; draw(1);
-    detachPlaybackInput();
-    html.classList.remove('ad-pending');
     stage.classList.add('hp-ad-stage--settled');
     // 로딩바·로고 인트로가 아직 안 끝난 채로(예: 장면 막대를 아주 빨리 조작) 끝 장면에
     // 먼저 닿는 경우를 대비한 방어 — 둘 다 확실히 치운다(안 그러면 끝 장면 위에
@@ -633,17 +646,9 @@
     // 건너뛰기는 intro_skip으로 따로 세므로 완주(intro_complete)에 또 안 겹친다.
     if (!viaSkip) track('intro_complete', {});
     loadWhyBundle();
-    showMoreHintUntilScroll();
-  }
-
-  function showMoreHintUntilScroll() {
-    if (!moreHint) return;
-    moreHint.classList.add('hp-ad-more-hint--in');
-    var onScroll = function () {
-      moreHint.classList.remove('hp-ad-more-hint--in');
-      window.removeEventListener('scroll', onScroll);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    if (moreHint) moreHint.classList.add('hp-ad-more-hint--in');
+    exitArmed = false;
+    setTimeout(function () { exitArmed = true; }, 600);
   }
 
   var whyBundleLoaded = false;
@@ -667,55 +672,108 @@
     }
   }
 
-  // 와이프(주황 띠)로 화면을 덮은 채 #why로 스크롤 이동시키고 다시 걷는다 — 같은 페이지
-  // 안이라 지시서의 "체감은 지금과 동일"을 그대로 만족한다(예전엔 페이지 이동 뒤
-  // wipe-reveal.js가 반대쪽에서 같은 띠를 걷어냈는데, 이제 한 자리에서 다 한다).
+  // ================= §A 전환(일방향) — 여기서만 스크롤 잠금이 풀리고 막이 사라진다 =================
+  // 인트로는 position:fixed 막일 뿐 문서 길이에 한 번도 안 끼었으므로(§A-1) scrollY는
+  // 이 함수를 부르기 전부터 이미 0이다 — 따로 스크롤할 필요가 없다. 할 일은: 막을
+  // 떠나보내는 연출(또는 와이프가 대신 덮어 줬다면 그냥 숨김) + 재생 관련 입력·루프
+  // 전부 해제 + 스크롤 잠금 해제.
+  function finishExit() {
+    detachPlaybackInput();
+    window.removeEventListener('resize', onResize);
+    stopCanvas();
+    stage.style.display = 'none';
+    html.classList.remove('ad-pending', 'hp-ad-exit-active');
+    if (exitStreaks) exitStreaks.classList.remove('is-active');
+  }
+
+  // 스크롤/스와이프/↓키로 트리거된 전환 — "슈우웅" 올라가며 사라지고 #why가 아래서
+  // 살짝 올라와 자리잡는다(§A-2). reduced-motion은 0.2초 페이드로 대체(§A-6).
+  function beginExit(via) {
+    if (exiting || !settled) return;
+    exiting = true;
+    track('intro_exit', { via: via });
+    if (moreHint) moreHint.classList.remove('hp-ad-more-hint--in');
+    var dur = reduce ? 200 : 700;
+    if (!reduce && exitStreaks) exitStreaks.classList.add('is-active');
+    html.classList.add('hp-ad-exit-active');
+    stage.classList.add('hp-ad-stage--exiting');
+    setTimeout(finishExit, dur + 30);
+  }
+
+  // 와이프(주황 띠)로 화면을 완전히 덮은 채 전환을 끝낸다 — 이미 불투명하게 덮여 있으니
+  // §A-2의 슈우웅 연출(translateY·블러·잔선)은 필요 없다, 덮인 동안 막만 치우면 된다
+  // (예전엔 페이지 이동 뒤 wipe-reveal.js가 반대쪽에서 같은 띠를 걷어냈는데, 이제
+  // 한 자리에서 다 한다).
   function wipeToWhy() {
-    if (transitioning) return;
+    if (transitioning || exiting) return;
     transitioning = true;
     if (!settled) goToEnd(false);
 
+    // 2026-11-30 발견: 덮는 애니메이션(스태거 60ms*2 + 0.36s)이 실제로 다 끝나기
+    // 전(기존엔 340ms에 이미 걷기 시작 — 마지막 층은 480ms에야 다 덮임)에 걷기
+    // 시작을 걸어서, 화면을 한 번도 완전히 못 덮고 중간에 방향만 바뀌던 버그가
+    // 있었다(레이어 computed translateX가 0 근처에 닿지도 못하고 역주행). 다
+    // 덮인 뒤(500ms) 아주 잠깐 멈췄다가(COVER_HOLD) 걷기 시작하게 고쳤다.
+    var COVER_STAGGER = 60, COVER_DUR = 360, COVER_HOLD = 150;
+    var coverDoneAt = COVER_STAGGER * (wipeLayers.length - 1) + COVER_DUR; // 마지막 층 다 덮이는 시점
+    var uncoverStartAt = coverDoneAt + COVER_HOLD;
+    var UNCOVER_STAGGER = 60, UNCOVER_DUR = 500;
+    var uncoverDoneAt = uncoverStartAt + UNCOVER_STAGGER * (wipeLayers.length - 1) + UNCOVER_DUR;
+
     wipeLayers.forEach(function (layer, i) {
       setTimeout(function () {
-        layer.style.transition = 'transform .36s cubic-bezier(.7,0,.3,1)';
+        layer.style.transition = 'transform ' + (COVER_DUR / 1000) + 's cubic-bezier(.7,0,.3,1)';
         layer.style.transform = 'translateX(0)';
-      }, i * 60);
+      }, i * COVER_STAGGER);
     });
 
+    // 완전히 덮인 뒤(coverDoneAt + 여유 30ms — CSS transition 종료가 타이머보다
+    // 아주 살짝 늦게 반영될 수 있어서)에 바뀐다. 덮이기 전에 바뀌면 사용자가 바뀌는
+    // 순간을 볼 수 있다(지시서가 피하려는 바로 그 "깜빡임").
     setTimeout(function () {
-      if (whyEl) whyEl.scrollIntoView({ behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto', block: 'start' });
-    }, 260);
+      exiting = true;
+      track('intro_exit', { via: 'button' });
+      finishExit();
+    }, coverDoneAt + 30);
 
     setTimeout(function () {
       wipeLayers.forEach(function (layer, i) {
         setTimeout(function () {
-          layer.style.transition = 'transform .5s cubic-bezier(.7,0,.3,1)';
+          layer.style.transition = 'transform ' + (UNCOVER_DUR / 1000) + 's cubic-bezier(.7,0,.3,1)';
           layer.style.transform = 'translateX(100%)';
-        }, i * 60);
+        }, i * UNCOVER_STAGGER);
       });
-    }, 340);
+    }, uncoverStartAt);
 
     setTimeout(function () {
       transitioning = false;
       wipeLayers.forEach(function (layer) { layer.style.transition = ''; layer.style.transform = 'translateX(-100%)'; });
-    }, 900);
+    }, uncoverDoneAt + 20);
   }
 
-  // "다시 보기" — 맨 위로 올라가 처음부터 자동 재생을 다시 시작한다.
+  // "다시 보기" — 전환 전(끝 장면이 아직 떠 있는 동안)에만 누를 수 있다. 전환 뒤엔
+  // 막이 아예 없어져 이 버튼도 같이 사라진다(지시서 §A-3, 재방문 시엔 기존 규칙대로
+  // 다시 나옴).
   function replayIntro() {
-    window.scrollTo({ top: 0, behavior: 'auto' });
     settled = false;
+    exitArmed = false;
     stage.classList.remove('hp-ad-stage--settled');
-    html.classList.add('ad-pending');
     seenScenes = {};
-    attachPlaybackInput();
     startAutoplay();
   }
 
-  // ================= 입력: 자동재생 중엔 휠·스와이프·키보드 = "다음/이전 장면으로" =================
+  // ================= 입력: 자동재생 중엔 휠·스와이프·키보드 = "다음/이전 장면으로",
+  // 끝 장면에서 0.6초 뒤 "다음(아래)" 방향 제스처 한 번 = 전환(§A-5) =================
   var touchY = 0;
   function onWheel(e) {
-    if (!introDone || settled || transitioning) return;
+    if (exiting || transitioning) return;
+    if (settled) {
+      if (!exitArmed) { e.preventDefault(); return; }
+      if (e.deltaY > 0) { e.preventDefault(); beginExit('scroll'); }
+      else { e.preventDefault(); } // 위로는 더 보여줄 장면이 없다 — 그냥 막는다
+      return;
+    }
+    if (!introDone) return;
     e.preventDefault();
     jumpScene(e.deltaY > 0 ? 1 : -1);
   }
@@ -723,18 +781,36 @@
   // 멀티터치 해제 등)를 방어한다 — 실기기·헤드리스 모바일 모두에서 실제로 발생 확인(2026-11-27).
   function onTouchStart(e) { if (e.touches.length) touchY = e.touches[0].clientY; }
   function onTouchMove(e) {
-    if (!introDone || settled || transitioning || !e.touches.length) return;
-    e.preventDefault();
+    if (exiting || transitioning || !e.touches.length) return;
     var y = e.touches[0].clientY;
     var dy = touchY - y;
+    if (settled) {
+      if (!exitArmed) { e.preventDefault(); return; }
+      if (Math.abs(dy) < 24) return;
+      touchY = y;
+      if (dy > 0) { e.preventDefault(); beginExit('scroll'); } else { e.preventDefault(); }
+      return;
+    }
+    if (!introDone) return;
+    e.preventDefault();
     if (Math.abs(dy) < 24) return; // 스와이프로 인정할 최소 이동량
     touchY = y;
     jumpScene(dy > 0 ? 1 : -1);
   }
   function onKey(e) {
-    if (!introDone || settled || transitioning) return;
-    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { jumpScene(1); e.preventDefault(); }
-    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { jumpScene(-1); e.preventDefault(); }
+    if (exiting || transitioning) return;
+    var isDown = e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ';
+    var isUp = e.key === 'ArrowUp' || e.key === 'PageUp';
+    if (!isDown && !isUp) return;
+    if (settled) {
+      e.preventDefault();
+      if (!exitArmed) return;
+      if (isDown) beginExit('scroll');
+      return;
+    }
+    if (!introDone) return;
+    e.preventDefault();
+    jumpScene(isDown ? 1 : -1);
   }
   function attachPlaybackInput() {
     window.addEventListener('wheel', onWheel, { passive: false });

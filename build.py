@@ -722,34 +722,44 @@ def compute_related_cards(pages, page_categories):
         page["related"] = cards
 
 
-def build_info_nav(pages, guide, blog_posts):
+def build_info_nav(site, pages, guide, blog_posts):
     """메뉴구조 개편 지시서(2026-11-27 오후) §A-3 — 정보마당 사이드 메뉴(5개 영역)용
     데이터. 각 영역이 어느 slug들을 "자기 영역"으로 보는지(member_slugs)만 여기서
     한 번 계산해서 모든 템플릿이 같은 기준으로 재사용한다(템플릿에서 가이드·블로그
     전체 slug 목록을 다시 모으지 않게). 영역별 page-specific 내용(소제목·탭·용어
-    목록)은 각 템플릿이 그대로 만들어 info_sidebar 매크로의 caller()로 넘긴다."""
+    목록)은 각 템플릿이 그대로 만들어 info_sidebar 매크로의 caller()로 넘긴다.
+    인트로일방향전환 지시서(2026-11-30) §B-2 — 설명 한 줄은 site.json의
+    header_menu(정보마당 드롭다운)에 이미 있는 desc를 그대로 가져다 쓴다(문구를
+    두 군데서 관리하지 않게)."""
     guide_slugs = set(guide["pages"].keys())
     blog_slugs = set(blog_posts["pages"].keys())
+    infohub = next(g for g in site["header_menu"] if g.get("type") == "infohub")
+    descs = {it["slug"]: it["desc"] for it in infohub["items"]}
     return [
         {
             "key": "startup", "label": "창업자 가이드", "hub_slug": "startup", "expandable": True,
+            "desc": descs["startup"],
             "member_slugs": {"startup"} | guide_slugs,
             "chapters": pages["startup"]["guide_categories"][0]["chapters"],
         },
         {
             "key": "blog", "label": "블로그", "hub_slug": "blog", "expandable": True,
+            "desc": descs["blog"],
             "member_slugs": {"blog"} | blog_slugs, "chapters": None,
         },
         {
             "key": "faq", "label": "FAQ", "hub_slug": "faq", "expandable": True,
+            "desc": descs["faq"],
             "member_slugs": {"faq"}, "chapters": None,
         },
         {
             "key": "glossary", "label": "용어 사전", "hub_slug": "glossary", "expandable": True,
+            "desc": descs["glossary"],
             "member_slugs": {"glossary"}, "chapters": None,
         },
         {
             "key": "stories", "label": "거래처 이야기", "hub_slug": "stories", "expandable": False,
+            "desc": descs["stories"],
             "member_slugs": {"stories"}, "chapters": None,
         },
     ]
@@ -811,7 +821,7 @@ def main():
     # 메뉴구조 개편 지시서(2026-11-27 오후) §A-2·A-3 — 정보마당 허브(/info) 전용 데이터.
     # info_nav는 5개 영역의 소속 slug(사이드 메뉴 공통), latest_posts·faq_preview는
     # 허브 페이지 본문 전용(둘 다 이미 있는 콘텐츠를 그대로 재사용, 새 글 없음).
-    info_nav = build_info_nav(pages, guide, blog_posts)
+    info_nav = build_info_nav(site, pages, guide, blog_posts)
     latest_blog_slugs = sorted(
         blog_posts["pages"].keys(),
         key=lambda s: blog_posts["pages"][s].get("date_published", ""),

@@ -195,6 +195,12 @@ html:not(.ad-pending) #hpHeaderCta:hover{ background:var(--hp-ink); }
 
 @media (min-width:768px){
   .hp-header-inner{ padding:0 40px; }
+  /* 인트로일방향전환 지시서(2026-11-30) §C — .hp-wrap(서브페이지 본문 컨테이너)이
+     헤더(.hp-header-inner, 위 줄)와 같은 max-width(1200px)인데 좌우 padding만
+     20px로 남아 있어, 이 폭 이상에서는 모든 서브페이지 본문 왼쪽 끝이 헤더 로고보다
+     20px 더 왼쪽에 있었다(사이드 메뉴만의 문제가 아니라 사이트 전체 — 2026-11-30
+     확인). 헤더와 같은 40px로 맞춘다. */
+  .hp-wrap{ padding:0 40px; }
 
   .hp-footer-top{ flex-direction:row; justify-content:space-between; gap:60px; }
   .hp-footer-cols{ grid-template-columns:repeat(3,1fr); gap:48px; }
