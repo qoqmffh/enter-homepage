@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{ bundle_href('blogpost', 'css') }}">
 <link rel="stylesheet" href="static/toc.css">
 <script src="static/toc.js" defer></script>
+<script src="static/info-wing.js" defer></script>
 <script src="static/post-interactions.js" defer></script>
 <script type="application/ld+json">{{ crumb_items | breadcrumb_ld(site.base_url) | tojson(indent=2) }}</script>
 {# A30-2(마케팅 P0 2026-11-10) — BlogPosting JSON-LD. author는 글에 author가 지정돼 있고
@@ -49,9 +50,10 @@
    이하 타이포·표·박스 클래스를 공유한다(static/article.css). #}
 <div class="post-progress" data-post-progress aria-hidden="true"></div>
 
-{# 메뉴구조 개편 지시서(2026-11-27 오후) §A-3 — 왼쪽 목차가 정보마당 공통 사이드
-   메뉴 안으로 합쳐졌다. 이 글의 소제목(h2) + 관련 글 3개를 caller()로 넘긴다. #}
-<div class="article-layout">
+{# 메뉴구조 개편 지시서(2026-11-27 오후) §A-3 — 왼쪽 목차가 정보마당 공통 메뉴 안으로
+   합쳐졌다. 이 글의 소제목(h2) + 관련 글 3개를 caller()로 넘긴다. 윙메뉴 왼쪽 여백
+   이동 지시서(2026-11-30, §1130e) — article-layout/article-layout-main 래퍼를
+   뺐다(본문 폭은 .article-wrap 자체 규칙 그대로). #}
 {% call info_sidebar_mod.render(slug, info_nav) %}
 <nav aria-label="이 글의 목차" data-toc-scrollspy>
   <ul>
@@ -68,7 +70,6 @@
 </nav>
 {% endif %}
 {% endcall %}
-<div class="article-layout-main">
 <section class="post-head post-block">
   <div class="article-wrap">
     {{ bc_mod.render(crumb_items) }}
@@ -219,6 +220,4 @@
   </div>
 </section>
 {% endif %}
-</div>
-</div>
 {% endblock %}

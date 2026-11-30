@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="static/article.css">
 <link rel="stylesheet" href="static/toc.css">
 <script src="static/toc.js" defer></script>
+<script src="static/info-wing.js" defer></script>
 {# 디자인 완성 지시서(2026-11-19) Phase 4 — blog_post.html과 본문 스타일(타이포·표·박스·
    CTA·작성자 박스)을 공유한다(static/article.css, .article-wrap/.post-category 등 공용 클래스). #}
 <script type="application/ld+json">{{ crumb_items | breadcrumb_ld(site.base_url) | tojson(indent=2) }}</script>
@@ -27,10 +28,12 @@
 <script type="application/ld+json">{{ article_ld | compact | tojson(indent=2) }}</script>
 {% endblock %}
 {% block content %}
-{# 메뉴구조 개편 지시서(2026-11-27 오후) §A-3 — 왼쪽 목차가 정보마당 공통 사이드
-   메뉴 안으로 합쳐졌다. 1~5장 목록은 info_nav(build.py, startup 영역의 chapters)가
-   매크로 안에서 그려주고, 여기선 "이 장의 소제목"만 caller()로 넘긴다. #}
-<div class="article-layout">
+{# 메뉴구조 개편 지시서(2026-11-27 오후) §A-3 — 왼쪽 목차가 정보마당 공통 메뉴 안으로
+   합쳐졌다. 1~5장 목록은 info_nav(build.py, startup 영역의 chapters)가 매크로 안에서
+   그려주고, 여기선 "이 장의 소제목"만 caller()로 넘긴다. 윙메뉴 왼쪽 여백 이동
+   지시서(2026-11-30, §1130e) — 더 이상 본문을 감싸는 칸이 아니라서 article-layout/
+   article-layout-main 래퍼를 뺐다(본문 폭은 .article-wrap 자체 규칙(720px)으로
+   그대로). #}
 {% call info_sidebar_mod.render(slug, info_nav) %}
 <nav aria-label="이 장의 소제목" data-toc-scrollspy>
   <ul>
@@ -42,7 +45,6 @@
   </ul>
 </nav>
 {% endcall %}
-<div class="article-layout-main">
 <section class="post-head post-block">
   <div class="article-wrap">
     {{ bc_mod.render(crumb_items) }}
@@ -186,6 +188,4 @@
   </div>
 </section>
 {% endif %}
-</div>
-</div>
 {% endblock %}

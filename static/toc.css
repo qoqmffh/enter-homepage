@@ -1,13 +1,27 @@
 /* 메뉴구조 개편 지시서(2026-11-27) §3 — 읽을거리 페이지(창업자 가이드·블로그 글·
-   FAQ·용어 사전) 전용 왼쪽 목차. 1200px 이상은 sticky 사이드바, 1199 이하는 본문
-   위 접이식(<details> 네이티브 토글이라 JS 없이도 열고 닫힘). 디자인 토큰은
-   static/site.css 것만 쓴다(새 색 없음). */
-/* .sp-toc-wrap은 스타일이 없다 — scripts/audit_layout.mjs가 <main> 바로 아래 자식 중
-   클래스에 sp-/hp- 접두사가 있는 것만 "섹션"으로 인식해서(faq.html·glossary.html은
-   원래 이 규칙 대상), 이 래퍼가 그 접두사 없이 끼어들면 히어로~CTA 사이가 통째로
-   "빈 띠"로 오탐된다(실제로 안 비어 있음, 2026-11-27 확인). 접두사만 맞춰 준다. */
-.article-layout{ display:block; }
-.article-toc{ margin-bottom:24px; }
+   FAQ·용어 사전·거래처 이야기) 공통 "정보마당" 메뉴. 디자인 토큰은 static/site.css
+   것만 쓴다(새 색 없음).
+   윙메뉴 왼쪽 여백 이동 지시서(2026-11-30, §1130e) — 대표 피드백(/startup
+   1920×1080): 흰 패널이 히어로 밑선에 딱 붙고 본문 바로 옆에 끼어 답답하다. 더
+   이상 본문을 감싸는 칸이 아니다:
+   - >=1680px: 본문은 사이드 메뉴 없는 서브페이지와 완전히 같은 폭. 메뉴(흰 패널,
+     §1130d 결과 그대로, 글자 크기만 한 단계 축소)는 그 컨테이너 "바깥" 왼쪽
+     여백에 떠서(position:fixed) static/info-wing.js가 매 스크롤마다 top을
+     계산한다(히어로 끝 → 헤더+24px 고정 → CTA/푸터 위에서 멈춤).
+   - 1200~1679px: 패널 대신 가로 알약 탭 한 줄(+ 챕터 탭 둘째 줄).
+   - <1200px: 전부 display:none, 접힘 상자도 없음. */
+
+/* 본문 첫 섹션이 시작하는 높이의 기준점 — 레이아웃에 전혀 영향 없음(height:0).
+   static/info-wing.js가 이 자리의 top을 읽어 "히어로 끝에 맞춰 시작"을 구현한다. */
+.info-wing-anchor{ height:0; margin:0; padding:0; }
+/* 좌측 기준 마커 — 헤더(.hp-header-inner)·.hp-wrap과 똑같은 1200px 축(2026-11-30 §C
+   정렬 확정값)의 "바깥" 테두리를 getBoundingClientRect().left로 읽는다(padding은
+   border-box 안쪽이라 이 측정값엔 영향 없어 안 넣는다). height:0이라 레이아웃엔
+   전혀 안 낀다. */
+.info-wing-leftref{ max-width:1200px; height:0; margin:0 auto; }
+
+.info-wing{ display:none; }
+.sp-info-tabs{ display:none; }
 
 /* 윙메뉴 깨짐 수정 지시서(2026-11-30, §1130d) — 메뉴 전체(머리+목록+이 페이지
    목차)를 흰 배경·테두리·둥근 모서리·옅은 그림자 패널 "하나"로 감싼다(카드 안의
@@ -18,9 +32,6 @@
   background:var(--hp-card-bg); box-shadow:0 1px 3px rgba(31,26,23,.05);
   overflow:hidden;
 }
-.toc-collapse + .toc-collapse{ margin-top:16px; }
-.toc-summary{ cursor:pointer; list-style:none; padding:14px 18px; font-size:14px; font-weight:700; color:var(--hp-ink); display:flex; align-items:center; gap:6px; background:var(--hp-card-bg); }
-.toc-summary::-webkit-details-marker{ display:none; }
 .toc-body{ padding:0; }
 .toc-group-label{ font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--hp-grey); text-transform:uppercase; margin:14px 0 6px; }
 .info-toc-page nav:first-child .toc-group-label{ margin-top:0; }
@@ -34,14 +45,12 @@
 .info-toc-page a:hover{ color:var(--hp-ink); }
 .info-toc-page a.is-current, .info-toc-page a.is-active{ color:var(--hp-accent-text); font-weight:700; border-left-color:var(--hp-accent); }
 
-/* 인트로일방향전환 지시서(2026-11-30) §B — 정보마당 사이드 메뉴를 상단 메가 메뉴의
-   정보마당 드롭다운(static/megamenu.css의 hp-mega-card·hp-mega-link)과 같은 토큰·
-   말투로 다시 만들었다. 검은 막대(이전 .info-toc-brand 배경)·▾ 삼각형·항목 구분선은
-   전부 뺐다 — 카드(흰 배경+테두리)와 간격만으로 구분한다("너무 성의 없다" 피드백,
-   2026-11-30). 1199 이하는 <details> 하나로 전부 접힌다(머리 줄은 "정보마당 · 현재
-   영역명 ▾"), @media(min-width:1200px)에서 강제로 펼쳐져 sticky 사이드바가 된다.
-   §1130d — "정보마당" 머리는 이제 패널 안의 카드가 아니라 패널 자체의 머리(제목+
-   전체보기)다, 아래 얇은 선 하나로 목록과 구분한다. */
+/* 인트로일방향전환 지시서(2026-11-30) §B — 정보마당 메뉴를 상단 메가 메뉴의 정보마당
+   드롭다운(static/megamenu.css의 hp-mega-card·hp-mega-link)과 같은 토큰·말투로
+   다시 만들었다. 검은 막대(이전 .info-toc-brand 배경)·▾ 삼각형·항목 구분선은 전부
+   뺐다 — 카드(흰 배경+테두리)와 간격만으로 구분한다("너무 성의 없다" 피드백,
+   2026-11-30). §1130d — "정보마당" 머리는 패널 안의 카드가 아니라 패널 자체의
+   머리(제목+전체보기)다, 아래 얇은 선 하나로 목록과 구분한다. */
 .info-toc-brand{
   display:block; padding:16px; border-bottom:1px solid var(--hp-line);
   transition:background-color .15s ease;
@@ -55,8 +64,7 @@
 /* §1130d — 왼쪽 시작선 하나: 패널 왼쪽 끝 + 16px(= .info-toc-brand의 패딩과 같은
    값)에서 머리 글자·영역 제목·설명·목차 라벨이 전부 시작한다. 그 값은 리스트가 아니라
    "그룹" 자신의 padding-left라서(list는 왼쪽 패딩이 없다) ::before(left:0, 음수 아님)가
-   그룹 자신의 왼쪽 0~3px 여백 안에 정확히 들어간다 — 전엔 margin-left:-13px로
-   그룹 전체를 왼쪽으로 밀어내다가 .article-toc의 overflow-y:auto에 잘렸었다. */
+   그룹 자신의 왼쪽 0~3px 여백 안에 정확히 들어간다. */
 .info-toc-list{ display:flex; flex-direction:column; gap:14px; padding:16px 16px 16px 0; }
 .info-toc-group{ position:relative; padding-left:16px; }
 .info-toc-group::before{
@@ -86,39 +94,47 @@
 .info-toc-page{ padding:16px; border-top:1px solid var(--hp-line); }
 .info-toc-page-label{ font-size:12px; font-weight:600; letter-spacing:.04em; color:var(--hp-grey); text-transform:uppercase; margin:0 0 10px; }
 
+/* 목차(윙·탭 둘 다) 클릭 이동 시 고정 헤더에 안 가리게. 헤더 실제 높이 76px + 여유.
+   scroll-spy 앵커가 실제로 걸리는 범위(가이드·블로그 소제목, 용어사전 항목)로만
+   좁힌다(전 사이트 [id]에 걸면 무관한 요소까지 영향받는다). */
+.article-wrap [id], .glossary-term[id]{ scroll-margin-top:96px; }
+
+/* ---------- §1130e ② 1200~1679px: 가로 알약 탭 한 줄 ---------- */
 @media (min-width:1200px){
-  /* 인트로일방향전환 지시서(2026-11-30) §C — 사이드 메뉴·헤더 로고·본문 컨테이너
-     왼쪽 끝을 한 줄로 맞춘다. 전에는 이 컨테이너가 1040/1480px(제각각)이라 헤더
-     (.hp-header-inner·.hp-wrap, 둘 다 1200px+padding 0 20px)와 가운데 정렬 축이
-     달라 왼쪽 끝이 어긋났다 — 세 군데가 전부 같은 1200px/padding 20px를 쓰게
-     맞췄다(1280/1440/1920 각각 getBoundingClientRect().left 오차 1px 이내 확인,
-     2026-11-30). article-layout--wide는 이제 narrow와 같은 폭이라 사실상 제거해도
-     되지만, 호출부(sub_board.html 등)를 또 고치지 않으려고 클래스는 남겨 둔다. */
-  .article-layout, .article-layout--wide{ display:flex; align-items:flex-start; gap:40px; max-width:1200px; margin:0 auto; padding:0 40px; }
-  /* padding:3px — overflow-y:auto는 "visible이 아니면" 박스 자기 밖으로 나가는
-     그림자까지 같이 잘라낸다(실제 스크롤 여부와 무관). .toc-collapse의 옅은
-     box-shadow가 article-toc 경계에 잘려 보이지 않게 안쪽에 여유를 둔다. */
-  .article-toc{ position:sticky; top:100px; width:240px; flex:0 0 240px; margin-bottom:0; max-height:calc(100vh - 120px); overflow-y:auto; padding:3px; }
-  .article-layout-main{ flex:1; min-width:0; }
-  /* 본문 폭(가이드·블로그 글은 720px 문단 폭 그대로, §3 하지 말 것). FAQ·용어사전의
-     sp-section/sp-proof는 자기 max-width(1200px)보다 이 flex 칸(880px 안팎)이 항상
-     좁아서 어차피 꽉 채워진다 — 전엔 그 폭을 억지로 맞추려 margin만 풀었지만, 이제
-     컨테이너 자체가 좁아져 더 손댈 게 없다. */
-  .article-layout-main .article-wrap{ max-width:720px; margin:0; padding:0; }
-  /* 목차 클릭 이동 시 헤더에 안 가리게(§5 검증 항목). 헤더 실제 높이 76px + 여유. */
-  .article-layout-main [id]{ scroll-margin-top:96px; }
-  /* §1130d — 패널(테두리+배경+그림자)은 1199px 이하 접힘 형태와 똑같이 데스크톱
-     에서도 유지한다(전엔 여기서 border:0;background:none으로 지워 "정보마당" 카드만
-     혼자 떠 있고 나머지(목록·이 페이지 목차)는 아무 배경도 없이 본문 살구색 띠
-     위에 반쯤 걸쳐 보였다 — 그게 바로 "오류 같다"는 피드백의 실체). 접었다 펴는
-     용도(.toc-summary)만 데스크톱에서 숨긴다. */
-  .toc-summary{ display:none; }
-  .toc-body{ display:block !important; }
-  /* 본문 살구색 띠(.sp-bg-tint::before)는 "화면 가운데 기준 100vw" 공식으로 칠하는데,
-     사이드 메뉴 레이아웃에서는 본문 칸이 화면 중앙이 아니라 사이드바 옆으로 밀려
-     있어 그 공식이 안 맞아 메뉴 쪽으로 띠가 걸쳐 보였다 — 본문 칸 폭에 맞춘 둥근
-     모서리 박스 배경으로 바꾼다. */
-  .article-layout-main .sp-bg-tint::before{
-    left:0; right:0; width:auto; transform:none; border-radius:var(--radius-card);
+  /* margin-bottom 없음 — 바로 다음 섹션 자신의 padding-top(72~120px, --sec-y 토큰)이
+     이미 충분한 간격을 주므로 탭 쪽에서 또 여백을 더하면 audit_layout.mjs가 "빈 띠"로
+     본다(간격 계산은 섹션 테두리 사이만 보고, 섹션 자체 안쪽 padding은 안 센다). */
+  .sp-info-tabs{ display:block; max-width:1200px; margin:0 auto; padding:0 40px; }
+  .info-tabs-row{ list-style:none; display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; }
+  .info-tabs-pill{
+    display:inline-flex; align-items:center; height:38px; padding:0 16px;
+    border-radius:999px; border:1px solid var(--hp-line); font-size:14px; font-weight:600;
+    color:var(--hp-ink); white-space:nowrap; transition:border-color .15s ease, background-color .15s ease, color .15s ease;
   }
+  .info-tabs-pill:hover{ border-color:var(--hp-accent); }
+  .info-tabs-pill.is-active{ background:var(--hp-accent); border-color:var(--hp-accent); color:#fff; }
+  .info-tabs-chapters{ list-style:none; display:flex; flex-wrap:wrap; gap:18px; margin:12px 0 0; padding:0; }
+  .info-tabs-chapters a{ font-size:13.5px; color:var(--hp-grey); padding-bottom:2px; border-bottom:2px solid transparent; }
+  .info-tabs-chapters a:hover{ color:var(--hp-ink); }
+  .info-tabs-chapters a.is-current{ color:var(--hp-accent-text); font-weight:700; border-bottom-color:var(--hp-accent); }
+}
+
+/* ---------- §1130e ① >=1680px: 왼쪽 여백의 윙 메뉴 ---------- */
+@media (min-width:1680px){
+  .sp-info-tabs{ display:none; }
+  .info-wing{
+    display:block; position:fixed; width:220px; z-index:5;
+    /* top·left는 static/info-wing.js가 스크롤·리사이즈마다 인라인으로 매긴다 —
+       순수 CSS sticky로는 "본문 흐름 밖 여백에서, 그것도 바닥(CTA/푸터) 못 미쳐
+       멈추는 지점"까지 한 번에 표현할 수 없어 JS로 처리한다. */
+  }
+  /* 폭이 240→220px로 줄어드니 글자 크기만 한 단계 축소(§1130e 지시 — 디자인·문구는
+     그대로, 크기만). */
+  .info-wing .info-toc-brand-title{ font-size:15px; }
+  .info-wing .info-toc-brand-sub{ font-size:12.5px; }
+  .info-wing .info-toc-group-title{ font-size:15px; }
+  .info-wing .info-toc-group-desc{ font-size:12.5px; }
+  .info-wing .info-toc-chapters a{ font-size:13px; }
+  .info-wing .info-toc-page-label{ font-size:11.5px; }
+  .info-wing .info-toc-page a{ font-size:13px; }
 }

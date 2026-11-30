@@ -11,6 +11,7 @@
 {% block extra_head %}
 <link rel="stylesheet" href="static/sub.css">
 <link rel="stylesheet" href="static/toc.css">
+<script src="static/info-wing.js" defer></script>
 <script src="static/voices-carousel.js" defer></script>
 <script type="application/ld+json">{{ crumb_items | breadcrumb_ld(site.base_url) | tojson(indent=2) }}</script>
 {% set webpage_ld = {
@@ -29,11 +30,10 @@
 {# 거래처 인터뷰 인용구 3건 — content/pages.json의 page.quotes가 원문. #}
 {{ hero_mod.render('tall', s.hero, bc_mod.render(crumb_items), date_modified, page.h1_question, show_facts=false) }}
 
-{# 메뉴구조 개편 지시서(2026-11-27 오후) §A-3 — 정보마당 공통 사이드 메뉴(caller
-   없음 — 거래처 이야기는 하위 페이지·소제목이 없는 단일 페이지). #}
-<div class="article-layout article-layout--wide sp-toc-wrap">
+{# 메뉴구조 개편 지시서(2026-11-27 오후) §A-3 — 정보마당 공통 메뉴(caller 없음 —
+   거래처 이야기는 하위 페이지·소제목이 없는 단일 페이지). 윙메뉴 왼쪽 여백 이동
+   지시서(2026-11-30, §1130e) — article-layout 래퍼를 뺐다. #}
 {{ info_sidebar_mod.render(slug, info_nav) }}
-<div class="article-layout-main">
 
 {% set rhythm = namespace(i=-1) %}
 
@@ -71,9 +71,6 @@
   {% include "partials/_related_confirm.html" %}
 </section>
 {% endif %}
-
-</div>
-</div>
 
 {{ cta_mod.render(s.cta) }}
 {% endblock %}

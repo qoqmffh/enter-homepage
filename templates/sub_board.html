@@ -10,7 +10,8 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="static/sub.css">
-<link rel="stylesheet" href="static/toc.css">{# §A-3 — FAQ·블로그 목록 둘 다 왼쪽 사이드 메뉴 대상. #}
+<link rel="stylesheet" href="static/toc.css">{# §A-3 — FAQ·블로그 목록 둘 다 정보마당 메뉴 대상. #}
+<script src="static/info-wing.js" defer></script>
 <script type="application/ld+json">{{ crumb_items | breadcrumb_ld(site.base_url) | tojson(indent=2) }}</script>
 {# C — FAQ 페이지(page.items가 있는 보드)만 FAQPage 출력.
    블로그 목록(board_type=='blog')은 page.posts만 쓰고 page.items가 없어 자연히 제외된다. #}
@@ -42,10 +43,10 @@
 
 {{ hero_mod.render('compact', s.hero, bc_mod.render(crumb_items), date_modified if s.board_type == 'faq' else none, page.h1_question) }}
 
-{# 메뉴구조 개편 지시서(2026-11-27 오후) §A-3 — 정보마당 공통 사이드 메뉴. FAQ는
-   질문 분류(기존 탭 필터 재사용, data-tab) caller로, 블로그 목록은 caller 없이
-   영역 전환 메뉴만(목록 자체가 이미 전체 글 목록이라 더 보여줄 페이지 목차가 없음). #}
-<div class="article-layout article-layout--wide sp-toc-wrap">
+{# 메뉴구조 개편 지시서(2026-11-27 오후) §A-3 — 정보마당 공통 메뉴. FAQ는 질문 분류
+   (기존 탭 필터 재사용, data-tab) caller로, 블로그 목록은 caller 없이 영역 전환
+   메뉴만(목록 자체가 이미 전체 글 목록이라 더 보여줄 페이지 목차가 없음). 윙메뉴
+   왼쪽 여백 이동 지시서(2026-11-30, §1130e) — article-layout 래퍼를 뺐다. #}
 {% if s.board_type == 'faq' %}
 {% call info_sidebar_mod.render(slug, info_nav) %}
 <nav aria-label="질문 분류">
@@ -59,7 +60,6 @@
 {% else %}
 {{ info_sidebar_mod.render(slug, info_nav) }}
 {% endif %}
-<div class="article-layout-main">
 <section class="sp-section sp-section--after-hero" id="board">
   <div class="sp-board-tabs" data-board-tabs role="tablist">
     {% for tab in s.tabs %}
@@ -123,8 +123,6 @@
   {% include "partials/_related_confirm.html" %}
   {% endif %}
 </section>
-</div>
-</div>
 
 {{ cta_mod.render(s.cta) }}
 
