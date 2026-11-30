@@ -9,40 +9,61 @@
 .article-layout{ display:block; }
 .article-toc{ margin-bottom:24px; }
 
-.toc-collapse{ border:1px solid var(--hp-line); border-radius:var(--radius-card); padding:0; background:var(--hp-card-bg); }
+/* 윙메뉴 깨짐 수정 지시서(2026-11-30, §1130d) — 메뉴 전체(머리+목록+이 페이지
+   목차)를 흰 배경·테두리·둥근 모서리·옅은 그림자 패널 "하나"로 감싼다(카드 안의
+   카드 금지). overflow:hidden은 머리 부분의 각진 모서리를 패널의 둥근 모서리에
+   맞춰 잘라내기 위함 — 안의 내용이 패널 밖으로 새지 않는 한 잘릴 일이 없다. */
+.toc-collapse{
+  border:1px solid var(--hp-line); border-radius:var(--radius-card);
+  background:var(--hp-card-bg); box-shadow:0 1px 3px rgba(31,26,23,.05);
+  overflow:hidden;
+}
 .toc-collapse + .toc-collapse{ margin-top:16px; }
-.toc-summary{ cursor:pointer; list-style:none; padding:14px 18px; font-size:14px; font-weight:700; color:var(--hp-ink); display:flex; align-items:center; gap:6px; }
+.toc-summary{ cursor:pointer; list-style:none; padding:14px 18px; font-size:14px; font-weight:700; color:var(--hp-ink); display:flex; align-items:center; gap:6px; background:var(--hp-card-bg); }
 .toc-summary::-webkit-details-marker{ display:none; }
-.toc-body{ padding:4px 18px 16px; }
+.toc-body{ padding:0; }
 .toc-group-label{ font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--hp-grey); text-transform:uppercase; margin:14px 0 6px; }
-.toc-body nav:first-child .toc-group-label{ margin-top:0; }
-.toc-body ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
-.toc-body a{ display:block; padding:7px 0; font-size:13.5px; line-height:1.4; color:var(--hp-grey); border-left:2px solid transparent; padding-left:10px; margin-left:-10px; word-break:keep-all; }
-.toc-body a:hover{ color:var(--hp-ink); }
-.toc-body a.is-current, .toc-body a.is-active{ color:var(--hp-accent-text); font-weight:700; border-left-color:var(--hp-accent); }
+.info-toc-page nav:first-child .toc-group-label{ margin-top:0; }
+
+/* "이 페이지 목차"(caller) 전용 링크 — 전엔 .toc-body a로 모든 <a>에 걸쳐 있다가
+   .info-toc-brand·.info-toc-group-label(둘 다 <a>)까지 밀어내고 잘리게 만든 원인이었다
+   (대표 피드백 "오류 난 줄 알겠다", 2026-11-30) — FAQ 탭·블로그/가이드/용어사전의
+   스크롤스파이 목록처럼 원래 이 용도로 쓰던 .info-toc-page 안으로만 좁힌다. */
+.info-toc-page ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+.info-toc-page a{ display:block; padding:7px 0 7px 10px; margin-left:-10px; font-size:14px; line-height:1.4; color:var(--hp-grey); border-left:2px solid transparent; word-break:keep-all; }
+.info-toc-page a:hover{ color:var(--hp-ink); }
+.info-toc-page a.is-current, .info-toc-page a.is-active{ color:var(--hp-accent-text); font-weight:700; border-left-color:var(--hp-accent); }
 
 /* 인트로일방향전환 지시서(2026-11-30) §B — 정보마당 사이드 메뉴를 상단 메가 메뉴의
    정보마당 드롭다운(static/megamenu.css의 hp-mega-card·hp-mega-link)과 같은 토큰·
    말투로 다시 만들었다. 검은 막대(이전 .info-toc-brand 배경)·▾ 삼각형·항목 구분선은
    전부 뺐다 — 카드(흰 배경+테두리)와 간격만으로 구분한다("너무 성의 없다" 피드백,
    2026-11-30). 1199 이하는 <details> 하나로 전부 접힌다(머리 줄은 "정보마당 · 현재
-   영역명 ▾"), @media(min-width:1200px)에서 강제로 펼쳐져 sticky 사이드바가 된다. */
+   영역명 ▾"), @media(min-width:1200px)에서 강제로 펼쳐져 sticky 사이드바가 된다.
+   §1130d — "정보마당" 머리는 이제 패널 안의 카드가 아니라 패널 자체의 머리(제목+
+   전체보기)다, 아래 얇은 선 하나로 목록과 구분한다. */
 .info-toc-brand{
-  display:block; background:var(--hp-card-bg); border:1px solid var(--hp-card-border);
-  border-radius:var(--radius-card); padding:14px 16px; margin-bottom:20px;
-  transition:background-color .15s ease, border-color .15s ease;
+  display:block; padding:16px; border-bottom:1px solid var(--hp-line);
+  transition:background-color .15s ease;
 }
-.info-toc-brand:hover{ background:var(--hp-accent-tint); border-color:var(--hp-accent); }
+.info-toc-brand:hover{ background:var(--hp-accent-tint); }
 .info-toc-brand-title{ display:block; font-size:18px; font-weight:800; color:var(--hp-ink); letter-spacing:-.01em; }
 .info-toc-brand:hover .info-toc-brand-title,
 .info-toc-brand.is-current .info-toc-brand-title{ color:var(--hp-accent-text); }
 .info-toc-brand-sub{ display:block; font-size:13px; color:var(--hp-grey); margin-top:4px; }
 
-.info-toc-list{ display:flex; flex-direction:column; gap:14px; }
-/* 현재 영역만 왼쪽 3px 주황선 — 항상 자리를 띄워 두고(padding-left) 선 색만 켜서
-   켜질 때 글자가 옆으로 안 밀리게 한다. */
-.info-toc-group{ padding-left:13px; margin-left:-13px; border-left:3px solid transparent; }
-.info-toc-group.is-active{ border-left-color:var(--hp-accent); }
+/* §1130d — 왼쪽 시작선 하나: 패널 왼쪽 끝 + 16px(= .info-toc-brand의 패딩과 같은
+   값)에서 머리 글자·영역 제목·설명·목차 라벨이 전부 시작한다. 그 값은 리스트가 아니라
+   "그룹" 자신의 padding-left라서(list는 왼쪽 패딩이 없다) ::before(left:0, 음수 아님)가
+   그룹 자신의 왼쪽 0~3px 여백 안에 정확히 들어간다 — 전엔 margin-left:-13px로
+   그룹 전체를 왼쪽으로 밀어내다가 .article-toc의 overflow-y:auto에 잘렸었다. */
+.info-toc-list{ display:flex; flex-direction:column; gap:14px; padding:16px 16px 16px 0; }
+.info-toc-group{ position:relative; padding-left:16px; }
+.info-toc-group::before{
+  content:""; position:absolute; left:0; top:2px; bottom:2px; width:3px;
+  border-radius:2px; background:transparent;
+}
+.info-toc-group.is-active::before{ background:var(--hp-accent); }
 .info-toc-group-label{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .info-toc-group-title{ font-size:16px; font-weight:800; color:var(--hp-ink); line-height:1.3; }
 .info-toc-group.is-active .info-toc-group-title,
@@ -52,18 +73,18 @@
 .info-toc-group-label:hover .info-toc-group-arrow{ opacity:1; transform:translateX(0); }
 .info-toc-group-desc{ font-size:13px; color:var(--hp-grey); margin:4px 0 0; line-height:1.3; }
 
-/* 가이드 챕터 목록(현재 영역일 때만) — 왼쪽 2px 선은 유지하되 위 3px 영역선과
-   안 겹치게 더 안쪽(12px)에 둔다. */
+/* 가이드 챕터 목록(현재 영역일 때만) — 그룹의 padding-left:16px 안쪽이라 자기 자신의
+   12px를 더하면 영역 제목보다 한 단 더 들어간 자리(16+12)에서 시작한다. 왼쪽 2px
+   선은 유지하되 위 3px 영역선과 안 겹치게 더 안쪽에 둔다. */
 .info-toc-chapters{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:2px; }
 .info-toc-chapters a{ display:block; padding:6px 0 6px 12px; font-size:14px; color:var(--hp-grey); border-left:2px solid transparent; }
 .info-toc-chapters a:hover{ color:var(--hp-ink); }
 .info-toc-chapters a.is-current{ color:var(--hp-accent-text); font-weight:700; border-left-color:var(--hp-accent); }
 
-/* "이 페이지 목차"(caller) — 별도 박스가 아니라 목록 아래 24px 띄우고 얇은 선 하나 +
-   작은 라벨만. 안의 실제 링크 목록은 위 .toc-body a 공용 규칙을 쓰되 14px로 맞춘다. */
-.info-toc-page{ margin-top:24px; padding-top:16px; border-top:1px solid var(--hp-line); }
+/* "이 페이지 목차"(caller) — 별도 박스가 아니라 패널 안에서 목록 아래 얇은 선 하나 +
+   작은 라벨만. 머리(.info-toc-brand)와 같은 16px 패딩이라 같은 x에서 시작한다. */
+.info-toc-page{ padding:16px; border-top:1px solid var(--hp-line); }
 .info-toc-page-label{ font-size:12px; font-weight:600; letter-spacing:.04em; color:var(--hp-grey); text-transform:uppercase; margin:0 0 10px; }
-.info-toc-page a{ font-size:14px; }
 
 @media (min-width:1200px){
   /* 인트로일방향전환 지시서(2026-11-30) §C — 사이드 메뉴·헤더 로고·본문 컨테이너
@@ -74,7 +95,10 @@
      2026-11-30). article-layout--wide는 이제 narrow와 같은 폭이라 사실상 제거해도
      되지만, 호출부(sub_board.html 등)를 또 고치지 않으려고 클래스는 남겨 둔다. */
   .article-layout, .article-layout--wide{ display:flex; align-items:flex-start; gap:40px; max-width:1200px; margin:0 auto; padding:0 40px; }
-  .article-toc{ position:sticky; top:100px; width:240px; flex:0 0 240px; margin-bottom:0; max-height:calc(100vh - 120px); overflow-y:auto; }
+  /* padding:3px — overflow-y:auto는 "visible이 아니면" 박스 자기 밖으로 나가는
+     그림자까지 같이 잘라낸다(실제 스크롤 여부와 무관). .toc-collapse의 옅은
+     box-shadow가 article-toc 경계에 잘려 보이지 않게 안쪽에 여유를 둔다. */
+  .article-toc{ position:sticky; top:100px; width:240px; flex:0 0 240px; margin-bottom:0; max-height:calc(100vh - 120px); overflow-y:auto; padding:3px; }
   .article-layout-main{ flex:1; min-width:0; }
   /* 본문 폭(가이드·블로그 글은 720px 문단 폭 그대로, §3 하지 말 것). FAQ·용어사전의
      sp-section/sp-proof는 자기 max-width(1200px)보다 이 flex 칸(880px 안팎)이 항상
@@ -83,7 +107,18 @@
   .article-layout-main .article-wrap{ max-width:720px; margin:0; padding:0; }
   /* 목차 클릭 이동 시 헤더에 안 가리게(§5 검증 항목). 헤더 실제 높이 76px + 여유. */
   .article-layout-main [id]{ scroll-margin-top:96px; }
+  /* §1130d — 패널(테두리+배경+그림자)은 1199px 이하 접힘 형태와 똑같이 데스크톱
+     에서도 유지한다(전엔 여기서 border:0;background:none으로 지워 "정보마당" 카드만
+     혼자 떠 있고 나머지(목록·이 페이지 목차)는 아무 배경도 없이 본문 살구색 띠
+     위에 반쯤 걸쳐 보였다 — 그게 바로 "오류 같다"는 피드백의 실체). 접었다 펴는
+     용도(.toc-summary)만 데스크톱에서 숨긴다. */
   .toc-summary{ display:none; }
-  .toc-collapse{ border:0; background:none; }
-  .toc-body{ padding:0; display:block !important; }
+  .toc-body{ display:block !important; }
+  /* 본문 살구색 띠(.sp-bg-tint::before)는 "화면 가운데 기준 100vw" 공식으로 칠하는데,
+     사이드 메뉴 레이아웃에서는 본문 칸이 화면 중앙이 아니라 사이드바 옆으로 밀려
+     있어 그 공식이 안 맞아 메뉴 쪽으로 띠가 걸쳐 보였다 — 본문 칸 폭에 맞춘 둥근
+     모서리 박스 배경으로 바꾼다. */
+  .article-layout-main .sp-bg-tint::before{
+    left:0; right:0; width:auto; transform:none; border-radius:var(--radius-card);
+  }
 }

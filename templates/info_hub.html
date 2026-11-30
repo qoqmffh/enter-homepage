@@ -2,15 +2,16 @@
 {% import "partials/hero.html" as hero_mod %}
 {% import "partials/cta_band.html" as cta_mod with context %}
 {% import "partials/breadcrumb.html" as bc_mod %}
-{% import "partials/info_sidebar.html" as info_sidebar_mod %}
 {# 메뉴구조 개편 지시서(2026-11-27 오후) §A-2 — 정보마당 허브 페이지. 새 글은 없음,
-   전부 이미 있는 페이지·FAQ·블로그 글을 모아 보여주기만 한다. #}
+   전부 이미 있는 페이지·FAQ·블로그 글을 모아 보여주기만 한다.
+   왼쪽 메뉴 깨짐 수정 지시서(2026-11-30) §4 — 왼쪽 사이드 메뉴(5개 영역)와 본문의
+   "무엇이 궁금하신가요" 카드 5개가 똑같은 내용이라 중복이었다 — 허브 자신은 메뉴를
+   빼고 일반 서브페이지처럼 전체 폭으로 보여준다(다른 하위 페이지는 그대로 유지). #}
 {% set crumb_items = [{'label': '홈', 'href': page_href('index')}, {'label': '정보마당', 'href': page_href('info')}] %}
 {% set info_group = (site.header_menu | selectattr('type', 'equalto', 'infohub') | first) %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="static/sub.css">
-<link rel="stylesheet" href="static/toc.css">
 <script type="application/ld+json">{{ crumb_items | breadcrumb_ld(site.base_url) | tojson(indent=2) }}</script>
 {% set webpage_ld = {
   '@context': 'https://schema.org',
@@ -26,10 +27,6 @@
 {% block content %}
 {% set s = page.sub %}
 {{ hero_mod.render('compact', s.hero, bc_mod.render(crumb_items), date_modified) }}
-
-<div class="article-layout article-layout--wide sp-toc-wrap">
-{{ info_sidebar_mod.render(slug, info_nav) }}
-<div class="article-layout-main">
 
 <section class="sp-section sp-section--after-hero" id="intro">
   <p class="answer-lead">{{ page.intro }}</p>
@@ -80,9 +77,6 @@
   </div>
 </section>
 {% endif %}
-
-</div>
-</div>
 
 {{ cta_mod.render(s.cta) }}
 {% endblock %}
