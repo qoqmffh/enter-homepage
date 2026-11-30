@@ -85,14 +85,14 @@
 })();
 </script>
 
-<link rel="preload" href="static/fonts/pretendard/pretendard-subset.ed06aa36.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/fonts/pretendard/pretendard-subset.42be8859.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{
   font-family:'Pretendard Variable';
   font-style:normal;
   font-display:optional;
   font-weight:300 800;
-  src:url('static/fonts/pretendard/pretendard-subset.ed06aa36.woff2') format('woff2-variations');
+  src:url('static/fonts/pretendard/pretendard-subset.42be8859.woff2') format('woff2-variations');
 }
 </style>
 
@@ -241,8 +241,8 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="static/home-ad.css?v=9538ca6d">
-<script type="module" src="static/home-ad.js?v=edf1a1a8"></script>
+<link rel="stylesheet" href="static/home-ad.css?v=efb9af1e">
+<script type="module" src="static/home-ad.js?v=b9308b84"></script>
 
 
 <script type="application/ld+json">{
@@ -803,10 +803,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 <div class="hp-ad-stage" data-ad-stage aria-hidden="true">
   
+  
   <div class="hp-ad-loading" data-ad-loading>
     <img class="hp-ad-loading-logo" src="static/brand/enter-horizontal-light.svg" width="559" height="188" alt="ENTER" loading="eager" fetchpriority="high">
-    <div class="hp-ad-loading-bar"><div class="hp-ad-loading-bar-fill" data-ad-loading-fill></div></div>
-    <span class="hp-ad-loading-pct" data-ad-loading-pct>0%</span>
+    <div class="hp-ad-loading-dots" data-ad-loading-dots aria-hidden="true"><span></span><span></span><span></span></div>
   </div>
 
   <div class="hp-ad-intro" data-ad-intro>
@@ -962,8 +962,6 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <a href="#lead" class="hp-ad-btn hp-ad-btn--primary" data-ad-cta-primary data-lead-trigger>정책 받아보기</a>
       <button type="button" class="hp-ad-btn hp-ad-btn--ghost" data-ad-enter-home>홈페이지 둘러보기 →</button>
     </div>
-    
-    <button type="button" class="hp-ad-replay" data-ad-replay>↺ 다시 보기</button>
   </div>
 
   
@@ -975,44 +973,25 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </div>
 
   
-  <div class="hp-ad-scenebar" data-ad-scenebar role="tablist" aria-label="장면 이동">
-    
-    <button type="button" class="hp-ad-scenebar-seg" data-ad-scene-btn="0" aria-label="1장면으로 이동"><span class="hp-ad-scenebar-fill" data-ad-scene-fill="0"></span></button>
-    
-    <button type="button" class="hp-ad-scenebar-seg" data-ad-scene-btn="1" aria-label="2장면으로 이동"><span class="hp-ad-scenebar-fill" data-ad-scene-fill="1"></span></button>
-    
-    <button type="button" class="hp-ad-scenebar-seg" data-ad-scene-btn="2" aria-label="3장면으로 이동"><span class="hp-ad-scenebar-fill" data-ad-scene-fill="2"></span></button>
-    
-    <button type="button" class="hp-ad-scenebar-seg" data-ad-scene-btn="3" aria-label="4장면으로 이동"><span class="hp-ad-scenebar-fill" data-ad-scene-fill="3"></span></button>
-    
-    <button type="button" class="hp-ad-scenebar-seg" data-ad-scene-btn="4" aria-label="5장면으로 이동"><span class="hp-ad-scenebar-fill" data-ad-scene-fill="4"></span></button>
-    
-    <button type="button" class="hp-ad-scenebar-seg" data-ad-scene-btn="5" aria-label="6장면으로 이동"><span class="hp-ad-scenebar-fill" data-ad-scene-fill="5"></span></button>
-    
-    <button type="button" class="hp-ad-scenebar-seg" data-ad-scene-btn="6" aria-label="7장면으로 이동"><span class="hp-ad-scenebar-fill" data-ad-scene-fill="6"></span></button>
-    
-    <button type="button" class="hp-ad-scenebar-seg" data-ad-scene-btn="7" aria-label="8장면으로 이동"><span class="hp-ad-scenebar-fill" data-ad-scene-fill="7"></span></button>
-    
-    <button type="button" class="hp-ad-scenebar-seg" data-ad-scene-btn="8" aria-label="9장면으로 이동"><span class="hp-ad-scenebar-fill" data-ad-scene-fill="8"></span></button>
-    
-  </div>
-  <div class="hp-ad-player-controls" data-ad-player-controls>
-    <button type="button" class="hp-ad-player-btn" data-ad-playpause aria-label="일시정지">❚❚</button>
-    <button type="button" class="hp-ad-player-btn hp-ad-player-btn--text" data-ad-skip-end>건너뛰기 →</button>
-  </div>
-
-  <div class="hp-ad-scroll-hint" data-ad-scroll-hint aria-hidden="true">
-    <span class="hp-ad-scroll-hint-mouse">
-      <span class="hp-ad-scroll-hint-dot"></span>
-    </span>
-    <span class="hp-ad-scroll-hint-touch-icon">↑</span>
-    <span class="hp-ad-scroll-hint-label hp-ad-scroll-hint-label--mouse">스크롤해서 보기</span>
-    <span class="hp-ad-scroll-hint-label hp-ad-scroll-hint-label--touch">위로 넘겨서 보기</span>
+  <button type="button" class="hp-ad-skip" data-ad-skip-end>건너뛰기 →</button>
+  <div class="hp-ad-progress" data-ad-progress aria-hidden="true">
+    <span class="hp-ad-progress-dot" data-ad-progress-dot="0"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="1"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="2"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="3"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="4"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="5"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="6"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="7"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="8"></span>
   </div>
 
   
-  <div class="hp-ad-more-hint" data-ad-more-hint aria-hidden="true">
-    <span>↓ 아래로 스크롤하면 홈으로</span>
+  <div class="hp-ad-scroll-cta" data-ad-scroll-cta aria-hidden="true">
+    <span class="hp-ad-scroll-cta-icon hp-ad-scroll-cta-icon--mouse"><span class="hp-ad-scroll-cta-icon-dot"></span></span>
+    <span class="hp-ad-scroll-cta-icon hp-ad-scroll-cta-icon--finger"></span>
+    <strong class="hp-ad-scroll-cta-big hp-ad-scroll-cta-big--pc">스크롤을 내려보세요</strong>
+    <strong class="hp-ad-scroll-cta-big hp-ad-scroll-cta-big--mobile">위로 밀어 올려보세요</strong>
+    <span class="hp-ad-scroll-cta-sub">ENTER가 일하는 방식, 30초면 다 봅니다</span>
+    <span class="hp-ad-scroll-cta-chevrons" aria-hidden="true"><span></span><span></span><span></span></span>
+  </div>
+
+  
+  <div class="hp-ad-bottom-hint" data-ad-bottom-hint aria-hidden="true">
+    <span class="hp-ad-bottom-hint-chevron">⌄</span>
+    <span class="hp-ad-bottom-hint-label" data-ad-bottom-hint-label></span>
   </div>
 
   

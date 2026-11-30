@@ -71,7 +71,7 @@ html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1
 }
 @keyframes hpWhyRevealInReduced{ from{ opacity:.6; } to{ opacity:1; } }
 
-/* ---------- §B-1 로딩바 ---------- */
+/* ---------- §1 로딩: 퍼센트 바 대신 점 3개(0.6초 넘게 걸릴 때만) ---------- */
 .hp-ad-loading{
   position:absolute; inset:0; z-index:10; display:flex; flex-direction:column;
   align-items:center; justify-content:center; gap:18px; background:#FBF8F4;
@@ -79,9 +79,12 @@ html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1
 }
 .hp-ad-loading--done{ opacity:0; pointer-events:none; }
 .hp-ad-loading-logo{ height:40px; width:auto; }
-.hp-ad-loading-bar{ width:240px; max-width:60vw; height:3px; border-radius:2px; background:rgba(31,26,23,.1); overflow:hidden; }
-.hp-ad-loading-bar-fill{ height:100%; width:100%; background:#E36B2C; transform:scaleX(0); transform-origin:left; transition:transform .2s ease; }
-.hp-ad-loading-pct{ font-size:12px; font-variant-numeric:tabular-nums; color:#9A8E84; letter-spacing:.04em; }
+.hp-ad-loading-dots{ display:flex; gap:6px; opacity:0; transition:opacity .2s ease; }
+.hp-ad-loading-dots.is-visible{ opacity:1; }
+.hp-ad-loading-dots span{ width:6px; height:6px; border-radius:50%; background:#E36B2C; animation:hpAdLoadingDot 1s ease-in-out infinite; }
+.hp-ad-loading-dots span:nth-child(2){ animation-delay:.15s; }
+.hp-ad-loading-dots span:nth-child(3){ animation-delay:.3s; }
+@keyframes hpAdLoadingDot{ 0%,80%,100%{ opacity:.25; transform:scale(.8); } 40%{ opacity:1; transform:scale(1); } }
 
 /* ---------- §B-2 reduced-motion: "인트로 보기" 버튼(정적 마지막 장면 위) ---------- */
 .hp-ad-watch-intro{
@@ -92,44 +95,98 @@ html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1
 }
 .hp-ad-watch-intro.is-visible{ display:inline-flex; }
 
-/* ---------- §B-4 "↺ 다시 보기"(끝 장면 버튼 아래, 작게) ---------- */
-.hp-ad-replay{
-  display:none; margin:14px auto 0; background:none; border:none; font-family:inherit;
-  font-size:13px; color:rgba(31,26,23,.55); cursor:pointer; padding:6px;
+/* ---------- 스크롤 인터랙션 복귀 지시서(2026-11-30 오후) §2 — 오른쪽 가장자리
+   장면 진행 점 9개(장면 막대 9칸을 대신한다. transform/배경색만 바꿔 레이아웃 비용 없음). ---------- */
+.hp-ad-progress{
+  position:absolute; right:18px; top:50%; transform:translateY(-50%); z-index:4;
+  display:flex; flex-direction:column; gap:10px;
 }
-.hp-ad-replay:hover{ color:#1F1A17; }
-.hp-ad-stage--settled .hp-ad-replay{ display:block; }
+.hp-ad-progress-dot{
+  width:5px; height:5px; border-radius:50%; background:rgba(31,26,23,.18);
+  transition:background-color .2s ease, transform .2s ease;
+}
+.hp-ad-progress-dot.is-done{ background:rgba(227,107,44,.55); }
+.hp-ad-progress-dot.is-current{ background:#E36B2C; transform:scale(1.6); }
+.hp-ad-stage--settled .hp-ad-progress{ display:none; }
 
-/* ---------- §B-3 장면 진행 막대 9칸 + 재생 조작 ---------- */
-.hp-ad-scenebar{
-  position:absolute; left:50%; bottom:76px; transform:translateX(-50%); z-index:4;
-  display:flex; gap:5px; width:min(72vw,340px);
+/* ---------- §3 첫 화면 "스크롤을 내려보세요" — 크고 강하게 ---------- */
+.hp-ad-scroll-cta{
+  position:absolute; left:50%; bottom:64px; transform:translate(-50%,24px); z-index:4;
+  display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;
+  width:min(92vw,560px);
+  opacity:0; pointer-events:none;
+  transition:opacity .3s ease, transform .3s ease;
 }
-.hp-ad-stage--settled .hp-ad-scenebar, .hp-ad-stage--settled .hp-ad-player-controls{ display:none; }
-.hp-ad-scenebar-seg{
-  flex:1; height:3px; border-radius:2px; background:rgba(31,26,23,.14);
-  border:none; padding:0; cursor:pointer; overflow:hidden;
-}
-.hp-ad-scenebar-fill{ display:block; height:100%; width:100%; background:#E36B2C; transform:scaleX(0); transform-origin:left; }
-.hp-ad-player-controls{
-  position:absolute; right:22px; bottom:52px; z-index:4;
-  display:flex; align-items:center; gap:14px;
-}
-.hp-ad-player-btn{
-  background:none; border:none; font-family:inherit; cursor:pointer; padding:4px;
-  color:rgba(31,26,23,.6); font-size:13px;
-}
-.hp-ad-player-btn:hover{ color:#1F1A17; }
-.hp-ad-player-btn--text{ font-weight:600; }
+.hp-ad-scroll-cta.is-in{ opacity:1; transform:translate(-50%,0); }
+.hp-ad-scroll-cta.is-out{ opacity:0; transform:translate(-50%,-10px); }
+.hp-ad-scroll-cta.is-nudging .hp-ad-scroll-cta-big{ animation:hpAdCtaBreath .6s ease; }
+@keyframes hpAdCtaBreath{ 0%{ transform:scale(1); } 50%{ transform:scale(1.06); } 100%{ transform:scale(1); } }
 
-/* ---------- §B-4 "↓ 내려서 더 보기"(끝 장면, 잠금 해제 뒤) ---------- */
-.hp-ad-more-hint{
+.hp-ad-scroll-cta-icon--finger{ display:none; }
+.hp-ad-scroll-cta-icon--mouse{
+  width:26px; height:40px; border-radius:13px; border:2px solid rgba(31,26,23,.7);
+  position:relative; box-sizing:border-box;
+}
+.hp-ad-scroll-cta-icon-dot{
+  position:absolute; left:50%; top:7px; width:4px; height:8px; border-radius:2px;
+  background:#E36B2C; transform:translateX(-50%);
+  animation:hpAdCtaDot 1.4s ease infinite;
+}
+@keyframes hpAdCtaDot{
+  0%{ opacity:1; transform:translateX(-50%) translateY(0); }
+  70%,100%{ opacity:0; transform:translateX(-50%) translateY(16px); }
+}
+.hp-ad-scroll-cta-big{
+  margin:0; font-size:48px; font-weight:800; color:#1F1A17; letter-spacing:-.02em; line-height:1.15;
+}
+.hp-ad-scroll-cta-big--mobile{ display:none; }
+.hp-ad-scroll-cta-sub{ font-size:18px; color:#6E6259; font-weight:500; }
+.hp-ad-scroll-cta-chevrons{ display:flex; flex-direction:column; align-items:center; gap:2px; margin-top:2px; }
+.hp-ad-scroll-cta-chevrons span{
+  width:16px; height:16px; opacity:0;
+  border-right:3px solid #E36B2C; border-bottom:3px solid #E36B2C;
+  transform:rotate(45deg) translateY(-6px);
+  animation:hpAdCtaChevron 1.2s ease infinite;
+}
+.hp-ad-scroll-cta-chevrons span:nth-child(2){ animation-delay:.15s; }
+.hp-ad-scroll-cta-chevrons span:nth-child(3){ animation-delay:.3s; }
+@keyframes hpAdCtaChevron{ 0%,100%{ opacity:0; } 50%{ opacity:1; } }
+
+@media (hover:none), (pointer:coarse){
+  .hp-ad-scroll-cta-icon--mouse{ display:none; }
+  .hp-ad-scroll-cta-icon--finger{
+    display:block; width:28px; height:28px; border-radius:50%;
+    background:rgba(31,26,23,.08); border:2px solid rgba(31,26,23,.5);
+    animation:hpAdCtaFinger 1.4s ease infinite;
+  }
+  .hp-ad-scroll-cta-big--pc{ display:none; }
+  .hp-ad-scroll-cta-big--mobile{ display:block; }
+}
+@keyframes hpAdCtaFinger{
+  0%{ transform:translateY(10px); opacity:.4; }
+  50%{ transform:translateY(-6px); opacity:1; }
+  100%{ transform:translateY(10px); opacity:.4; }
+}
+
+/* ---------- §3/§4 하단 안내: 첫 스크롤 뒤엔 작은 주황 ∨, 끝 장면에선 굵은 문구 ---------- */
+.hp-ad-bottom-hint{
   position:absolute; left:50%; bottom:20px; transform:translateX(-50%); z-index:4;
-  font-size:12px; color:rgba(31,26,23,.5); opacity:0; transition:opacity .4s ease;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  opacity:0; pointer-events:none; transition:opacity .3s ease;
+}
+.hp-ad-bottom-hint.is-armed{ opacity:1; }
+.hp-ad-bottom-hint-chevron{
+  font-size:20px; line-height:1; color:#E36B2C; font-weight:700;
+  animation:hpAdBottomHintBlink 1.6s ease-in-out infinite;
+}
+.hp-ad-bottom-hint-label{ font-size:12px; color:rgba(31,26,23,.55); }
+@keyframes hpAdBottomHintBlink{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+.hp-ad-bottom-hint.is-settled .hp-ad-bottom-hint-chevron{ display:none; }
+.hp-ad-bottom-hint.is-settled .hp-ad-bottom-hint-label{
+  font-size:22px; font-weight:800; color:#1F1A17;
   animation:hpAdMoreHintBob 1.8s ease-in-out infinite;
 }
-.hp-ad-more-hint--in{ opacity:1; }
-@keyframes hpAdMoreHintBob{ 0%,100%{ transform:translateX(-50%) translateY(0); } 50%{ transform:translateX(-50%) translateY(5px); } }
+@keyframes hpAdMoreHintBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(5px); } }
 
 /* ---------- 인트로 로고(효과 없음: 페이드인 -> 머묾 -> 페이드아웃), cream 배경용으로 재배색 ---------- */
 .hp-ad-intro{
@@ -192,6 +249,7 @@ html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1
   cursor:pointer; padding:8px; font-family:inherit;
 }
 .hp-ad-skip:hover{ color:#1F1A17; }
+.hp-ad-stage--settled .hp-ad-skip{ display:none; } /* 끝 장면에선 더 건너뛸 게 없다 */
 @media (max-width:767px){
   .hp-ad-skip{
     right:16px; bottom:16px; min-height:44px; padding:0 18px;
@@ -202,47 +260,20 @@ html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1
   }
 }
 
-/* ---------- 스크롤 안내(2026-11-12), cream 배경용으로 재배색 ----------
-   시안4부터는 1장면(p<.1)에서만 보이고 그다음엔 사라진다 — 클래스 토글은
-   static/home-ad.js의 draw()가 매 프레임 진행도에 맞춰 직접 한다. */
-.hp-ad-scroll-hint{
-  position:absolute; left:50%; bottom:40px; z-index:4;
-  transform:translateX(-50%);
-  display:flex; flex-direction:column; align-items:center; gap:10px;
-  opacity:0; pointer-events:none;
-  transition:opacity .4s ease;
-}
-.hp-ad-scroll-hint--in{ opacity:1; transition:opacity .6s ease; }
-.hp-ad-scroll-hint-mouse{
-  width:22px; height:34px; border-radius:11px; border:1.5px solid rgba(31,26,23,.6);
-  position:relative; box-sizing:border-box;
-}
-.hp-ad-scroll-hint-dot{
-  position:absolute; left:50%; top:6px; width:3px; height:6px; border-radius:1.5px;
-  background:rgba(31,26,23,.6); transform:translateX(-50%);
-  animation:hpAdScrollHintDot 1.6s ease infinite;
-}
-@keyframes hpAdScrollHintDot{
-  0%{ opacity:1; transform:translateX(-50%) translateY(0); }
-  70%, 100%{ opacity:0; transform:translateX(-50%) translateY(14px); }
-}
-.hp-ad-scroll-hint-touch-icon{ display:none; font-size:22px; line-height:1; color:rgba(31,26,23,.6); }
-.hp-ad-scroll-hint-label{ font-size:12px; color:rgba(31,26,23,.55); letter-spacing:.04em; white-space:nowrap; }
-.hp-ad-scroll-hint-label--touch{ display:none; }
-@media (hover:none), (pointer:coarse){
-  .hp-ad-scroll-hint-mouse{ display:none; }
-  .hp-ad-scroll-hint-touch-icon{ display:block; }
-  .hp-ad-scroll-hint-label--mouse{ display:none; }
-  .hp-ad-scroll-hint-label--touch{ display:block; }
-}
-@media (max-width:767px){
-  /* 모바일은 아래쪽이 좁아 §3 UI·.hp-ad-foot(두 줄로 줄바꿈)·스크롤 안내가 한 자리에
-     겹쳤다(2026-11-27 확인) — 아래부터 foot · 재생 조작 · 장면 막대 · 스크롤 안내 순으로
-     층을 나눈다(이 규칙이 위 기본값보다 뒤에 와야 이긴다 — 같은 class 1개짜리 선택자라
-     @media만으로는 우선순위가 안 올라간다). */
-  .hp-ad-player-controls{ right:16px; bottom:72px; gap:10px; }
-  .hp-ad-scenebar{ bottom:104px; }
-  .hp-ad-scroll-hint{ bottom:136px; }
+/* ---------- 모바일(390×844, 360×740 확인) ----------
+   아래쪽이 좁아 .hp-ad-foot(SEO H1, 항상 떠 있어야 함)·건너뛰기·점 9개·큰 스크롤
+   안내·하단 힌트가 한 자리에 겹쳤다(2026-11-30 오후, 실제 스크린샷으로 확인 — eyebrow가
+   모바일에서 flex-basis:100%라 한 줄 꽉 채운 텍스트가 가운데 정렬된 하단 힌트와
+   같은 높이에서 부딪혔다). foot을 더 위로 올리고, 끝 장면에선 건너뛰기를 아예
+   숨겨(위 .hp-ad-stage--settled .hp-ad-skip) 자리를 하나 줄인다
+   (이 규칙이 위 기본값보다 뒤에 와야 이긴다). */
+@media (max-width:700px){
+  .hp-ad-scroll-cta{ bottom:132px; gap:8px; }
+  .hp-ad-scroll-cta-big{ font-size:30px; }
+  .hp-ad-scroll-cta-sub{ font-size:14px; }
+  .hp-ad-progress{ right:10px; gap:7px; }
+  .hp-ad-progress-dot{ width:4px; height:4px; }
+  .hp-ad-bottom-hint.is-settled .hp-ad-bottom-hint-label{ font-size:18px; }
 }
 
 /* ---------- 막 걷힘: 주황 띠 와이프 3장 ---------- */
@@ -266,7 +297,7 @@ html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1
   .hp-ad-big{ font-size:60px; }
   .hp-ad-ttl{ font-size:26px; }
   .hp-ad-cap{ font-size:14.5px; }
-  .hp-ad-foot{ left:20px; right:20px; align-items:flex-start; flex-wrap:wrap; row-gap:4px; }
+  .hp-ad-foot{ left:20px; right:20px; bottom:60px; align-items:flex-start; flex-wrap:wrap; row-gap:4px; }
   .hp-ad-eyebrow{ max-width:100%; flex-basis:100%; }
 }
 
@@ -274,14 +305,17 @@ html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1
   .hp-ad-intro-logo{ height:56px; }
 }
 
-/* ---------- 모션 최소화(§B-2) ----------
-   인트로자동재생 지시서(2026-11-27 오후) §B-2 — reduced-motion이면 자동 재생하지 않고
-   마지막 장면(CTA)을 정적으로 보여준다(static/home-ad.js가 로딩이 끝나자마자 바로
-   settleAtEnd()를 불러 처리 — 더 이상 why로 리디렉션하지 않는다). 여기서는 점멸류
-   미세 애니메이션만 끈다. */
+/* ---------- 모션 최소화 ----------
+   reduced-motion이면 스크롤 유도 연출 없이 마지막 장면(CTA)을 바로 정적으로 보여준다
+   (static/home-ad.js가 로딩이 끝나자마자 바로 settleAtEnd()를 불러 처리 — §3의 큰
+   스크롤 안내·점멸 아이콘은 이 경로에서 아예 안 쓰인다). 여기서는 점멸류 미세
+   애니메이션만 끈다. */
 @media (prefers-reduced-motion:reduce){
-  .hp-ad-scroll-hint-dot{ animation:none; opacity:1; }
-  .hp-ad-more-hint{ animation:none; }
+  .hp-ad-scroll-cta-icon-dot,
+  .hp-ad-scroll-cta-icon--finger,
+  .hp-ad-scroll-cta-chevrons span{ animation:none; }
+  .hp-ad-bottom-hint-chevron,
+  .hp-ad-bottom-hint.is-settled .hp-ad-bottom-hint-label{ animation:none; }
 }
 
 /* ---------- §B-4 끝 장면 도달 전(.hp-ad-pending)엔 플로팅 내비를 숨긴다 ----------

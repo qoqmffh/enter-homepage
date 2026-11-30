@@ -2,11 +2,14 @@
    기준: 기획서/마케팅/클로드코드_인트로시안4적용_지시서_1120.md +
          기획서/마케팅/인트로시안/시안4/intro4.html("기준 구현" — 카메라 키프레임(KF)·장면
          타이밍·곡선·크기·문구는 대표가 하나하나 확인한 값이므로 임의로 바꾸지 않는다).
-   draw()/cam()/proj()/billboard() 등 "장면이 어떻게 그려지는가"는 시안4 포팅 이후 그대로다
-   — 인트로자동재생 지시서(2026-11-27 오후)로 바뀐 건 "누가 진행도(P)를 움직이느냐"
-   (스크롤/휠 입력 → 시간 기반 자동재생 스케줄)와 로딩·조작 UI·스크롤 잠금/해제뿐이다.
-   이전(시안3, 선화 스크롤 필름) 버전은 intro-v2-lineart 태그, 그 전(스크롤 입력판,
-   시안4 포팅~2026-11-27)은 intro-v3-scroll-driven 태그로 남겨 둔다. */
+   draw()/cam()/proj()/billboard() 등 "장면이 어떻게 그려지는가"는 시안4 포팅 이후 그대로다.
+   진행도(P)를 누가 움직이느냐는 그간 두 번 바뀌었다:
+     1) 스크롤 입력판(시안4 포팅~2026-11-27) — intro-v3-scroll-driven 태그
+     2) 시간 기반 자동재생(2026-11-27 오후~2026-11-30 오전, b283613·ccf04f9) — 대표 결정으로 철회
+     3) 스크롤 인터랙션 복귀(2026-11-30 오후, 이 버전) — 휠/터치 델타를 누적해 진행도를
+        움직이고, 입력이 멎으면 가장 가까운 장면으로 소프트 스냅한다. 자동재생 관련
+        스케줄·플레이어 조작 UI(장면 막대 9칸·일시정지/재생·다시 보기)는 전부 걷어냈다.
+   이전(시안3, 선화 스크롤 필름) 버전은 intro-v2-lineart 태그로 남겨 둔다. */
 
 (function () {
   'use strict';
@@ -44,8 +47,7 @@
 
   // ================= DOM refs =================
   var loadingEl = safeGet('[data-ad-loading]');
-  var loadingFill = safeGet('[data-ad-loading-fill]');
-  var loadingPct = safeGet('[data-ad-loading-pct]');
+  var loadingDotsEl = safeGet('[data-ad-loading-dots]');
   var introEl = safeGet('[data-ad-intro]');
   var canvas = safeGet('[data-ad-canvas]');
   var txtRoot = safeGet('[data-ad-txt]');
@@ -55,16 +57,12 @@
   var hudEl = safeGet('[data-ad-hud]');
   var enterHomeBtn = safeGet('[data-ad-enter-home]');
   var ctaPrimaryBtn = safeGet('[data-ad-cta-primary]');
-  var replayBtn = safeGet('[data-ad-replay]');
   var watchIntroBtn = safeGet('[data-ad-watch-intro]');
-  var scrollHint = safeGet('[data-ad-scroll-hint]');
-  var moreHint = safeGet('[data-ad-more-hint]');
-  var sceneBar = safeGet('[data-ad-scenebar]');
-  var sceneBtns = Array.prototype.slice.call(stage.querySelectorAll('[data-ad-scene-btn]'));
-  var sceneFills = Array.prototype.slice.call(stage.querySelectorAll('[data-ad-scene-fill]'));
-  var playerControls = safeGet('[data-ad-player-controls]');
-  var playPauseBtn = safeGet('[data-ad-playpause]');
   var skipEndBtn = safeGet('[data-ad-skip-end]');
+  var scrollCtaEl = safeGet('[data-ad-scroll-cta]');
+  var bottomHintEl = safeGet('[data-ad-bottom-hint]');
+  var bottomHintLabelEl = safeGet('[data-ad-bottom-hint-label]');
+  var progressDots = Array.prototype.slice.call(stage.querySelectorAll('[data-ad-progress-dot]'));
   // §A-4 — 와이프는 이제 무대(stage) 밖의 형제라 document에서 찾는다.
   var wipeLayers = Array.prototype.slice.call(document.querySelectorAll('.hp-ad-wipe-layer'));
   var exitStreaks = safeGet('[data-ad-exit-streaks]');
@@ -158,8 +156,8 @@
     ];
   }
 
-  /* ---- 마우스 기울기: yaw +mx*5°, pitch -my*2.5°. 매 프레임 0.06으로 수렴.
-     터치 기기(pointer:coarse)에서는 끈다(목표를 항상 0으로 둬서 자연히 안 움직임). ---- */
+  /* ---- 마우스 기울기: yaw +mx*5°, pitch -my*2.5°. 터치 기기(pointer:coarse)에서는
+     끈다(목표를 항상 0으로 둬서 자연히 안 움직임). ---- */
   var MX = 0, MY = 0, mx = 0, my = 0;
   function onMouseMove(e) {
     MX = (e.clientX / W - .5) * 2;
@@ -497,71 +495,70 @@
       var scn = Math.min(9, Math.floor(p * 10) + 1);
       hudEl.innerHTML = p < .9 ? ('<b>' + String(scn).padStart(2, '0') + '</b> / 09') : '';
     }
-    // 스크롤 안내: 1장면(p<.1)에서만, intro 끝난 뒤부터
-    if (scrollHint) scrollHint.classList.toggle('hp-ad-scroll-hint--in', introDone && p < .1 && !settled);
-    updatePlayerUI(p);
+    updateProgressDots(p);
   }
 
-  // ================= §B-3 장면 진행 막대·HUD =================
-  function updatePlayerUI(p) {
-    if (!sceneBar) return;
+  // ================= 오른쪽 가장자리 장면 진행 점 9개 =================
+  function updateProgressDots(p) {
+    if (!progressDots.length) return;
     var scene = Math.min(8, Math.floor(p * 10 + 1e-6));
-    for (var i = 0; i < sceneFills.length; i++) {
-      var frac = i < scene ? 1 : (i === scene ? clamp01((p - i * .1) / .1) : 0);
-      sceneFills[i].style.transform = 'scaleX(' + frac + ')'; // width 대신 transform(레이아웃 비용 없음) — 매 프레임 호출됨
+    for (var i = 0; i < progressDots.length; i++) {
+      progressDots[i].classList.toggle('is-current', i === scene);
+      progressDots[i].classList.toggle('is-done', i < scene);
     }
   }
 
-  // ================= 재생: 시간 기반 자동 스케줄(§B-2) =================
-  // target: 지금 재생이 노리는 진행도. P: 캔버스에 실제로 그리는 값(target을 바로 따라간다
-  // — 자동재생은 입력을 "쌓을" 필요가 없어 지시서의 "굴린 만큼만" lerp는 더 이상 안 쓴다).
-  // SCHEDULE: 9개 멈춤점(장면마다 문구가 다 찬 자리)까지 이동(1.4s)+멈춤(1.8s)을 반복하고,
-  // 마지막엔 끝 장면(p=1)까지 한 번 더 이동한다 — 9*1.8 + 10*1.4 = 30.2s(지시서 "약 30초").
+  // ================= 스크롤 인터랙션 복귀 지시서(2026-11-30 오후) §2 =================
+  // 자동재생 스케줄은 걷어냈다. 이제 "누가 진행도를 움직이느냐"는 전부 사용자다:
+  // 휠/터치 델타를 TOTAL_PX 기준으로 누적해 target을 움직이고, P는 매 프레임
+  // target을 lerp(0.12)로 부드럽게 쫓는다(지수수렴이라 자연히 ~0.4초 만에 따라붙는다
+  // — §2가 말하는 "소프트 스냅 0.4초"와 같은 체감 속도라 별도 트윈을 안 둬도 된다).
+  // STOPS는 "장면 그리는 부분"(자동재생 시절 그대로 둔다는 지시) — 각 장면의 문구가
+  // 다 찬 자리이자, 입력이 멎었을 때 들러붙는 스냅 지점으로도 그대로 쓴다.
   var STOPS = [0.082, 0.182, 0.282, 0.382, 0.482, 0.582, 0.682, 0.782, 0.882];
-  var MOVE_MS = 1400, HOLD_MS = 1800;
-  var schedule = [];
-  (function buildSchedule() {
-    var from = 0;
-    for (var i = 0; i < STOPS.length; i++) {
-      schedule.push({ type: 'move', from: from, to: STOPS[i], dur: MOVE_MS });
-      schedule.push({ type: 'hold', at: STOPS[i], dur: HOLD_MS });
-      from = STOPS[i];
-    }
-    schedule.push({ type: 'move', from: from, to: 1, dur: MOVE_MS });
-  })();
+  var TOTAL_PX = 4500;       // PC: 처음~끝 휠 합계(§2) — 너무 길면 3600까지 줄일 것
+  var TOUCH_MULT = 2.5;      // 모바일: 손가락 이동 거리 × 2.5(§2)
+  var LERP = 0.12;
+  var IDLE_SNAP_MS = 500;    // 입력이 이만큼 멎으면 가장 가까운 장면으로 소프트 스냅
 
-  var target = 0, P = 0, raf = null;
-  var playing = false, paused = false;
-  var stepIndex = 0, stepStartAt = 0, stepElapsed = 0; // stepElapsed: 일시정지 동안 누적해 재생 지점 유지
+  var target = 0, P = 0, raf = null, lastTickAt = 0;
+  var inertiaVel = 0; // 모바일 관성 스와이프(px/ms, 이미 TOUCH_MULT 반영됨)
   var seenScenes = {};
 
-  function stepDuration() {
-    var step = schedule[stepIndex];
-    return step ? (step.dur || 0) : 0;
+  function currentSceneIndex() {
+    return Math.min(8, Math.max(0, Math.floor(target * 10 + 1e-6)));
+  }
+  function nearestStop(p) {
+    var best = STOPS[0], bd = Math.abs(p - STOPS[0]);
+    for (var i = 1; i < STOPS.length; i++) {
+      var d = Math.abs(p - STOPS[i]);
+      if (d < bd) { bd = d; best = STOPS[i]; }
+    }
+    return best;
   }
 
-  function applyStep(now) {
-    var step = schedule[stepIndex];
-    if (!step) { settleAtEnd(); return; }
-    var elapsed = stepElapsed + (now - stepStartAt);
-    var dur = step.dur || 1;
-    var t = clamp01(elapsed / dur);
-    if (step.type === 'move') {
-      target = lerp(step.from, step.to, io(t));
-    } else {
-      target = step.at;
-    }
-    draw(target);
-    maybeFireSceneEvent(target);
-    if (t >= 1) {
-      stepIndex++;
-      stepStartAt = now;
-      stepElapsed = 0;
-      if (stepIndex >= schedule.length) { settleAtEnd(); return; }
-    }
-    if (playing && !paused) raf = requestAnimationFrame(tick);
+  function ensureLoop() {
+    if (!raf) { lastTickAt = 0; raf = requestAnimationFrame(loopTick); }
   }
-  function tick(now) { applyStep(now); }
+  function loopTick(now) {
+    raf = null;
+    var dt = lastTickAt ? Math.min(48, now - lastTickAt) : 16.67;
+    lastTickAt = now;
+    if (inertiaVel && !settled && !exiting && !transitioning) {
+      target = clamp01(target + inertiaVel * dt / TOTAL_PX);
+      noteInput();
+    }
+    if (inertiaVel) {
+      inertiaVel *= Math.pow(0.95, dt / 16.67);
+      if (Math.abs(inertiaVel) < 0.015) inertiaVel = 0;
+    }
+    var diff = target - P;
+    if (Math.abs(diff) > 0.0002) P += diff * LERP; else P = target;
+    draw(P);
+    maybeFireSceneEvent(P);
+    if (!settled && P >= 0.999) { settleAtEnd(false); return; }
+    if (!settled && (Math.abs(target - P) > 0.0002 || inertiaVel)) ensureLoop();
+  }
 
   function maybeFireSceneEvent(p) {
     var scene = Math.floor(p * 10 + 1e-6);
@@ -571,82 +568,111 @@
     }
   }
 
-  function startAutoplay() {
-    playing = true; paused = false;
-    stepIndex = 0; stepStartAt = performance.now(); stepElapsed = 0;
-    setPlayPauseUI();
-    raf = requestAnimationFrame(tick);
+  function addProgress(px) {
+    if (!introDone || settled || exiting || transitioning) return;
+    target = clamp01(target + px / TOTAL_PX);
+    noteInput();
+    ensureLoop();
   }
-  function pauseAutoplay(manual) {
-    if (!playing || paused) return;
-    paused = true;
-    stepElapsed += performance.now() - stepStartAt;
-    if (raf) { cancelAnimationFrame(raf); raf = null; }
-    setPlayPauseUI();
-    if (manual) track('intro_pause', {});
-  }
-  function resumeAutoplay() {
-    if (!playing || !paused || settled) return;
-    paused = false;
-    stepStartAt = performance.now();
-    setPlayPauseUI();
-    raf = requestAnimationFrame(tick);
-  }
-  function setPlayPauseUI() {
-    if (!playPauseBtn) return;
-    playPauseBtn.textContent = paused ? '▶' : '❚❚';
-    playPauseBtn.setAttribute('aria-label', paused ? '재생' : '일시정지');
-  }
-
-  // 장면 막대 클릭/건너뛰기/키보드·휠·스와이프 = 그 장면(또는 다음/이전 장면)으로 바로 이동.
-  // STOPS[i]는 schedule의 (i*2+1)번째 항목("hold", 그 장면 멈춤점)과 정확히 같은 값이라
-  // 원본 schedule을 건드리지 않고도(가변 상태 없이) 그 자리부터 자동재생을 자연스럽게
-  // 이어갈 수 있다 — 사용자가 고른 지점이므로 "이동 1.4초" 연출 없이 즉시 이동한다.
-  function currentSceneIndex() {
-    return Math.min(8, Math.max(0, Math.floor(target * 10 + 1e-6)));
-  }
-  function jumpToStop(i) {
+  function jumpScene(dir) {
+    if (!introDone || settled || exiting || transitioning) return;
+    var i = currentSceneIndex() + dir;
     if (i > 8) { goToEnd(false); return; }
     i = Math.max(0, Math.min(8, i));
-    var p = STOPS[i];
-    target = p; draw(p); maybeFireSceneEvent(p);
-    stepIndex = i * 2 + 1;
-    stepStartAt = performance.now(); stepElapsed = 0;
-    playing = true;
-    if (!paused) { if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+    target = STOPS[i];
+    noteInput();
+    ensureLoop();
   }
-  function jumpScene(dir) { jumpToStop(currentSceneIndex() + dir); }
 
   function goToEnd(isSkip) {
-    if (playing) { if (raf) cancelAnimationFrame(raf); raf = null; }
-    target = 1; draw(1);
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    inertiaVel = 0;
+    target = 1; P = 1; draw(1);
     if (isSkip) track('intro_skip', {});
     settleAtEnd(isSkip);
   }
 
+  // ================= §2 입력이 멎으면 가장 가까운 장면으로 소프트 스냅 =================
+  var idleTimer = null;
+  function noteInput() {
+    clearTimeout(idleTimer);
+    if (!settled) idleTimer = setTimeout(trySoftSnap, IDLE_SNAP_MS);
+    cancelNudgeCycle();
+    if (!ctaDismissed && target > 0.02) dismissScrollCta();
+  }
+  function trySoftSnap() {
+    if (settled || exiting || transitioning) return;
+    // 마지막 STOP(.882)보다 끝(1, 엔딩 카드)에 더 가까우면 끝으로 마저 보내고,
+    // 그 전이면(아직 장면들 사이) 가장 가까운 장면으로 — 끝 카드까지 다 본 뒤
+    // 잠깐 멈췄다고 장면 9로 도로 당겨지면 안 된다.
+    var dest = target > 0.941 ? 1 : nearestStop(target);
+    if (Math.abs(dest - target) > 0.0005) { target = dest; ensureLoop(); }
+  }
+
+  // ================= §3 첫 화면 "스크롤 내려보세요" — 크고 강하게 =================
+  var ctaDismissed = false;
+  var ctaShownAt = 0;
+  var nudgeTimer = null, nudgeCount = 0;
+
+  function showScrollCta() {
+    if (ctaDismissed) return;
+    ctaShownAt = performance.now();
+    if (scrollCtaEl) scrollCtaEl.classList.add('is-in');
+    scheduleNudge();
+  }
+  function scheduleNudge() {
+    clearTimeout(nudgeTimer);
+    if (ctaDismissed || nudgeCount >= 3) return;
+    nudgeTimer = setTimeout(doNudge, nudgeCount === 0 ? 3000 : 5000);
+  }
+  function cancelNudgeCycle() { clearTimeout(nudgeTimer); }
+  function doNudge() {
+    if (ctaDismissed || settled || exiting || transitioning) return;
+    nudgeCount++;
+    if (scrollCtaEl) {
+      scrollCtaEl.classList.add('is-nudging');
+      setTimeout(function () { if (scrollCtaEl) scrollCtaEl.classList.remove('is-nudging'); }, 650);
+    }
+    var base = target;
+    target = clamp01(base + 0.03);
+    ensureLoop();
+    setTimeout(function () { target = clamp01(base); ensureLoop(); }, 600);
+    scheduleNudge();
+  }
+  function dismissScrollCta() {
+    if (ctaDismissed) return;
+    ctaDismissed = true;
+    cancelNudgeCycle();
+    if (scrollCtaEl) scrollCtaEl.classList.remove('is-in', 'is-nudging');
+    if (scrollCtaEl) scrollCtaEl.classList.add('is-out');
+    if (bottomHintEl) bottomHintEl.classList.add('is-armed');
+    track('intro_first_scroll', { ms: Math.round(performance.now() - ctaShownAt) });
+  }
+
   // ================= §A 끝 장면 도달 — 아직 전환은 아니다 =================
-  // 지시서(2026-11-30) §A — 끝 장면에 닿아도 스크롤 잠금은 그대로 둔다(인트로는
+  // 지시서(2026-11-30 오전) §A — 끝 장면에 닿아도 스크롤 잠금은 그대로 둔다(인트로는
   // 문서에 한 번도 안 끼어드는 막이라 풀 이유가 없다). 여기서 하는 일은 "끝났다"는
-  // 표시(조작 UI 숨김·다시 보기 버튼 등)와 0.6초 뒤 "다음 아래 제스처=전환" 무장뿐,
-  // 실제 전환(beginExit)은 별도다.
+  // 표시와 0.6초 뒤 "다음 아래 제스처=전환" 무장뿐, 실제 전환(beginExit)은 별도다.
   function settleAtEnd(viaSkip) {
     if (settled) return;
     settled = true;
-    playing = false; paused = false;
     if (raf) { cancelAnimationFrame(raf); raf = null; }
-    target = 1; draw(1);
+    inertiaVel = 0;
+    clearTimeout(idleTimer);
+    target = 1; P = 1; draw(1);
     stage.classList.add('hp-ad-stage--settled');
-    // 로딩바·로고 인트로가 아직 안 끝난 채로(예: 장면 막대를 아주 빨리 조작) 끝 장면에
-    // 먼저 닿는 경우를 대비한 방어 — 둘 다 확실히 치운다(안 그러면 끝 장면 위에
-    // 겹쳐 보인다).
     hideLoading();
     introEl.classList.add('hp-ad-intro--done');
     stage.classList.add('hp-ad-stage--film');
     markSeen();
-    // 건너뛰기는 intro_skip으로 따로 세므로 완주(intro_complete)에 또 안 겹친다.
     if (!viaSkip) track('intro_complete', {});
     loadWhyBundle();
-    if (moreHint) moreHint.classList.add('hp-ad-more-hint--in');
+    cancelNudgeCycle();
+    if (scrollCtaEl) scrollCtaEl.classList.remove('is-in', 'is-nudging', 'is-out');
+    // §3 "마지막 장면 도착 시 아래 안내가 '계속 내리면 홈으로 ↓'로 바뀐다" — 스크롤을
+    // 한 번도 안 했어도(건너뛰기로 바로 왔어도) 여기서 확실히 보여준다.
+    if (bottomHintEl) bottomHintEl.classList.add('is-armed', 'is-settled');
+    if (bottomHintLabelEl) bottomHintLabelEl.textContent = '계속 내리면 홈으로 ↓';
     exitArmed = false;
     setTimeout(function () { exitArmed = true; }, 600);
   }
@@ -672,27 +698,30 @@
     }
   }
 
-  // ================= §A 전환(일방향) — 여기서만 스크롤 잠금이 풀리고 막이 사라진다 =================
-  // 인트로는 position:fixed 막일 뿐 문서 길이에 한 번도 안 끼었으므로(§A-1) scrollY는
-  // 이 함수를 부르기 전부터 이미 0이다 — 따로 스크롤할 필요가 없다. 할 일은: 막을
-  // 떠나보내는 연출(또는 와이프가 대신 덮어 줬다면 그냥 숨김) + 재생 관련 입력·루프
-  // 전부 해제 + 스크롤 잠금 해제.
+  // ================= §4 홈으로 넘어가기(일방향) — 여기서만 스크롤 잠금이 풀리고
+  // 막이 사라진다 =================
+  // 인트로는 position:fixed 막일 뿐 문서 길이에 한 번도 안 끼었으므로 scrollY는 이
+  // 함수를 부르기 전부터 이미 0이다 — 따로 스크롤할 필요가 없다. 할 일은: 막을
+  // 떠나보내는 연출(또는 와이프가 대신 덮어 줬다면 그냥 숨김) + 입력·루프 전부 해제
+  // + 스크롤 잠금 해제.
   function finishExit() {
     detachPlaybackInput();
     window.removeEventListener('resize', onResize);
     stopCanvas();
+    clearTimeout(idleTimer);
+    cancelNudgeCycle();
     stage.style.display = 'none';
     html.classList.remove('ad-pending', 'hp-ad-exit-active');
     if (exitStreaks) exitStreaks.classList.remove('is-active');
   }
 
   // 스크롤/스와이프/↓키로 트리거된 전환 — "슈우웅" 올라가며 사라지고 #why가 아래서
-  // 살짝 올라와 자리잡는다(§A-2). reduced-motion은 0.2초 페이드로 대체(§A-6).
+  // 살짝 올라와 자리잡는다(§4). reduced-motion은 0.2초 페이드로 대체.
   function beginExit(via) {
     if (exiting || !settled) return;
     exiting = true;
     track('intro_exit', { via: via });
-    if (moreHint) moreHint.classList.remove('hp-ad-more-hint--in');
+    if (bottomHintEl) bottomHintEl.classList.remove('is-armed', 'is-settled');
     var dur = reduce ? 200 : 700;
     if (!reduce && exitStreaks) exitStreaks.classList.add('is-active');
     html.classList.add('hp-ad-exit-active');
@@ -701,9 +730,7 @@
   }
 
   // 와이프(주황 띠)로 화면을 완전히 덮은 채 전환을 끝낸다 — 이미 불투명하게 덮여 있으니
-  // §A-2의 슈우웅 연출(translateY·블러·잔선)은 필요 없다, 덮인 동안 막만 치우면 된다
-  // (예전엔 페이지 이동 뒤 wipe-reveal.js가 반대쪽에서 같은 띠를 걷어냈는데, 이제
-  // 한 자리에서 다 한다).
+  // §4의 슈우웅 연출(translateY·블러·잔선)은 필요 없다, 덮인 동안 막만 치우면 된다.
   function wipeToWhy() {
     if (transitioning || exiting) return;
     transitioning = true;
@@ -712,8 +739,7 @@
     // 2026-11-30 발견: 덮는 애니메이션(스태거 60ms*2 + 0.36s)이 실제로 다 끝나기
     // 전(기존엔 340ms에 이미 걷기 시작 — 마지막 층은 480ms에야 다 덮임)에 걷기
     // 시작을 걸어서, 화면을 한 번도 완전히 못 덮고 중간에 방향만 바뀌던 버그가
-    // 있었다(레이어 computed translateX가 0 근처에 닿지도 못하고 역주행). 다
-    // 덮인 뒤(500ms) 아주 잠깐 멈췄다가(COVER_HOLD) 걷기 시작하게 고쳤다.
+    // 있었다. 다 덮인 뒤(500ms) 아주 잠깐 멈췄다가(COVER_HOLD) 걷기 시작하게 고쳤다.
     var COVER_STAGGER = 60, COVER_DUR = 360, COVER_HOLD = 150;
     var coverDoneAt = COVER_STAGGER * (wipeLayers.length - 1) + COVER_DUR; // 마지막 층 다 덮이는 시점
     var uncoverStartAt = coverDoneAt + COVER_HOLD;
@@ -727,9 +753,8 @@
       }, i * COVER_STAGGER);
     });
 
-    // 완전히 덮인 뒤(coverDoneAt + 여유 30ms — CSS transition 종료가 타이머보다
-    // 아주 살짝 늦게 반영될 수 있어서)에 바뀐다. 덮이기 전에 바뀌면 사용자가 바뀌는
-    // 순간을 볼 수 있다(지시서가 피하려는 바로 그 "깜빡임").
+    // 완전히 덮인 뒤(coverDoneAt + 여유 30ms)에 바뀐다. 덮이기 전에 바뀌면 사용자가
+    // 바뀌는 순간을 볼 수 있다("깜빡임").
     setTimeout(function () {
       exiting = true;
       track('intro_exit', { via: 'button' });
@@ -751,20 +776,14 @@
     }, uncoverDoneAt + 20);
   }
 
-  // "다시 보기" — 전환 전(끝 장면이 아직 떠 있는 동안)에만 누를 수 있다. 전환 뒤엔
-  // 막이 아예 없어져 이 버튼도 같이 사라진다(지시서 §A-3, 재방문 시엔 기존 규칙대로
-  // 다시 나옴).
-  function replayIntro() {
-    settled = false;
-    exitArmed = false;
-    stage.classList.remove('hp-ad-stage--settled');
-    seenScenes = {};
-    startAutoplay();
-  }
-
-  // ================= 입력: 자동재생 중엔 휠·스와이프·키보드 = "다음/이전 장면으로",
-  // 끝 장면에서 0.6초 뒤 "다음(아래)" 방향 제스처 한 번 = 전환(§A-5) =================
+  // ================= 입력: §2 — 휠/스와이프는 진행도를 누적(양방향), 화살표/스페이스는
+  // 장면 단위 이동. 끝 장면에서 0.6초 뒤 "다음(아래)" 방향 제스처 한 번 = 전환(§4) ====
   var touchY = 0;
+  var touchSamples = [];
+  function wheelPxDelta(e) {
+    var mult = e.deltaMode === 1 ? 18 : (e.deltaMode === 2 ? window.innerHeight : 1);
+    return e.deltaY * mult;
+  }
   function onWheel(e) {
     if (exiting || transitioning) return;
     if (settled) {
@@ -775,14 +794,19 @@
     }
     if (!introDone) return;
     e.preventDefault();
-    jumpScene(e.deltaY > 0 ? 1 : -1);
+    addProgress(wheelPxDelta(e));
   }
   // e.touches가 비어 있을 수 있는 경우(손가락을 떼는 순간의 touchend 직전 touchmove,
   // 멀티터치 해제 등)를 방어한다 — 실기기·헤드리스 모바일 모두에서 실제로 발생 확인(2026-11-27).
-  function onTouchStart(e) { if (e.touches.length) touchY = e.touches[0].clientY; }
+  function onTouchStart(e) {
+    if (!e.touches.length) return;
+    touchY = e.touches[0].clientY;
+    touchSamples = [{ t: e.timeStamp || performance.now(), y: touchY }];
+    inertiaVel = 0;
+  }
   function onTouchMove(e) {
     if (exiting || transitioning || !e.touches.length) return;
-    var y = e.touches[0].clientY;
+    var y = e.touches[0].clientY, now = e.timeStamp || performance.now();
     var dy = touchY - y;
     if (settled) {
       if (!exitArmed) { e.preventDefault(); return; }
@@ -793,9 +817,24 @@
     }
     if (!introDone) return;
     e.preventDefault();
-    if (Math.abs(dy) < 24) return; // 스와이프로 인정할 최소 이동량
     touchY = y;
-    jumpScene(dy > 0 ? 1 : -1);
+    touchSamples.push({ t: now, y: y });
+    if (touchSamples.length > 5) touchSamples.shift();
+    addProgress(dy * TOUCH_MULT);
+  }
+  // 관성 스와이프(§2 "빠르게 튕기기도 반영") — 손을 뗄 때 최근 샘플들의 속도를 재서
+  // 그 방향으로 감쇠하며 계속 진행시킨다.
+  function onTouchEnd() {
+    if (settled || !introDone || exiting || transitioning) return;
+    if (touchSamples.length >= 2) {
+      var a = touchSamples[0], b = touchSamples[touchSamples.length - 1];
+      var dt = b.t - a.t;
+      if (dt > 0) {
+        var vy = (a.y - b.y) / dt; // px/ms, +면 위로 쓸어올림(=전진)
+        if (Math.abs(vy) > 0.25) { inertiaVel = vy * TOUCH_MULT; ensureLoop(); }
+      }
+    }
+    touchSamples = [];
   }
   function onKey(e) {
     if (exiting || transitioning) return;
@@ -816,6 +855,7 @@
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKey);
     if (!coarsePointer) window.addEventListener('mousemove', onMouseMove);
   }
@@ -823,10 +863,11 @@
     window.removeEventListener('wheel', onWheel);
     window.removeEventListener('touchstart', onTouchStart);
     window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('touchend', onTouchEnd);
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('mousemove', onMouseMove);
   }
-  function startLoop() { if (!raf && playing && !paused) raf = requestAnimationFrame(tick); }
+  function startLoop() { ensureLoop(); }
 
   var resizeTimer = null;
   function onResize() {
@@ -835,29 +876,7 @@
   }
   window.addEventListener('resize', onResize);
 
-  // 탭이 숨겨지면 일시정지, 돌아오면 이어서(§B-2) — 사용자가 직접 멈춘 상태(paused)는
-  // 탭이 돌아와도 그대로 멈춰 둔다(의도와 다르게 저절로 재생되면 안 됨).
-  var pausedByVisibility = false;
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      if (playing && !paused) { pauseAutoplay(false); pausedByVisibility = true; }
-    } else if (pausedByVisibility) {
-      pausedByVisibility = false;
-      resumeAutoplay();
-    }
-  });
-
-  if (playPauseBtn) {
-    playPauseBtn.addEventListener('click', function () {
-      if (paused) resumeAutoplay(); else pauseAutoplay(true);
-    });
-  }
   if (skipEndBtn) skipEndBtn.addEventListener('click', function () { goToEnd(true); });
-  sceneBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      jumpToStop(parseInt(btn.getAttribute('data-ad-scene-btn'), 10));
-    });
-  });
 
   if (enterHomeBtn) {
     enterHomeBtn.addEventListener('click', function () {
@@ -871,39 +890,36 @@
       track('intro_cta', { button: 'kakao' });
     });
   }
-  if (replayBtn) replayBtn.addEventListener('click', replayIntro);
   if (watchIntroBtn) {
     watchIntroBtn.addEventListener('click', function () {
-      // 명시적으로 누른 것이므로 reduced-motion 설정을 이 세션에서만 넘어간다(§B-2
-      // "원하면 누르는 버튼" — 다시 보기를 눌러도 또 정적으로 돌아가면 안 된다).
+      // 명시적으로 누른 것이므로 reduced-motion 설정을 이 세션에서만 넘어간다
+      // ("원하면 누르는 버튼" — 다시 봐도 또 정적으로 돌아가면 안 된다).
       reduce = false;
       watchIntroBtn.classList.remove('is-visible');
       html.classList.add('ad-pending');
       stage.classList.remove('hp-ad-stage--settled');
-      settled = false;
+      settled = false; exitArmed = false; exiting = false;
+      target = 0; P = 0;
+      ctaDismissed = false; nudgeCount = 0; seenScenes = {};
+      if (bottomHintEl) bottomHintEl.classList.remove('is-armed', 'is-settled');
+      if (bottomHintLabelEl) bottomHintLabelEl.textContent = '';
       window.scrollTo({ top: 0, behavior: 'auto' });
       attachPlaybackInput();
       playIntroSequence(0.3);
     });
   }
 
-  // ================= §B-1 로딩바 =================
+  // ================= §1 로딩 — 퍼센트 바 대신, 0.6초 넘게 걸릴 때만 점 3개 =================
   var LOAD_MIN_MS = returning ? 0 : 600, LOAD_MAX_MS = 8000;
-  var loadTasksTotal = names.length + 2; // 이미지 5장 + grid.json + 폰트
-  var loadTasksDone = 0;
-  function bumpLoad() {
-    loadTasksDone++;
-    var pct = Math.round(clamp01(loadTasksDone / loadTasksTotal) * 100);
-    if (loadingFill) loadingFill.style.transform = 'scaleX(' + (pct / 100) + ')';
-    if (loadingPct) loadingPct.textContent = pct + '%';
-  }
+  var loadingDotsTimer = null;
   function hideLoading() {
+    clearTimeout(loadingDotsTimer);
     if (!loadingEl) return;
     loadingEl.classList.add('hp-ad-loading--done');
   }
 
-  // ================= 인트로(로고, 효과 없음) -> 자동 재생 시작 =================
-  // introMs: 로고를 보여 주는 길이. 재방문(returning)이면 0.3초로 짧게(§B-1), 처음이면
+  // ================= 인트로(로고, 효과 없음) -> 스크롤 대기 시작 =================
+  // introMs: 로고를 보여 주는 길이. 재방문(returning)이면 0.3초로 짧게, 처음이면
   // 기존 타이밍(700+1100+700+1000ms) 그대로.
   function playIntroSequence(shortMs) {
     attachPlaybackInput();
@@ -923,7 +939,9 @@
         goToEnd(false);
         if (watchIntroBtn) watchIntroBtn.classList.add('is-visible');
       } else {
-        startAutoplay();
+        target = 0; P = 0; draw(0);
+        // §3 "로고 인트로가 끝나고 첫 장면이 뜨는 순간 0.3초 뒤 등장"
+        setTimeout(showScrollCta, 300);
       }
     }, fadeIn + hold + fadeOut + settle);
   }
@@ -937,16 +955,19 @@
   // ================= 시작: 에셋(webp 5장 + 지도 json) + 폰트 로딩 후 첫 렌더 =================
   size();
   var loadStartedAt = performance.now();
+  loadingDotsTimer = setTimeout(function () {
+    if (loadingDotsEl) loadingDotsEl.classList.add('is-visible');
+  }, 600);
 
   var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
 
   var assetsPromise = Promise.all([
-    Promise.all(names.map(function (n) { return loadImage(n).then(bumpLoad); })),
+    Promise.all(names.map(loadImage)),
     fetch('static/intro/korea-grid.json').then(function (r) {
       if (!r.ok) throw new Error('korea-grid fetch failed');
       return r.json();
-    }).then(function (data) { bumpLoad(); return data; }),
-    fontsReady.then(bumpLoad)
+    }),
+    fontsReady
   ]);
 
   function installDebugHooks() {
@@ -960,7 +981,12 @@
     };
     window.__adDebugP = function () { return P; };
     window.__adDebugTarget = function () { return target; };
-    window.__adDebugState = function () { return { introDone: introDone, playing: playing, paused: paused, settled: settled, stepIndex: stepIndex, hub: !!hub }; };
+    window.__adDebugState = function () {
+      return {
+        introDone: introDone, settled: settled, exiting: exiting, exitArmed: exitArmed,
+        ctaDismissed: ctaDismissed, nudgeCount: nudgeCount, hub: !!hub
+      };
+    };
   }
 
   function proceedToIntro() {
@@ -985,8 +1011,8 @@
       if (result.ok) applyLoadedData(result.grid);
       if (!hub) {
         // 8초가 지나도 지도 데이터(grid.json)를 못 받았다 — 더 기다리지 않는다(리디렉션
-        // 금지, §B-1). 뒤늦게 도착하면 배경에서 계속 그릴 준비만 해 두고(§3 참고), 지금은
-        // 보여줄 캔버스가 없으니 자리를 접어 바로 아래 왜 ENTER 본문부터 보이게 한다.
+        // 금지). 뒤늦게 도착하면 배경에서 계속 그릴 준비만 해 두고, 지금은 보여줄
+        // 캔버스가 없으니 자리를 접어 바로 아래 왜 ENTER 본문부터 보이게 한다.
         assetsPromise.then(function (results) {
           if (settledBeforeLoad) return;
           applyLoadedData(results[1]);
@@ -1019,8 +1045,8 @@
     buildKF();
   }
 
-  // 자산을 끝내 못 받은 극히 드문 경우(404 등 진짜 실패) — 지시서(§B-1) "리디렉션 금지"를
-  // 그대로 지켜 어디로도 보내지 않는다. 더 보여줄 캔버스가 없으니 그 자리를 접어 두고
+  // 자산을 끝내 못 받은 극히 드문 경우(404 등 진짜 실패) — "리디렉션 금지"를 그대로
+  // 지켜 어디로도 보내지 않는다. 더 보여줄 캔버스가 없으니 그 자리를 접어 두고
   // (스크롤 잠금도 풀어) 바로 아래 왜 ENTER 본문부터 보이게 한다.
   function forceSettleBroken() {
     hideLoading();

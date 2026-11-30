@@ -75,10 +75,11 @@
   {# 인트로자동재생 지시서(2026-11-27 오후) §B-1 — 로딩바. 실제 로딩(빌보드 webp 5장 +
      korea-grid.json + 폰트)을 센다. 다 받으면 100%로 차고 0.3초 뒤 사라지며 기존 로고
      인트로(.hp-ad-intro)로 이어진다. 최소 표시 0.6초·최대 8초는 home-ad.js가 관리한다. #}
+  {# 스크롤 인터랙션 복귀 지시서(2026-11-30 오후) §1 — 퍼센트 바 대신, 로딩이 0.6초
+     넘게 걸릴 때만(대부분 안 보임) 점 3개. #}
   <div class="hp-ad-loading" data-ad-loading>
     <img class="hp-ad-loading-logo" src="static/brand/enter-horizontal-light.svg" width="559" height="188" alt="ENTER" loading="eager" fetchpriority="high">
-    <div class="hp-ad-loading-bar"><div class="hp-ad-loading-bar-fill" data-ad-loading-fill></div></div>
-    <span class="hp-ad-loading-pct" data-ad-loading-pct>0%</span>
+    <div class="hp-ad-loading-dots" data-ad-loading-dots aria-hidden="true"><span></span><span></span><span></span></div>
   </div>
 
   <div class="hp-ad-intro" data-ad-intro>
@@ -118,8 +119,6 @@
       <a href="#lead" class="hp-ad-btn hp-ad-btn--primary" data-ad-cta-primary data-lead-trigger>{{ ad.end.cta_kakao }}</a>
       <button type="button" class="hp-ad-btn hp-ad-btn--ghost" data-ad-enter-home>{{ ad.end.cta_home }}</button>
     </div>
-    {# §B-4 — 끝 장면(스크롤 잠금 해제된 뒤)에만 보이는 안내+다시 보기. #}
-    <button type="button" class="hp-ad-replay" data-ad-replay>↺ 다시 보기</button>
   </div>
 
   {# §B-2 — reduced-motion이면 자동 재생 없이 마지막 장면을 정적으로 보여주고, 재생을
@@ -131,31 +130,30 @@
     <h1 class="hp-ad-eyebrow" data-ad-eyebrow>{{ ad.eyebrow }}</h1>
   </div>
 
-  {# §B-3 — 장면 진행 막대 9칸(인스타 스토리형) + 오른쪽 아래 일시정지/재생·건너뛰기. #}
-  <div class="hp-ad-scenebar" data-ad-scenebar role="tablist" aria-label="장면 이동">
-    {% for i in range(9) %}
-    <button type="button" class="hp-ad-scenebar-seg" data-ad-scene-btn="{{ i }}" aria-label="{{ i + 1 }}장면으로 이동"><span class="hp-ad-scenebar-fill" data-ad-scene-fill="{{ i }}"></span></button>
-    {% endfor %}
-  </div>
-  <div class="hp-ad-player-controls" data-ad-player-controls>
-    <button type="button" class="hp-ad-player-btn" data-ad-playpause aria-label="일시정지">❚❚</button>
-    <button type="button" class="hp-ad-player-btn hp-ad-player-btn--text" data-ad-skip-end>건너뛰기 →</button>
+  {# 스크롤 인터랙션 복귀 지시서(2026-11-30 오후) — 장면 진행 막대 9칸·일시정지/재생
+     버튼은 걷어냈다(자동재생 전용 조작 UI였다). "건너뛰기"는 오른쪽 아래 작은 텍스트
+     링크 하나, 장면 진행은 오른쪽 가장자리의 얇은 점 9개로만 보여준다. #}
+  <button type="button" class="hp-ad-skip" data-ad-skip-end>건너뛰기 →</button>
+  <div class="hp-ad-progress" data-ad-progress aria-hidden="true">
+    {% for i in range(9) %}<span class="hp-ad-progress-dot" data-ad-progress-dot="{{ i }}"></span>{% endfor %}
   </div>
 
-  <div class="hp-ad-scroll-hint" data-ad-scroll-hint aria-hidden="true">
-    <span class="hp-ad-scroll-hint-mouse">
-      <span class="hp-ad-scroll-hint-dot"></span>
-    </span>
-    <span class="hp-ad-scroll-hint-touch-icon">↑</span>
-    <span class="hp-ad-scroll-hint-label hp-ad-scroll-hint-label--mouse">스크롤해서 보기</span>
-    <span class="hp-ad-scroll-hint-label hp-ad-scroll-hint-label--touch">위로 넘겨서 보기</span>
+  {# §3 — 첫 장면이 뜨고 0.3초 뒤 크게 올라오는 "스크롤을 내려보세요" 안내. 첫 스크롤
+     (P>0.02)이 감지되면 0.3초 페이드아웃하고 아래 .hp-ad-bottom-hint에 자리를 넘긴다. #}
+  <div class="hp-ad-scroll-cta" data-ad-scroll-cta aria-hidden="true">
+    <span class="hp-ad-scroll-cta-icon hp-ad-scroll-cta-icon--mouse"><span class="hp-ad-scroll-cta-icon-dot"></span></span>
+    <span class="hp-ad-scroll-cta-icon hp-ad-scroll-cta-icon--finger"></span>
+    <strong class="hp-ad-scroll-cta-big hp-ad-scroll-cta-big--pc">스크롤을 내려보세요</strong>
+    <strong class="hp-ad-scroll-cta-big hp-ad-scroll-cta-big--mobile">위로 밀어 올려보세요</strong>
+    <span class="hp-ad-scroll-cta-sub">ENTER가 일하는 방식, 30초면 다 봅니다</span>
+    <span class="hp-ad-scroll-cta-chevrons" aria-hidden="true"><span></span><span></span><span></span></span>
   </div>
 
-  {# 인트로일방향전환 지시서(2026-11-30) §A-6 — 끝 장면 도달 뒤 안내 문구. 이제 "더
-     보기"가 아니라 "넘어가기"다(인트로 위에 홈을 얹는 게 아니라 인트로 → 홈으로
-     넘어가는 구조라서). 전환이 실제로 시작되면(beginExit) 사라진다. #}
-  <div class="hp-ad-more-hint" data-ad-more-hint aria-hidden="true">
-    <span>↓ 아래로 스크롤하면 홈으로</span>
+  {# 첫 스크롤 이후(장면 재생 중)엔 작은 주황 ∨ 하나만 남고, 끝 장면에 닿으면
+     "계속 내리면 홈으로 ↓"(굵게, 크게)로 바뀐다 — static/home-ad.js가 라벨을 채운다. #}
+  <div class="hp-ad-bottom-hint" data-ad-bottom-hint aria-hidden="true">
+    <span class="hp-ad-bottom-hint-chevron">⌄</span>
+    <span class="hp-ad-bottom-hint-label" data-ad-bottom-hint-label></span>
   </div>
 
   {# §A-2 — 전환 트리거 순간에만 짧게 스치는 가는 잔선(과하면 뺄 것). #}
