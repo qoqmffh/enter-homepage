@@ -47,7 +47,7 @@ html.ad-pending .hp-ad-stage{ display:block; }
 .hp-ad-loading--done{ opacity:0; pointer-events:none; }
 .hp-ad-loading-logo{ height:40px; width:auto; }
 .hp-ad-loading-bar{ width:240px; max-width:60vw; height:3px; border-radius:2px; background:rgba(31,26,23,.1); overflow:hidden; }
-.hp-ad-loading-bar-fill{ height:100%; width:0%; background:#E36B2C; transition:width .2s ease; }
+.hp-ad-loading-bar-fill{ height:100%; width:100%; background:#E36B2C; transform:scaleX(0); transform-origin:left; transition:transform .2s ease; }
 .hp-ad-loading-pct{ font-size:12px; font-variant-numeric:tabular-nums; color:#9A8E84; letter-spacing:.04em; }
 
 /* ---------- §B-2 reduced-motion: "인트로 보기" 버튼(정적 마지막 장면 위) ---------- */
@@ -77,7 +77,7 @@ html.ad-pending .hp-ad-stage{ display:block; }
   flex:1; height:3px; border-radius:2px; background:rgba(31,26,23,.14);
   border:none; padding:0; cursor:pointer; overflow:hidden;
 }
-.hp-ad-scenebar-fill{ display:block; height:100%; width:0%; background:#E36B2C; }
+.hp-ad-scenebar-fill{ display:block; height:100%; width:100%; background:#E36B2C; transform:scaleX(0); transform-origin:left; }
 .hp-ad-player-controls{
   position:absolute; right:22px; bottom:52px; z-index:4;
   display:flex; align-items:center; gap:14px;

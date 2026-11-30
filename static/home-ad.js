@@ -497,7 +497,7 @@
     var scene = Math.min(8, Math.floor(p * 10 + 1e-6));
     for (var i = 0; i < sceneFills.length; i++) {
       var frac = i < scene ? 1 : (i === scene ? clamp01((p - i * .1) / .1) : 0);
-      sceneFills[i].style.width = (frac * 100) + '%';
+      sceneFills[i].style.transform = 'scaleX(' + frac + ')'; // width 대신 transform(레이아웃 비용 없음) — 매 프레임 호출됨
     }
   }
 
@@ -818,7 +818,7 @@
   function bumpLoad() {
     loadTasksDone++;
     var pct = Math.round(clamp01(loadTasksDone / loadTasksTotal) * 100);
-    if (loadingFill) loadingFill.style.width = pct + '%';
+    if (loadingFill) loadingFill.style.transform = 'scaleX(' + (pct / 100) + ')';
     if (loadingPct) loadingPct.textContent = pct + '%';
   }
   function hideLoading() {
