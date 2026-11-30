@@ -143,9 +143,8 @@ html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1
 .hp-ad-scroll-cta-sub{ font-size:18px; color:#6E6259; font-weight:500; }
 .hp-ad-scroll-cta-chevrons{ display:flex; flex-direction:column; align-items:center; gap:2px; margin-top:2px; }
 .hp-ad-scroll-cta-chevrons span{
-  width:16px; height:16px; opacity:0;
-  border-right:3px solid #E36B2C; border-bottom:3px solid #E36B2C;
-  transform:rotate(45deg) translateY(-6px);
+  width:16px; height:9px; opacity:0;
+  background:#E36B2C; clip-path:polygon(0 0, 100% 0, 50% 100%);
   animation:hpAdCtaChevron 1.2s ease infinite;
 }
 .hp-ad-scroll-cta-chevrons span:nth-child(2){ animation-delay:.15s; }
