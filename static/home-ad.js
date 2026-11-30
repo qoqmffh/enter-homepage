@@ -508,58 +508,39 @@
     }
   }
 
-  // ================= 스크롤 인터랙션 복귀 지시서(2026-11-30 오후) §2 =================
-  // 자동재생 스케줄은 걷어냈다. 이제 "누가 진행도를 움직이느냐"는 전부 사용자다:
-  // 휠/터치 델타를 TOTAL_PX 기준으로 누적해 target을 움직이고, P는 매 프레임
-  // target을 lerp(0.12)로 부드럽게 쫓는다(지수수렴이라 자연히 ~0.4초 만에 따라붙는다
-  // — §2가 말하는 "소프트 스냅 0.4초"와 같은 체감 속도라 별도 트윈을 안 둬도 된다).
-  // STOPS는 "장면 그리는 부분"(자동재생 시절 그대로 둔다는 지시) — 각 장면의 문구가
-  // 다 찬 자리이자, 입력이 멎었을 때 들러붙는 스냅 지점으로도 그대로 쓴다.
+  // ================= 스크롤 속도 예전값 복원 지시서(2026-11-30) =================
+  // 10000px까지 늘려도 "아직 너무 빠르다"는 대표 피드백 — 숫자를 감으로 더 조정하지
+  // 않고, 자동재생으로 바꾸기 직전(aadc331)의 입력 방식을 그대로 가져왔다:
+  // BASE/DETENT/advance()/tick()의 상수·로직은 전부 그 커밋 그대로다(굴린 만큼만
+  // 움직이고, 멈추면 그 자리에 선다 — 소프트 스냅·관성·누적총량(TOTAL_PX) 전부 폐기).
+  // STOPS는 advance()의 멈춤점(DETENT) 판정에 여전히 쓴다.
   var STOPS = [0.082, 0.182, 0.282, 0.382, 0.482, 0.582, 0.682, 0.782, 0.882];
-  var TOTAL_PX = 10000;      // PC: 처음~끝 휠 합계. 지시서 기본값(4500)이 너무 빠르다는
-                             // 대표 피드백(2026-11-30)으로 2배 이상(10000) 늘렸다.
-  var TOUCH_MULT = 2.5;      // 모바일: 손가락 이동 거리 × 2.5(§2)
-  var LERP = 0.12;
-  var IDLE_SNAP_MS = 500;    // 입력이 이만큼 멎으면 가장 가까운 장면으로 소프트 스냅
+  var BASE = 28000;   // 처음~끝 휠 합계(aadc331 그대로)
+  var DETENT = 420;   // 각 STOPS에서 멈추고, 같은 방향으로 이만큼(휠 3~4칸) 더 굴려야 다음 장면
+  var LERP = 0.14;    // 화면 따라가기(aadc331 그대로, draw(P + (target-P)*.14))
 
-  var target = 0, P = 0, raf = null, lastTickAt = 0;
-  var inertiaVel = 0; // 모바일 관성 스와이프(px/ms, 이미 TOUCH_MULT 반영됨)
+  var target = 0, P = 0, raf = null;
   var seenScenes = {};
+  var hold = -1, holdDir = 0, holdAcc = 0; // advance()의 멈춤점 상태(aadc331 그대로)
 
-  function currentSceneIndex() {
-    return Math.min(8, Math.max(0, Math.floor(target * 10 + 1e-6)));
-  }
-  function nearestStop(p) {
-    var best = STOPS[0], bd = Math.abs(p - STOPS[0]);
-    for (var i = 1; i < STOPS.length; i++) {
-      var d = Math.abs(p - STOPS[i]);
-      if (d < bd) { bd = d; best = STOPS[i]; }
+  function tick() {
+    var dm = Math.abs(MX - mx) + Math.abs(MY - my);
+    mx += (MX - mx) * .06; my += (MY - my) * .06;
+    var moving = Math.abs(target - P) > 1e-5 || dm > 1e-4;
+    if (moving) {
+      draw(P + (target - P) * LERP);
+      maybeFireSceneEvent(P);
+      if (!settled && P >= 0.999) { settleAtEnd(false); return; }
+      raf = requestAnimationFrame(tick);
+    } else {
+      P = target; draw(P);
+      maybeFireSceneEvent(P);
+      if (!settled && P >= 0.999) { settleAtEnd(false); return; }
+      raf = null;
     }
-    return best;
   }
-
-  function ensureLoop() {
-    if (!raf) { lastTickAt = 0; raf = requestAnimationFrame(loopTick); }
-  }
-  function loopTick(now) {
-    raf = null;
-    var dt = lastTickAt ? Math.min(48, now - lastTickAt) : 16.67;
-    lastTickAt = now;
-    if (inertiaVel && !settled && !exiting && !transitioning) {
-      target = clamp01(target + inertiaVel * dt / TOTAL_PX);
-      noteInput();
-    }
-    if (inertiaVel) {
-      inertiaVel *= Math.pow(0.95, dt / 16.67);
-      if (Math.abs(inertiaVel) < 0.015) inertiaVel = 0;
-    }
-    var diff = target - P;
-    if (Math.abs(diff) > 0.0002) P += diff * LERP; else P = target;
-    draw(P);
-    maybeFireSceneEvent(P);
-    if (!settled && P >= 0.999) { settleAtEnd(false); return; }
-    if (!settled && (Math.abs(target - P) > 0.0002 || inertiaVel)) ensureLoop();
-  }
+  function startLoop() { if (!raf) raf = requestAnimationFrame(tick); }
+  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
 
   function maybeFireSceneEvent(p) {
     var scene = Math.floor(p * 10 + 1e-6);
@@ -569,45 +550,52 @@
     }
   }
 
-  function addProgress(px) {
-    if (!introDone || settled || exiting || transitioning) return;
-    target = clamp01(target + px / TOTAL_PX);
-    noteInput();
-    ensureLoop();
+  // "굴린 만큼만" — 멈춤점(STOPS)에 닿으면 서고, 같은 방향으로 DETENT만큼 더 굴려야
+  // 넘어간다(aadc331 그대로).
+  function advance(d) {
+    if (!d) return;
+    var dir = d > 0 ? 1 : -1;
+    if (hold >= 0) {
+      if (dir !== holdDir) { hold = -1; holdAcc = 0; }
+      else {
+        holdAcc += Math.abs(d);
+        if (holdAcc < DETENT) return;
+        var rest = holdAcc - DETENT; hold = -1; holdAcc = 0;
+        target = clamp01(target + dir * rest / BASE);
+        return;
+      }
+    }
+    var nt = clamp01(target + d / BASE);
+    for (var i = 0; i < STOPS.length; i++) {
+      var s = STOPS[i];
+      if ((dir > 0 && target < s - 1e-6 && nt >= s) || (dir < 0 && target > s + 1e-6 && nt <= s)) {
+        target = s; hold = s; holdDir = dir; holdAcc = Math.abs(nt - s) * BASE;
+        if (holdAcc >= DETENT) { var r = holdAcc - DETENT; hold = -1; holdAcc = 0; target = clamp01(s + dir * r / BASE); }
+        return;
+      }
+    }
+    target = nt;
   }
   function jumpScene(dir) {
     if (!introDone || settled || exiting || transitioning) return;
-    var i = currentSceneIndex() + dir;
-    if (i > 8) { goToEnd(false); return; }
-    i = Math.max(0, Math.min(8, i));
-    target = STOPS[i];
+    var idx = target * 10;
+    var newIdx = dir > 0 ? Math.floor(idx + 1e-6) + 1 : Math.ceil(idx - 1e-6) - 1;
+    if (newIdx >= 10) { goToEnd(false); return; }
+    target = clamp01(Math.round(newIdx) / 10);
     noteInput();
-    ensureLoop();
+    startLoop();
   }
 
   function goToEnd(isSkip) {
-    if (raf) { cancelAnimationFrame(raf); raf = null; }
-    inertiaVel = 0;
+    stopLoop();
     target = 1; P = 1; draw(1);
     if (isSkip) track('intro_skip', {});
     settleAtEnd(isSkip);
   }
 
-  // ================= §2 입력이 멎으면 가장 가까운 장면으로 소프트 스냅 =================
-  var idleTimer = null;
   function noteInput() {
-    clearTimeout(idleTimer);
-    if (!settled) idleTimer = setTimeout(trySoftSnap, IDLE_SNAP_MS);
     cancelNudgeCycle();
     if (!ctaDismissed && target > 0.02) dismissScrollCta();
-  }
-  function trySoftSnap() {
-    if (settled || exiting || transitioning) return;
-    // 마지막 STOP(.882)보다 끝(1, 엔딩 카드)에 더 가까우면 끝으로 마저 보내고,
-    // 그 전이면(아직 장면들 사이) 가장 가까운 장면으로 — 끝 카드까지 다 본 뒤
-    // 잠깐 멈췄다고 장면 9로 도로 당겨지면 안 된다.
-    var dest = target > 0.941 ? 1 : nearestStop(target);
-    if (Math.abs(dest - target) > 0.0005) { target = dest; ensureLoop(); }
   }
 
   // ================= §3 첫 화면 "스크롤 내려보세요" — 크고 강하게 =================
@@ -636,8 +624,8 @@
     }
     var base = target;
     target = clamp01(base + 0.03);
-    ensureLoop();
-    setTimeout(function () { target = clamp01(base); ensureLoop(); }, 600);
+    startLoop();
+    setTimeout(function () { target = clamp01(base); startLoop(); }, 600);
     scheduleNudge();
   }
   function dismissScrollCta() {
@@ -657,9 +645,7 @@
   function settleAtEnd(viaSkip) {
     if (settled) return;
     settled = true;
-    if (raf) { cancelAnimationFrame(raf); raf = null; }
-    inertiaVel = 0;
-    clearTimeout(idleTimer);
+    stopLoop();
     target = 1; P = 1; draw(1);
     stage.classList.add('hp-ad-stage--settled');
     hideLoading();
@@ -709,7 +695,6 @@
     detachPlaybackInput();
     window.removeEventListener('resize', onResize);
     stopCanvas();
-    clearTimeout(idleTimer);
     cancelNudgeCycle();
     stage.style.display = 'none';
     html.classList.remove('ad-pending', 'hp-ad-exit-active');
@@ -777,14 +762,10 @@
     }, uncoverDoneAt + 20);
   }
 
-  // ================= 입력: §2 — 휠/스와이프는 진행도를 누적(양방향), 화살표/스페이스는
-  // 장면 단위 이동. 끝 장면에서 0.6초 뒤 "다음(아래)" 방향 제스처 한 번 = 전환(§4) ====
+  // ================= 입력: 자동재생 이전(aadc331) 그대로 — 휠/터치는 advance()로
+  // "굴린 만큼만"(누적·소프트 스냅·관성 없음), 화살표/스페이스는 장면 단위 이동.
+  // 끝 장면에서 0.6초 뒤 "다음(아래)" 방향 제스처 한 번 = 전환(§4, 1130b 그대로). =====
   var touchY = 0;
-  var touchSamples = [];
-  function wheelPxDelta(e) {
-    var mult = e.deltaMode === 1 ? 18 : (e.deltaMode === 2 ? window.innerHeight : 1);
-    return e.deltaY * mult;
-  }
   function onWheel(e) {
     if (exiting || transitioning) return;
     if (settled) {
@@ -795,19 +776,20 @@
     }
     if (!introDone) return;
     e.preventDefault();
-    addProgress(wheelPxDelta(e));
+    var d = e.deltaY;
+    if (e.deltaMode === 1) d *= 16;
+    d = Math.max(-120, Math.min(120, d));
+    advance(d);
+    noteInput();
+    startLoop();
   }
-  // e.touches가 비어 있을 수 있는 경우(손가락을 떼는 순간의 touchend 직전 touchmove,
-  // 멀티터치 해제 등)를 방어한다 — 실기기·헤드리스 모바일 모두에서 실제로 발생 확인(2026-11-27).
   function onTouchStart(e) {
     if (!e.touches.length) return;
     touchY = e.touches[0].clientY;
-    touchSamples = [{ t: e.timeStamp || performance.now(), y: touchY }];
-    inertiaVel = 0;
   }
   function onTouchMove(e) {
     if (exiting || transitioning || !e.touches.length) return;
-    var y = e.touches[0].clientY, now = e.timeStamp || performance.now();
+    var y = e.touches[0].clientY;
     var dy = touchY - y;
     if (settled) {
       if (!exitArmed) { e.preventDefault(); return; }
@@ -819,23 +801,9 @@
     if (!introDone) return;
     e.preventDefault();
     touchY = y;
-    touchSamples.push({ t: now, y: y });
-    if (touchSamples.length > 5) touchSamples.shift();
-    addProgress(dy * TOUCH_MULT);
-  }
-  // 관성 스와이프(§2 "빠르게 튕기기도 반영") — 손을 뗄 때 최근 샘플들의 속도를 재서
-  // 그 방향으로 감쇠하며 계속 진행시킨다.
-  function onTouchEnd() {
-    if (settled || !introDone || exiting || transitioning) return;
-    if (touchSamples.length >= 2) {
-      var a = touchSamples[0], b = touchSamples[touchSamples.length - 1];
-      var dt = b.t - a.t;
-      if (dt > 0) {
-        var vy = (a.y - b.y) / dt; // px/ms, +면 위로 쓸어올림(=전진)
-        if (Math.abs(vy) > 0.25) { inertiaVel = vy * TOUCH_MULT; ensureLoop(); }
-      }
-    }
-    touchSamples = [];
+    advance(dy); // 모바일도 ×1, 관성 없음(손가락 움직인 만큼만, aadc331 그대로)
+    noteInput();
+    startLoop();
   }
   function onKey(e) {
     if (exiting || transitioning) return;
@@ -856,7 +824,6 @@
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: false });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKey);
     if (!coarsePointer) window.addEventListener('mousemove', onMouseMove);
   }
@@ -864,11 +831,9 @@
     window.removeEventListener('wheel', onWheel);
     window.removeEventListener('touchstart', onTouchStart);
     window.removeEventListener('touchmove', onTouchMove);
-    window.removeEventListener('touchend', onTouchEnd);
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('mousemove', onMouseMove);
   }
-  function startLoop() { ensureLoop(); }
 
   var resizeTimer = null;
   function onResize() {
@@ -900,7 +865,7 @@
       html.classList.add('ad-pending');
       stage.classList.remove('hp-ad-stage--settled');
       settled = false; exitArmed = false; exiting = false;
-      target = 0; P = 0;
+      target = 0; P = 0; hold = -1; holdDir = 0; holdAcc = 0;
       ctaDismissed = false; nudgeCount = 0; seenScenes = {};
       if (bottomHintEl) bottomHintEl.classList.remove('is-armed', 'is-settled');
       if (bottomHintLabelEl) bottomHintLabelEl.textContent = '';
