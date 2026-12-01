@@ -1308,6 +1308,36 @@ def main():
         f.write(INDEXNOW_KEY)
     print(f"  생성: {INDEXNOW_KEY}.txt (IndexNow 키)")
 
+    # 모바일 앱형화면 지시서(2026-12-01 §5) — 가벼운 PWA.
+    # manifest.webmanifest: 아이콘은 static/brand/의 기존 로고(favicon-192.png)에서
+    # 생성한 icon-*.png만 쓴다(새로 그리지 않음 — scripts에서 1회성으로 만들어 둔 파일).
+    manifest = {
+        "name": "ENTER 유선전문총판",
+        "short_name": "ENTER",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "background_color": "#FBF8F4",
+        "theme_color": "#FBF8F4",
+        "lang": "ko",
+        "icons": [
+            {"src": "static/brand/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "static/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "static/brand/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+            {"src": "static/brand/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }
+    with open(os.path.join(DIST_DIR, "manifest.webmanifest"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+    print("  생성: manifest.webmanifest")
+
+    # sw.js(서비스 워커)는 scope가 사이트 전체를 덮어야 하므로 static/ 밑이 아니라
+    # dist 루트에 그대로 복사(압축하지 않음 — 캐시 전략 코드를 쉽게 들여다볼 수 있게).
+    sw_src = os.path.join(STATIC_DIR, "sw.js")
+    if os.path.exists(sw_src):
+        shutil.copy(sw_src, os.path.join(DIST_DIR, "sw.js"))
+        print("  생성: sw.js")
+
     print(f"\n완료: {len(sitemap_entries)}개 페이지 + sitemap 4개 + rss.xml + robots.txt + llms.txt + llms-full.txt -> dist/")
     if "REPLACE-WITH-REAL-DOMAIN" in site["base_url"]:
         print("주의: site.json의 base_url이 아직 placeholder입니다. 실제 도메인 확정되면 교체 후 재빌드하세요.")

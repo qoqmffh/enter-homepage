@@ -85,14 +85,14 @@
 })();
 </script>
 
-<link rel="preload" href="static/fonts/pretendard/pretendard-subset.cce6f367.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/fonts/pretendard/pretendard-subset.d445f18d.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{
   font-family:'Pretendard Variable';
   font-style:normal;
   font-display:optional;
   font-weight:300 800;
-  src:url('static/fonts/pretendard/pretendard-subset.cce6f367.woff2') format('woff2-variations');
+  src:url('static/fonts/pretendard/pretendard-subset.d445f18d.woff2') format('woff2-variations');
 }
 </style>
 
@@ -144,6 +144,15 @@
 <link rel="icon" href="static/brand/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="icon" href="static/brand/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="static/brand/apple-touch-icon.png">
+
+<link rel="icon" href="static/brand/icon-512.png" type="image/png" sizes="512x512">
+<link rel="icon" href="static/brand/icon-192-maskable.png" type="image/png" sizes="192x192">
+<link rel="icon" href="static/brand/icon-512-maskable.png" type="image/png" sizes="512x512">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FBF8F4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ENTER">
 <link rel="stylesheet" href="static/fonts/pretendard/pretendard-fallback.css?v=a36e7f8d">
 
 <link rel="stylesheet" href="static/common.e98852c9.css">
@@ -1800,6 +1809,15 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 
 
+
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () { /* 조용히 무시 */ });
+  });
+}
+</script>
 
 </body>
 </html>
