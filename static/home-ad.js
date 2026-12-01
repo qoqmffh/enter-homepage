@@ -598,6 +598,50 @@
     if (!ctaDismissed && target > 0.02) dismissScrollCta();
   }
 
+  // ================= 모바일 스와이프 핫픽스(2026-12-01, §1201b) =================
+  // "스와이프를 너무 많이 해야 한다"는 대표 피드백 — PC 휠(advance/BASE/DETENT, aadc331
+  // 값)은 그대로 두고, 터치 입력만 "한 번 쓸면 장면 하나" 방식으로 바꾼다. 기기 종류가
+  // 아니라 들어온 이벤트 종류로 판단한다(터치스크린 노트북이 휠을 쓰면 그냥 onWheel).
+  // SCENE_POS[0..8]=STOPS, [9]=1(끝 카드) — 장면 "사이" 값도 선형보간해 쓴다(미리보기용).
+  var SCENE_POS = STOPS.concat([1]);
+  function nearestSceneIndex(p) {
+    var best = 0, bd = Infinity;
+    for (var i = 0; i < SCENE_POS.length; i++) { var d = Math.abs(p - SCENE_POS[i]); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  var touchTweenActive = false, touchTweenFrom = 0, touchTweenTo = 0, touchTweenStart = 0, touchTweenDur = 0, touchTweenCb = null;
+  function tweenStep(now) {
+    if (!touchTweenStart) touchTweenStart = now;
+    var t = Math.min(1, (now - touchTweenStart) / touchTweenDur);
+    var v = touchTweenFrom + (touchTweenTo - touchTweenFrom) * eo(t);
+    target = v; draw(v); maybeFireSceneEvent(v);
+    if (t < 1) {
+      raf = requestAnimationFrame(tweenStep);
+    } else {
+      touchTweenActive = false; raf = null;
+      target = touchTweenTo; P = touchTweenTo; draw(touchTweenTo);
+      if (!settled && touchTweenTo >= 0.999) { settleAtEnd(false); return; }
+      var cb = touchTweenCb; touchTweenCb = null;
+      if (cb) cb();
+    }
+  }
+  function tweenTo(toVal, dur, onDone) {
+    stopLoop();
+    touchTweenFrom = P; touchTweenTo = toVal; touchTweenStart = 0; touchTweenDur = dur; touchTweenCb = onDone; touchTweenActive = true;
+    raf = requestAnimationFrame(tweenStep);
+  }
+  var touchGestureScene = 0, touchQueuedDir = 0;
+  function commitSwipe(dir) {
+    var nextScene = Math.max(0, touchGestureScene + dir);
+    touchGestureScene = nextScene;
+    noteInput();
+    if (nextScene >= 9) { tweenTo(1, 450, runQueuedTouch); return; }
+    tweenTo(SCENE_POS[nextScene], 450, runQueuedTouch);
+  }
+  function runQueuedTouch() {
+    if (touchQueuedDir) { var d = touchQueuedDir; touchQueuedDir = 0; commitSwipe(d); }
+  }
+
   // ================= §3 첫 화면 "스크롤 내려보세요" — 크고 강하게 =================
   var ctaDismissed = false;
   var ctaShownAt = 0;
@@ -762,9 +806,10 @@
     }, uncoverDoneAt + 20);
   }
 
-  // ================= 입력: 자동재생 이전(aadc331) 그대로 — 휠/터치는 advance()로
-  // "굴린 만큼만"(누적·소프트 스냅·관성 없음), 화살표/스페이스는 장면 단위 이동.
-  // 끝 장면에서 0.6초 뒤 "다음(아래)" 방향 제스처 한 번 = 전환(§4, 1130b 그대로). =====
+  // ================= 입력: 휠은 자동재생 이전(aadc331) 그대로 — advance()로 "굴린
+  // 만큼만"(누적·소프트 스냅·관성 없음). 터치는 §1201b 핫픽스로 "한 번 쓸면 장면
+  // 하나"(아래 touchend 참고). 화살표/스페이스는 장면 단위 이동. 끝 장면에서 0.6초
+  // 뒤 "다음(아래)" 방향 제스처 한 번 = 전환(§4, 1130b 그대로). =====
   var touchY = 0;
   function onWheel(e) {
     if (exiting || transitioning) return;
@@ -783,14 +828,22 @@
     noteInput();
     startLoop();
   }
+  // §1201b — touchstart에서 제스처 기준 장면을 한 번만 정한다(이동 애니메이션 중이면
+  // 그 목적지 장면을 기준으로 — 그래야 애니메이션 중 들어온 새 제스처도 "1장면만" 규칙이
+  // 깨지지 않는다). touchmove는 애니메이션 중엔 미리보기를 안 하고(샘플만 쌓아 둔다),
+  // 아니면 화면 높이 60%=장면 1개 비율로 직접 따라간다(현재 장면 ±1로 clamp).
+  var touchSamples = [];
   function onTouchStart(e) {
     if (!e.touches.length) return;
     touchY = e.touches[0].clientY;
+    touchSamples = [{ t: e.timeStamp || performance.now(), y: touchY }];
+    if (!introDone || settled || exiting || transitioning) return;
+    touchGestureScene = touchTweenActive ? nearestSceneIndex(touchTweenTo) : nearestSceneIndex(target);
   }
   function onTouchMove(e) {
     if (exiting || transitioning || !e.touches.length) return;
     var y = e.touches[0].clientY;
-    var dy = touchY - y;
+    var dy = touchY - y; // +면 위로 쓸기(전진)
     if (settled) {
       if (!exitArmed) { e.preventDefault(); return; }
       if (Math.abs(dy) < 24) return;
@@ -800,10 +853,44 @@
     }
     if (!introDone) return;
     e.preventDefault();
-    touchY = y;
-    advance(dy); // 모바일도 ×1, 관성 없음(손가락 움직인 만큼만, aadc331 그대로)
+    // 속도 계산용 최근 샘플만(release 직전 "휙" 동작이 중요 — 전체 평균이 아니라).
+    touchSamples.push({ t: e.timeStamp || performance.now(), y: y });
+    if (touchSamples.length > 6) touchSamples.shift();
+    if (touchTweenActive) return; // 애니메이션 중엔 미리보기 없음 — touchend에서 예약만
     noteInput();
-    startLoop();
+    // 미리보기 거리는 반드시 제스처 "시작점"(touchY, touchstart에서 한 번만 찍힘) 기준 —
+    // touchSamples는 롤링 윈도우라 여기 쓰면 기준점이 계속 밀려 60% 공식이 틀어진다.
+    var dyStart = touchY - y;
+    var frac = dyStart / (window.innerHeight * 0.6);
+    var idx = touchGestureScene + Math.max(-1, Math.min(1, frac));
+    idx = Math.max(0, Math.min(9, idx));
+    var lo = Math.floor(idx), hi = Math.min(9, lo + 1), f = idx - lo;
+    var p = SCENE_POS[lo] + (SCENE_POS[hi] - SCENE_POS[lo]) * f;
+    target = p; draw(p);
+  }
+  // §1201b — 손을 뗄 때 판정: 거리 12%(화면 높이) 또는 속도 0.35px/ms 이상이면 다음/이전
+  // 장면으로 0.45초 이동, 아니면 원래 장면으로 0.3초 되돌아간다. 애니메이션 중에 뗀
+  // 경우는 그 결과를 "예약"만 해 뒀다가 지금 진행 중인 이동이 끝나면 이어서 처리한다
+  // (한 번에 2장면 이상 안 넘어가게).
+  function onTouchEnd(e) {
+    if (!introDone || settled || exiting || transitioning || !touchSamples.length) { touchSamples = []; return; }
+    // 거리는 제스처 전체(touchY = touchstart 지점) 기준, 속도는 최근 샘플(롤링 윈도우,
+    // 손 뗄 때의 "휙" 하는 마지막 움직임)만 — 느리고 긴 드래그가 속도 때문에 거리
+    // 조건까지 무시되면 안 된다.
+    var lastKnownY = touchSamples[touchSamples.length - 1].y;
+    var dy = touchY - lastKnownY; // +면 위로 쓸기(전진)
+    var first = touchSamples[0], last = touchSamples[touchSamples.length - 1];
+    var dt = Math.max(1, last.t - first.t);
+    var vy = Math.abs(first.y - last.y) / dt;
+    var qualifies = Math.abs(dy) >= window.innerHeight * 0.12 || vy >= 0.35;
+    var dir = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
+    touchSamples = [];
+    if (touchTweenActive) {
+      if (qualifies && dir) touchQueuedDir = dir;
+      return;
+    }
+    if (!qualifies || !dir) { tweenTo(SCENE_POS[touchGestureScene], 300, null); return; }
+    commitSwipe(dir);
   }
   function onKey(e) {
     if (exiting || transitioning) return;
@@ -824,6 +911,8 @@
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKey);
     if (!coarsePointer) window.addEventListener('mousemove', onMouseMove);
   }
@@ -831,6 +920,8 @@
     window.removeEventListener('wheel', onWheel);
     window.removeEventListener('touchstart', onTouchStart);
     window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('touchend', onTouchEnd);
+    window.removeEventListener('touchcancel', onTouchEnd);
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('mousemove', onMouseMove);
   }
@@ -866,6 +957,7 @@
       stage.classList.remove('hp-ad-stage--settled');
       settled = false; exitArmed = false; exiting = false;
       target = 0; P = 0; hold = -1; holdDir = 0; holdAcc = 0;
+      touchTweenActive = false; touchQueuedDir = 0; touchGestureScene = 0; touchSamples = [];
       ctaDismissed = false; nudgeCount = 0; seenScenes = {};
       if (bottomHintEl) bottomHintEl.classList.remove('is-armed', 'is-settled');
       if (bottomHintLabelEl) bottomHintLabelEl.textContent = '';
