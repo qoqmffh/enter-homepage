@@ -579,6 +579,138 @@ def auto_link_glossary_terms(html_str, terms):
     return out, sorted({ins[2] for ins in parser.insertions})
 
 
+_NBSP = " "
+_BOND_SKIP_TAGS = {"script", "style", "svg", "code", "pre", "textarea"}
+_BOND_ORPHAN_TAGS = {"h1", "h2", "h3", "button", "summary"}
+# 숫자+단위 사이에 "띄어쓰기"가 있는 경우만 대상(지시서 2026-12-01 §1201c-2) — 10분·40만원처럼
+# 원래 공백이 없는 묶음은 word-break:keep-all이 이미 보호하므로 건드릴 필요가 없다.
+_NUMBER_UNIT_RE = re.compile(
+    r"(\d[\d,]*)([ \t]+)(개월|시간|분기|퍼센트|만원|천원|억원|원|분|시|건|곳|명|개|년|월|일|주|%|차|호|위|팀|번|배|평|층|억|만|천)(?![가-힣A-Za-z])"
+)
+
+
+class _TextBondLinker(HTMLParser):
+    """줄바꿈 전역 규칙(지시서 2026-12-01 §1201c-2) — 문구를 바꾸지 않고 특정 공백만
+    NBSP(줄바꿈 금지 공백)로 바꿔 "붙어 있어야 하는 말"이 떨어지지 않게 한다.
+    _GlossaryLinker와 같은 "원본 문자열은 안 건드리고 위치만 찾아 패치" 방식 — lxml
+    왕복 직렬화가 SVG viewBox 대소문자를 깨뜨리는 문제(2026-11-16 확인)를 피한다."""
+
+    def __init__(self, raw, nobreak_phrases):
+        super().__init__(convert_charrefs=False)
+        self.raw = raw
+        self._line_offsets = [0]
+        off = 0
+        for ln in raw.split("\n")[:-1]:
+            off += len(ln) + 1
+            self._line_offsets.append(off)
+        self.tag_stack = []
+        # 긴 구문부터 매칭해야 짧은 구문이 먼저 끼어들어 긴 구문을 못 찾는 일이 없다.
+        self.phrases = sorted({p.strip() for p in nobreak_phrases if p and p.strip()}, key=len, reverse=True)
+        self.patches = []  # (start, end, new_text)
+        self._orphan_buf = None  # (start_abs, text) — 고아 방지 대상 태그 안의 단일 텍스트 조각
+
+    def _abs_offset(self):
+        line, col = self.getpos()
+        return self._line_offsets[line - 1] + col
+
+    def _skipped(self):
+        return any(tag in _BOND_SKIP_TAGS for tag, _ in self.tag_stack)
+
+    def handle_starttag(self, tag, attrs):
+        self.tag_stack.append((tag, None))
+        if tag in _BOND_ORPHAN_TAGS:
+            self._orphan_buf = "multi"  # 여는 태그 직후 아직 데이터 없음 -> 아래에서 첫 data가 채움
+
+    def handle_startendtag(self, tag, attrs):
+        pass
+
+    def handle_endtag(self, tag):
+        if tag in _BOND_ORPHAN_TAGS and isinstance(self._orphan_buf, tuple):
+            start_abs, text = self._orphan_buf
+            self._apply_orphan_join(start_abs, text)
+        self._orphan_buf = None
+        for i in range(len(self.tag_stack) - 1, -1, -1):
+            if self.tag_stack[i][0] == tag:
+                del self.tag_stack[i:]
+                return
+
+    def _apply_orphan_join(self, start_abs, text):
+        # 마지막 줄 한 단어만 남는 "고아" 방지 — 끝 두 어절 사이 공백 하나만 NBSP로.
+        parts = text.split(" ")
+        if len(parts) < 2:
+            return
+        # 끝에서 두 번째 조각과 마지막 조각 사이의 "그" 공백 위치를 찾는다(끝에서부터 계산).
+        tail = parts[-2] + " " + parts[-1]
+        idx_in_text = len(text) - len(tail)
+        space_abs = start_abs + idx_in_text + len(parts[-2])
+        self.patches.append((space_abs, space_abs + 1, _NBSP))
+
+    def handle_data(self, data):
+        if not data or self._skipped():
+            return
+        start_abs = self._abs_offset()
+        if self._orphan_buf == "multi":
+            # 이 태그 안 첫 데이터 조각 — 그 뒤에 또 다른 태그/데이터가 오면 아래 handle_starttag가
+            # 다시 "multi"로 리셋하므로, endtag 시점에 튜플이면 "단일 텍스트였다"로 간주한다.
+            self._orphan_buf = (start_abs, data)
+        elif isinstance(self._orphan_buf, tuple):
+            self._orphan_buf = "multi"  # 데이터가 두 번 이상 나뉘면(인라인 태그 섞임) 고아 방지는 포기
+
+        if not data.strip():
+            return
+
+        # 1) nobreak_phrases — 구문 안 공백만 NBSP로(문구 자체는 그대로).
+        for phrase in self.phrases:
+            search_from = 0
+            while True:
+                idx = data.find(phrase, search_from)
+                if idx == -1:
+                    break
+                bonded = phrase.replace(" ", _NBSP)
+                if bonded != phrase:
+                    self.patches.append((start_abs + idx, start_abs + idx + len(phrase), bonded))
+                search_from = idx + len(phrase)
+
+        # 2) 숫자+단위 사이 공백 -> NBSP.
+        for m in _NUMBER_UNIT_RE.finditer(data):
+            sp_start, sp_end = m.start(2), m.end(2)
+            self.patches.append((start_abs + sp_start, start_abs + sp_end, _NBSP * (sp_end - sp_start)))
+
+
+def apply_text_bonds(html_str, nobreak_phrases):
+    """nobreak_phrases·숫자+단위·제목류 고아 방지를 전부 적용한 (수정된 HTML, 적용 통계)를
+    돌려준다. 통계는 보고용 — {"phrase": n, "number_unit": n, "orphan": n}."""
+    parser = _TextBondLinker(html_str, nobreak_phrases)
+    parser.feed(html_str)
+    parser.close()
+    if not parser.patches:
+        return html_str, {"phrase": 0, "number_unit": 0, "orphan": 0}
+    out = html_str
+    stats = {"phrase": 0, "number_unit": 0, "orphan": 0}
+    for start, end, new_text in sorted(parser.patches, key=lambda x: -x[0]):
+        if new_text == _NBSP and (end - start) == 1:
+            stats["orphan"] += 1
+        elif len(new_text) > 1 and new_text == _NBSP * len(new_text):
+            stats["number_unit"] += 1
+        else:
+            stats["phrase"] += 1
+        out = out[:start] + new_text + out[end:]
+    return out, stats
+
+
+def mobile_break(text):
+    """모바일 전용 줄바꿈 표시(지시서 2026-12-01 §1201c-2 4) — pages.json 문자열 안
+    실제 개행(\\n)을 PC는 무시하고 모바일(<600px)에서만 줄바꾸는 <br>로 바꾼다.
+    static/site.css의 .hp-mobile-break{display:none}/모바일 @media override와 짝이다."""
+    from markupsafe import Markup, escape
+
+    if text is None:
+        return Markup("")
+    s = str(escape(str(text)))
+    s = s.replace("\n", '<br class="hp-mobile-break">')
+    return Markup(s)
+
+
 def _load_reference_text():
     """templates/*.html(partials 포함) + content/*.json 전체를 이어 붙인 문자열 —
     어떤 static 파일 경로가 실제로 쓰이는지 찾는 용도(아래 ignore_unreferenced_png)."""
@@ -874,6 +1006,7 @@ def main():
     env.filters["heading_slug"] = heading_slug
     env.filters["faq_main_entity"] = faq_main_entity
     env.filters["breadcrumb_ld"] = breadcrumb_ld
+    env.filters["mobile_break"] = mobile_break
     env.globals["page_url"] = page_url
     env.globals["page_href"] = page_href
     # 속도 개선 지시서(2026-11-23) §2-② — 터치 기기에서 아예 안 받는 cursor.js/css처럼,
@@ -914,6 +1047,12 @@ def main():
     _GLOSSARY_LINK_SERVICE_SLUGS = {"about", "products", "start", "settlement", "startup", "faq", "stories"}
     glossary_terms = pages["glossary"]["terms"]
     glossary_link_stats = {}  # slug -> 링크된 term slug 목록
+    # 모바일 앱형화면 지시서(2026-12-01 §1201c-2) — 모든 페이지 대상(glossary 자동 링크와
+    # 달리 범위를 좁히지 않는다. NBSP 치환은 공백 문자 하나를 바꿀 뿐 태그를 끼워 넣지
+    # 않으므로 index.html의 글자 단위 리빌 애니메이션(.hp-ad-m>span, static/home-ad.js)과도
+    # 부딪히지 않는다 — NBSP도 한 "글자"로 똑같이 쪼개질 뿐).
+    nobreak_phrases = site.get("nobreak_phrases", [])
+    text_bond_stats = {}  # slug -> {"phrase":n, "number_unit":n, "orphan":n}
 
     for slug, page in pages.items():
         # A01-4: date_modified가 없으면 이 항목이 들어있는 content 파일의 git 마지막 커밋일로 대체.
@@ -930,6 +1069,9 @@ def main():
             html, linked_slugs = auto_link_glossary_terms(html, glossary_terms)
             if linked_slugs:
                 glossary_link_stats[slug] = linked_slugs
+        html, bond_stats = apply_text_bonds(html, nobreak_phrases)
+        if any(bond_stats.values()):
+            text_bond_stats[slug] = bond_stats
         html = add_cache_busting(html)
         out_path = os.path.join(DIST_DIR, f"{slug}.html")
         with open(out_path, "w", encoding="utf-8") as f:
@@ -944,6 +1086,13 @@ def main():
     if glossary_link_stats:
         total_links = sum(len(v) for v in glossary_link_stats.values())
         print(f"  용어 사전 자동 링크: {len(glossary_link_stats)}개 페이지, 총 {total_links}개")
+
+    if text_bond_stats:
+        tot = {"phrase": 0, "number_unit": 0, "orphan": 0}
+        for v in text_bond_stats.values():
+            for k in tot:
+                tot[k] += v.get(k, 0)
+        print(f"  줄바꿈 NBSP 묶음: {len(text_bond_stats)}개 페이지 - 구문 {tot['phrase']}, 숫자+단위 {tot['number_unit']}, 고아방지 {tot['orphan']}")
 
     # 폰트 서브셋(속도 개선 지시서 2026-11-23 §2-①) — 위에서 dist/*.html을 전부 쓴
     # 뒤라야 "실제로 쓰인 글자"를 모을 수 있다. base.html은 __FONT_SUBSET_HREF__라는

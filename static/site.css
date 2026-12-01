@@ -82,7 +82,44 @@
   :root{ --sec-y:120px; --edge-min:96px; --stack-body:48px; }
 }
 
+/* 모바일 앱형화면 지시서(2026-12-01, §1201c-1) — "PC를 줄여 놓은 것" 같다는 피드백에
+   따라 <900px 전용으로 타입 스케일을 한 단계씩 더 줄인다. 위 두 min-width 블록(768·1024)
+   보다 뒤에 와야 600~899px 구간에서 768px 블록의 값을 올바르게 덮어쓴다(둘 다 매치되는
+   폭에서는 소스 순서상 나중 규칙이 이긴다). ≥900px는 전혀 건드리지 않음 — PC/태블릿
+   가로 화면은 그대로. */
+@media (min-width:600px) and (max-width:899px){
+  :root{
+    --fs-display:32px; --fs-h1:34px; --fs-h2:24px; --fs-h3:18px; --fs-lead:17px; --fs-body:15px;
+    --sec-y:58px; --edge-min:40px; --stack-head:8px; --stack-body:26px; --stack-note:16px;
+  }
+}
+@media (max-width:599px){
+  :root{
+    --fs-display:27px; --fs-h1:27px; --fs-h2:21px; --fs-h3:16px; --fs-lead:16px; --fs-body:15px;
+    --sec-y:44px; --edge-min:32px; --stack-head:7px; --stack-body:20px; --stack-note:13px;
+  }
+}
+@media (max-width:899px){
+  body{ line-height:1.6; }
+}
+
 body{ background:var(--hp-white); color:var(--hp-ink); word-break:keep-all; overflow-wrap:break-word; overflow-x:hidden; }
+
+/* 모바일 앱형화면 지시서(2026-12-01, §1201c-2) 줄바꿈 전역 규칙 — 미지원 브라우저는
+   그냥 무시되므로 안전하다. 제목은 균등하게(balance), 본문은 "마지막 줄 한두 글자"가
+   덜 남게(pretty). 아주 긴 영문·URL·숫자 묶음만 끊어야 하는 요소에 .hp-break-anywhere를
+   달아 쓴다(전역 selector가 아니라 개별 적용 — keep-all을 건드리지 않기 위함). */
+h1, h2, h3, h4, .hp-pill, button{ text-wrap:balance; }
+p, li, dd, dt{ text-wrap:pretty; }
+.hp-break-anywhere{ overflow-wrap:anywhere; word-break:normal; }
+/* 모바일 전용 줄바꿈 표시(지시서 2026-12-01 §1201c-2 4) — build.py의 mobile_break
+   필터가 pages.json 안 실제 개행을 이 <br>로 바꾼다. PC는 숨겨서(display:none) 줄이
+   안 바뀌고, <600px에서만 다시 보여 줄을 바꾼다. */
+br.hp-mobile-break{ display:none; }
+@media (max-width:599px){
+  br.hp-mobile-break{ display:inline; }
+}
+
 .hp-wrap{ max-width:1200px; margin:0 auto; padding:0 20px; }
 .hp-wrap--narrow{ max-width:900px; }
 

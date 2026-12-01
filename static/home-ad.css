@@ -300,6 +300,13 @@ html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1
   .hp-ad-eyebrow{ max-width:100%; flex-basis:100%; }
 }
 
+/* 모바일 앱형화면 지시서(2026-12-01, §1201c-1) — "인트로/홈 큰 숫자 56px~ → 40–44px"
+   같은 비율로. .hp-ad-ttl(26px)·foot/eyebrow는 이미 목표(26–28px) 안이라 안 건드린다. */
+@media (max-width:599px){
+  .hp-ad-big{ font-size:42px; }
+  .hp-ad-cap{ font-size:13px; }
+}
+
 @media (min-width:768px){
   .hp-ad-intro-logo{ height:56px; }
 }

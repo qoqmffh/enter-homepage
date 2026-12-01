@@ -154,6 +154,18 @@
   .sp-num-value{ font-size:40px; }
 }
 
+/* 모바일 앱형화면 지시서(2026-12-01, §1201c-1) — "카드 안쪽 패딩 24→16px". <900px 전용,
+   ≥900px(기존 640/960 블록)은 전혀 건드리지 않는다. */
+@media (max-width:899px){
+  .sp-num-card{ padding:16px; }
+  .sp-num-value{ font-size:22px; }
+  .info-hub-card{ padding:16px; }
+  .sp-card{ padding:20px 16px; min-height:0; }
+  .sp-card-big{ font-size:24px; }
+  .sp-board-feature-card{ padding:16px; min-height:0; }
+  .sp-board-contact{ padding:14px 16px; }
+}
+
 /* 메뉴구조 개편 지시서(2026-11-27 오후) §A-2 — 정보마당 허브(/info)의 5개 바로가기
    카드. 기존 .sp-card(어두운 420px 대형 카드, 4개 이유 카드 전용)는 이 용도엔 너무
    무겁다 — 가벼운 카드 하나 새로 둔다(새 토큰 없이 기존 --hp-card-*·--hp-accent만). */

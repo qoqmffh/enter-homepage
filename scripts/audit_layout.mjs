@@ -20,7 +20,10 @@ const VIEWPORTS = [
   { name: '390', width: 390, height: 844 },
 ];
 
-const EDGE_MIN = { 1440: 96, 390: 56 };
+// 모바일 앱형화면 지시서(2026-12-01, §1201c-1)로 390px(<600px 토큰) --edge-min이
+// 56px→32px로 의도적으로 줄었다(섹션 위아래 간격 ~40% 축소 지시). 1440px(데스크톱)은
+// 안 건드렸으므로 그대로.
+const EDGE_MIN = { 1440: 96, 390: 32 };
 const TOL = 3; // px, 서브픽셀/반올림 오차 허용
 
 function listHtmlFiles() {
