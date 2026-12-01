@@ -87,6 +87,8 @@
     </div>
     <hr class="post-divider">
     <p class="lead">{{ page.intro | md_inline }}</p>
+    {# 모바일 앱형화면 지시서(2026-12-01 §1201c-4-2) "첫 화면 원칙" — guide_chapter.html과 동일. #}
+    <a class="hp-pill hp-pill--primary hp-first-view-cta" href="#lead" data-lead-trigger>{{ site.header_cta }}</a>
     {% if page.basis %}<div class="basis-box">{{ page.basis | md_inline }}</div>{% endif %}
   </div>
 </section>

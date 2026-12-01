@@ -30,6 +30,14 @@
 
 .post-divider{ border:0; border-top:1px solid var(--hp-line); margin:24px 0 40px; }
 
+/* 모바일 앱형화면 지시서(2026-12-01 §1201c-4-2) "첫 화면 원칙" — 읽기 전용 글 페이지엔
+   원래 CTA 버튼이 없었다(끝 CTA 띠만). <900px에서만 제목·요약 바로 아래 작게 추가,
+   PC는 그대로 안 보임(기존 구조 유지). */
+.hp-first-view-cta{ display:none; }
+@media (max-width:899px){
+  .hp-first-view-cta{ display:inline-flex; margin-top:16px; }
+}
+
 /* ---------- 리드 + 근거(네이버 인용구 스타일) ---------- */
 .article-wrap .lead{ font-size:18px; line-height:1.7; color:var(--hp-ink); margin:0; }
 .article-wrap .basis-box{ margin:20px 0 0; padding:14px 16px; border:0; border-left:3px solid var(--hp-accent); border-radius:0 8px 8px 0; background:#FBEFE6; font-size:14px; line-height:1.6; color:var(--hp-ink); }

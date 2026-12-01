@@ -70,7 +70,7 @@
 
   {% if s.board_type == 'blog' %}
   {% if s.featured %}
-  <div class="sp-board-featured">
+  <div class="sp-board-featured hp-swipe-row">
     {% for slug in s.featured %}
     {% set post = blog_posts[slug] %}
     {% set meta = (page.posts | selectattr('slug', 'equalto', slug) | first) %}
@@ -81,6 +81,7 @@
     </a>
     {% endfor %}
   </div>
+  <div data-swipe-dots></div>
   {% endif %}
   <div class="sp-board-list" data-board-list>
     {% for p in page.posts %}

@@ -131,7 +131,7 @@ CSS_BUNDLES = {
     "blogpost": ["static/article.css", "static/sub.css"],
 }
 JS_BUNDLES = {
-    "common": ["static/megamenu.js"],
+    "common": ["static/megamenu.js", "static/swipe-dots.js"],
     "chrome": ["static/reveal.js", "static/lead-modal.js", "static/floatnav.js"],
     "why": [
         "static/home-poetic.js", "static/home-poetic-cards.js", "static/home-poetic-trail.js",

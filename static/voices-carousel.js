@@ -11,7 +11,7 @@
   var reduce = false;
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  var AUTOPLAY_MS = 5000;
+  var AUTOPLAY_MS = 4000; // 모바일 앱형화면 지시서(2026-12-01 §1201c-4-2 패턴 B) — "4초 간격"
   var SWIPE_THRESHOLD = 40;
 
   Array.prototype.slice.call(document.querySelectorAll('[data-voices-carousel]')).forEach(function (root) {

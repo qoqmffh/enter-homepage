@@ -85,6 +85,7 @@
       </div>
       {% endfor %}
     </div>
+    <div data-swipe-dots></div>
     {% if s.proof.history_note %}<p class="hp-muted sp-proof-note">{{ s.proof.history_note }}</p>{% endif %}
     {% if s.proof.fact_basis_note %}<p class="hp-muted sp-proof-note">{{ s.proof.fact_basis_note }}</p>{% endif %}
   </div>
@@ -92,7 +93,10 @@
 
 {% set rhythm.i = rhythm.i + 1 %}
 <section class="sp-section{% if rhythm.i % 2 == 1 %} sp-bg-tint{% endif %}" id="cards">
-  <div class="sp-cards">
+  {# 모바일 앱형화면 지시서(2026-12-01 §1201c-4-2) 패턴 A — "약속" 카드류(3~4개)는
+     모바일에서 세로로 안 쌓고 가로 스와이프(.hp-swipe-row, static/site.css) + 점 표시
+     (바로 뒤 [data-swipe-dots], static/swipe-dots.js). #}
+  <div class="sp-cards hp-swipe-row">
     {% for card in s.cards %}
     <div class="sp-card" data-reveal>
       <div class="sp-card-head">
@@ -138,6 +142,7 @@
     </div>
     {% endfor %}
   </div>
+  <div data-swipe-dots></div>
 </section>
 
 {% if s.detail.style == 'carriers' %}

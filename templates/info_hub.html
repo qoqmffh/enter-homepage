@@ -34,7 +34,8 @@
 
 <section class="sp-section sp-bg-tint" id="cards">
   <h2 class="sp-proof-title">무엇이 궁금하신가요</h2>
-  <div class="info-hub-cards" style="margin-top:28px">
+  {# 모바일 앱형화면 지시서(2026-12-01 §1201c-4-2) 패턴 A — 정보마당 카드(5개). #}
+  <div class="info-hub-cards hp-swipe-row" style="margin-top:28px">
     {% for it in info_group['items'] %}
     <a class="info-hub-card" href="{{ page_href(it.slug) }}" data-reveal>
       <h3>{{ it.label }}</h3>
@@ -42,12 +43,13 @@
     </a>
     {% endfor %}
   </div>
+  <div data-swipe-dots></div>
 </section>
 
 {% if page.latest_posts %}
 <section class="sp-section" id="latest-blog">
   <h2 class="sp-proof-title">최신 블로그</h2>
-  <div class="sp-board-featured" style="margin-top:28px">
+  <div class="sp-board-featured hp-swipe-row" style="margin-top:28px">
     {% for p in page.latest_posts %}
     <a class="sp-board-feature-card" href="{{ page_href(p.slug) }}" data-reveal>
       <span class="sp-board-feature-title">{{ p.title }}</span>
@@ -55,6 +57,7 @@
     </a>
     {% endfor %}
   </div>
+  <div data-swipe-dots></div>
   <div class="sp-detail-foot">
     <a href="{{ page_href('blog') }}">블로그 전체 보기 →</a>
   </div>

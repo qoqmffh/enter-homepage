@@ -4,7 +4,7 @@
 {% if page.related %}
 <div class="related-block" style="margin-top:64px">
   <h3>함께 보면 좋은 글</h3>
-  <div class="related-cards">
+  <div class="related-cards hp-swipe-row">
     {% for r in page.related %}
     <a class="related-card" href="{{ page_href(r.slug) }}">
       <span class="related-card-cat">{{ r.category_label }}</span>
@@ -14,6 +14,7 @@
     </a>
     {% endfor %}
   </div>
+  <div data-swipe-dots></div>
 </div>
 {% endif %}
 
