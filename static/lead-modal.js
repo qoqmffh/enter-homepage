@@ -153,6 +153,10 @@
   closeBtn.addEventListener('click', close);
   confirmBtns.forEach(function (btn) { btn.addEventListener('click', close); });
 
+  // 모바일 앱형화면 지시서(2026-12-01 §1201c-4-3) — 바텀시트 끌어내려 닫기.
+  var handle = backdrop.querySelector('.lm-handle');
+  if (handle && window.initSheetDrag) window.initSheetDrag(modal, handle, close);
+
   // ---------- 전송 ----------
   form.addEventListener('submit', function (e) {
     e.preventDefault();

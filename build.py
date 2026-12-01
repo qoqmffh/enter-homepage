@@ -132,7 +132,7 @@ CSS_BUNDLES = {
 }
 JS_BUNDLES = {
     "common": ["static/megamenu.js", "static/swipe-dots.js"],
-    "chrome": ["static/reveal.js", "static/lead-modal.js", "static/floatnav.js"],
+    "chrome": ["static/reveal.js", "static/sheet-drag.js", "static/lead-modal.js", "static/floatnav.js"],
     "why": [
         "static/home-poetic.js", "static/home-poetic-cards.js", "static/home-poetic-trail.js",
         "static/voices-carousel.js", "static/why-carousels.js", "static/why-chart.js",

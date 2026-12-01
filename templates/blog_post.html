@@ -168,7 +168,7 @@
 
     {% if author %}
     <div class="post-author-box">
-      <span class="post-logo-mark"><img src="static/brand/favicon-dark.svg" width="20" height="20" alt="" aria-hidden="true"></span>
+      <span class="post-logo-mark"><img src="static/brand/favicon-dark.svg" width="20" height="20" alt="" aria-hidden="true" loading="lazy"></span>
       <span>
         <span class="post-author-name">ENTER 영업지원팀</span>
         <p class="post-author-bio">{{ author.title }}{% if author.career %} · {{ author.career }}{% endif %}. <a href="{{ page_href('editorial') }}">편집 원칙 →</a></p>

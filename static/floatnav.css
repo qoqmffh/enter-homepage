@@ -159,12 +159,17 @@ body{ transition:padding-bottom .3s ease; }
 }
 .fn-consult-send:hover{ background:var(--hp-ink); }
 
+.fn-consult-handle{ display:none; }
 @media (max-width:1023px){
   .fn-consult-panel{
     right:0; bottom:0; left:0; top:0; width:auto; max-width:none; height:auto; max-height:none;
     border-radius:0;
   }
-  .fn-consult-header{ padding-top:calc(18px + env(safe-area-inset-top, 0px)); }
+  .fn-consult-handle{
+    display:block; width:36px; height:4px; border-radius:2px; background:var(--hp-line);
+    margin:calc(10px + env(safe-area-inset-top, 0px)) auto 0;
+  }
+  .fn-consult-header{ padding-top:14px; }
   .fn-consult-footer{ padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px)); }
 }
 

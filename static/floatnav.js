@@ -85,6 +85,10 @@
   });
   if (closeBtn) closeBtn.addEventListener('click', closeConsult);
 
+  // 모바일 앱형화면 지시서(2026-12-01 §1201c-4-3) — 바텀시트 끌어내려 닫기.
+  var consultHandle = document.querySelector('.fn-consult-handle');
+  if (consultHandle && panel && window.initSheetDrag) window.initSheetDrag(panel, consultHandle, closeConsult);
+
   function addMessage(text, who) {
     if (!body) return;
     var row = document.createElement('div');

@@ -103,6 +103,13 @@
   body{ line-height:1.6; }
 }
 
+/* 모바일 앱형화면 지시서(2026-12-01 §1201c-4-3) "페이지 내 부드러운 스크롤" — # 앵커
+   링크(목차·FAQ 더보기 등) 이동이 부드럽게. prefers-reduced-motion이면 끈다. */
+html{ scroll-behavior:smooth; }
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+}
+
 body{ background:var(--hp-white); color:var(--hp-ink); word-break:keep-all; overflow-wrap:break-word; overflow-x:hidden; }
 
 /* 모바일 앱형화면 지시서(2026-12-01, §1201c-2) 줄바꿈 전역 규칙 — 미지원 브라우저는
@@ -112,6 +119,36 @@ body{ background:var(--hp-white); color:var(--hp-ink); word-break:keep-all; over
 h1, h2, h3, h4, .hp-pill, button{ text-wrap:balance; }
 p, li, dd, dt{ text-wrap:pretty; }
 .hp-break-anywhere{ overflow-wrap:anywhere; word-break:normal; }
+
+/* 모바일 앱형화면 지시서(2026-12-01 §1201c-4-3) — 누름 피드백. hover:none(터치 기기)에만
+   적용해 PC 마우스 포인터에는 영향 없음. 각 카드·버튼의 고유 hover 효과는 그대로 두고
+   눌렸을 때만 살짝 눌리는 공통 디테일만 더한다. */
+@media (hover:none){
+  .hp-pill, .sp-card, .info-hub-card, .related-card, .sp-board-feature-card,
+  .sp-board-row, .sp-faq-item > summary, .fn-bar-btn, .fn-consult-chip,
+  button:not(.fn-tab):not(.voices-dot){
+    transition:transform .1s ease;
+  }
+  .hp-pill:active, .sp-card:active, .info-hub-card:active, .related-card:active,
+  .sp-board-feature-card:active, .sp-board-row:active, .sp-faq-item > summary:active,
+  .fn-bar-btn:active, .fn-consult-chip:active,
+  button:not(.fn-tab):not(.voices-dot):active{
+    transform:scale(.97);
+  }
+}
+@media (hover:none) and (prefers-reduced-motion:reduce){
+  .hp-pill, .sp-card, .info-hub-card, .related-card, .sp-board-feature-card,
+  .sp-board-row, .sp-faq-item > summary, .fn-bar-btn, .fn-consult-chip,
+  button:not(.fn-tab):not(.voices-dot){
+    transition:none;
+  }
+  .hp-pill:active, .sp-card:active, .info-hub-card:active, .related-card:active,
+  .sp-board-feature-card:active, .sp-board-row:active, .sp-faq-item > summary:active,
+  .fn-bar-btn:active, .fn-consult-chip:active,
+  button:not(.fn-tab):not(.voices-dot):active{
+    transform:none; opacity:.7;
+  }
+}
 /* 모바일 전용 줄바꿈 표시(지시서 2026-12-01 §1201c-2 4) — build.py의 mobile_break
    필터가 pages.json 안 실제 개행을 이 <br>로 바꾼다. PC는 숨겨서(display:none) 줄이
    안 바뀌고, <600px에서만 다시 보여 줄을 바꾼다. */
@@ -152,6 +189,11 @@ br.hp-mobile-break{ display:none; }
 .hp-slogan-sub{ display:block; margin-top:8px; font-size:14px; font-weight:400; color:inherit; opacity:.65; }
 
 .hp-pill{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:var(--radius-btn); padding:12px 24px; font-size:14px; font-weight:600; white-space:nowrap; transition:background-color .15s ease, color .15s ease, border-color .15s ease; }
+/* 모바일 앱형화면 지시서(2026-12-01 §1201c-4-3) "탭 영역 48px" — <1024px 전용(PC는
+   기존 그대로). line-height+padding 실측 ~44px라 min-height로 48px 보장. */
+@media (max-width:1023px){
+  .hp-pill{ min-height:48px; }
+}
 .hp-pill-dot{ width:7px; height:7px; border-radius:50%; background:var(--hp-green); flex:0 0 auto; }
 .hp-pill--primary{ background:var(--hp-accent-strong); color:#FFFFFF; transition:background-color .2s ease, color .2s ease; }
 .hp-pill--primary:hover{ background:var(--hp-ink); }
