@@ -123,4 +123,33 @@
       }
     });
   });
+
+  // ---------- 모바일 헤더 자동 숨김(지시서 2026-12-01 §1201c-4-1) ----------
+  // 탭바는 항상 보이고 헤더만 아래로 스크롤하면 숨고 위로 올리면 다시 보인다.
+  // <1024px에서만 — PC는 기존 그대로(sticky, 숨지 않음).
+  var header = document.getElementById('hpHeader');
+  var navToggleInput = document.getElementById('hpNavToggle');
+  if (header && 'matchMedia' in window) {
+    var mq = window.matchMedia('(max-width:1023px)');
+    var lastY = window.pageYOffset || 0;
+    var ticking = false;
+    function onScrollTick() {
+      ticking = false;
+      if (!mq.matches) { header.classList.remove('hp-header--hidden'); lastY = window.pageYOffset || 0; return; }
+      if (navToggleInput && navToggleInput.checked) { lastY = window.pageYOffset || 0; return; } // 메뉴 서랍 열렸을 때는 고정
+      var y = window.pageYOffset || 0;
+      var dy = y - lastY;
+      if (y <= 56) {
+        header.classList.remove('hp-header--hidden');
+      } else if (dy > 4) {
+        header.classList.add('hp-header--hidden');
+      } else if (dy < -4) {
+        header.classList.remove('hp-header--hidden');
+      }
+      lastY = y;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(onScrollTick); }
+    }, { passive: true });
+  }
 })();

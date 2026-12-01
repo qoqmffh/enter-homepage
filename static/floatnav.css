@@ -30,22 +30,27 @@ body{ transition:padding-bottom .3s ease; }
 }
 .fn-bar-btn--primary{ background:var(--hp-accent-strong); border-color:var(--hp-accent-strong); }
 
-.fn-bottombar-mobile{ display:none; }
+.fn-tabbar{ display:none; }
 
 @media (min-width:1024px){
   .fn-bottombar-inner{ display:flex; }
 }
 
 @media (max-width:1023px){
-  .fn-bottombar{ padding-bottom:env(safe-area-inset-bottom, 0px); }
-  .fn-bottombar-mobile{
-    display:grid; grid-template-columns:repeat(3,1fr); height:60px;
+  .fn-bottombar{ padding-bottom:env(safe-area-inset-bottom, 0px); background:var(--hp-white); border-top:1px solid var(--hp-line); }
+  /* 모바일 앱형화면 지시서(2026-12-01 §1201c-4-1) — 하단 바 하나로 통합한 5탭.
+     아이콘 22px·글자 11px·높이 56px + safe-area, 현재 페이지만 주황. */
+  .fn-tabbar{
+    display:grid; grid-template-columns:repeat(5,1fr); height:56px;
   }
-  .fn-mbar-btn{
+  .fn-tab{
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-    color:rgba(255,255,250,.75); text-decoration:none; font-size:12px; font-weight:600;
+    color:var(--hp-grey); text-decoration:none; font-size:11px; font-weight:600;
+    background:none; border:0; font-family:inherit; cursor:pointer; padding:0;
+    -webkit-tap-highlight-color:transparent;
   }
-  .fn-mbar-btn--primary{ background:var(--hp-accent-strong); color:var(--hp-white); }
+  .fn-tab:active{ opacity:.6; }
+  .fn-tab.active{ color:var(--hp-accent-text); }
 }
 
 /* ---------- 우측 퀵메뉴(≥1024px) ---------- */
@@ -168,11 +173,10 @@ body{ transition:padding-bottom .3s ease; }
 }
 
 /* 아이콘 선 색 — SVG에 stroke 속성이 없어 아이콘이 안 보이던 문제 수정(2026-11-06) */
-.fn-quick-item svg, .fn-bar-btn svg, .fn-mbar-btn svg{ stroke:currentColor; }
+.fn-quick-item svg, .fn-bar-btn svg, .fn-tab svg{ stroke:currentColor; }
 
 /* 모바일 전면 최적화(2026-11-17) §2 — .fn-consult-sub 12px 미만을 12px로 올렸다. PC는
-   바꾸지 않기 위해 원래 값으로 되돌린다(.fn-mbar-btn은 이미 모바일 전용 블록 안이라
-   해당 없음). */
+   바꾸지 않기 위해 원래 값으로 되돌린다. */
 @media (min-width:1024px){
   .fn-consult-sub{ font-size:11.5px; }
 }

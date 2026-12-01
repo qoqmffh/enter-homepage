@@ -69,7 +69,7 @@ function auditTextInPage() {
   const TITLE_TAGS = new Set(['H1', 'H2']);
   const CARD_TITLE_SEL = 'h3, .sp-card-head h3, .info-hub-card h3, .sp-num-label, .sp-record-tag';
   // FAQ 아코디언 summary는 질문 문장이라 여러 줄이 정상 — 짧은 CTA성 버튼류만 대상.
-  const BTN_SEL = 'button, .hp-pill, .fn-bar-btn, .fn-mbar-btn, .fn-quick-item';
+  const BTN_SEL = 'button, .hp-pill, .fn-bar-btn, .fn-tab, .fn-quick-item';
   const SKIP_ANCESTOR_SEL = 'script, style, svg, noscript, template';
 
   function isVisible(el) {

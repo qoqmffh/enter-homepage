@@ -190,16 +190,30 @@ html:not(.ad-pending) #hpHeaderCta:hover{ background:var(--hp-ink); }
    양끝 정렬) 별도 HTML 글자색만 여기서 맞춘다. 광고 무대 흰 글자는 home-ad.css. */
 .hp-brand-sub-text{ fill:var(--hp-grey); }
 
-/* D-3 — 헤더 전화번호는 버튼이 아니라 텍스트 링크. 1024px 미만은 메가메뉴·하단 고정바에
-   이미 전화가 있어 숨긴다. */
-.hp-header-tel{ display:none; align-items:center; gap:6px; font-size:14px; font-weight:600; color:var(--hp-ink); text-decoration:none; white-space:nowrap; }
+/* D-3 — 헤더 전화번호는 버튼이 아니라 텍스트 링크.
+   모바일 앱형화면 지시서(2026-12-01 §1201c-4-1) — <1024px는 번호 글자 없이 아이콘만
+   (하단 탭바로 번호 전체 텍스트 노출을 옮겼으므로 헤더는 좁게). */
+.hp-header-tel{ display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:600; color:var(--hp-ink); text-decoration:none; white-space:nowrap; padding:8px; margin:-8px; }
 .hp-header-tel:hover{ color:var(--hp-accent-text); }
-@media (min-width:1024px){ .hp-header-tel{ display:inline-flex; } }
+.hp-header-tel-num{ display:none; }
+@media (min-width:1024px){ .hp-header-tel-num{ display:inline; } }
 
 .hp-header-right{ display:flex; align-items:center; gap:18px; }
 .hp-header-right .hp-pill{ display:none; }
 .hp-nav-toggle-input{ display:none; }
 .hp-nav-toggle{ display:flex; align-items:center; justify-content:center; width:40px; height:40px; cursor:pointer; color:var(--hp-ink); }
+
+/* 모바일 앱형화면 지시서(2026-12-01 §1201c-4-1) — 모바일 헤더 높이 56px(탭바와 같은
+   앱 비례), 스크롤 내리면 살짝 숨고 올리면 다시 보인다(static/floatnav.js가 토글하는
+   .hp-header--hidden). 탭바(.fn-tabbar, 항상 노출)와 달리 헤더만 숨는다. */
+@media (max-width:1023px){
+  .hp-header-inner{ height:56px; }
+  .hp-header{ transition:transform .25s ease, background .3s ease, border-color .3s ease; }
+  .hp-header.hp-header--hidden{ transform:translateY(-100%); }
+}
+@media (prefers-reduced-motion:reduce){
+  .hp-header{ transition:background .3s ease, border-color .3s ease; }
+}
 
 .hp-replay-link{ font-size:12px; color:var(--hp-grey); white-space:nowrap; }
 .hp-replay-link:hover{ color:var(--hp-ink); }

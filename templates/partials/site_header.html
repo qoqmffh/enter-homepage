@@ -59,9 +59,11 @@
       <span class="hp-nav-indicator" id="hpNavIndicator" aria-hidden="true"></span>
     </nav>
     <div class="hp-header-right">
+      {# 모바일 앱형화면 지시서(2026-12-01 §1201c-4-1) — 모바일은 번호 글자 없이 아이콘만
+         (헤더 56px에 로고+전화 아이콘+햄버거). static/site.css가 <1024px에서 .hp-header-tel-num만 숨김. #}
       <a class="hp-header-tel" href="tel:{{ site.phone }}" aria-label="전화 문의 {{ site.phone }}">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        {{ site.phone }}
+        <span class="hp-header-tel-num">{{ site.phone }}</span>
       </a>
       <a class="hp-pill hp-pill--primary" href="#lead" id="hpHeaderCta" data-lead-trigger>{{ site.header_cta }}</a>
       <label for="hpNavToggle" class="hp-nav-toggle" aria-label="메뉴">
