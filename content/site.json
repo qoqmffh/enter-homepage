@@ -40,7 +40,8 @@
   "nobreak_phrases": [
     "ENTER와", "ENTER는", "ENTER가", "ENTER를",
     "카톡 한 번", "평균 10분", "매주 금요일", "매주 수요일",
-    "정책 공급처", "유선 도매", "유선 전문", "판매점 유선"
+    "정책 공급처", "유선 도매", "유선 전문", "판매점 유선",
+    "정책·정산", "편집 원칙"
   ],
   "header_menu": [
     {"type": "link", "slug": "why", "label": "왜 ENTER인가", "short_label": "왜 ENTER", "desc": "숫자로 보는 정책·정산"},

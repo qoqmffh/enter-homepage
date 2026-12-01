@@ -306,6 +306,11 @@ html.hp-ad-exit-active #why{ animation:hpWhyRevealIn .7s cubic-bezier(.2,.8,.2,1
   .hp-ad-big{ font-size:42px; }
   .hp-ad-cap{ font-size:13px; }
 }
+/* 줄바꿈 전수 검수(2026-12-01) — "홈페이지 둘러보기 →" 고스트 버튼이 360px 이하에서
+   두 줄로 넘어가는 걸 audit_text.mjs로 확인. 패딩·글자를 살짝 줄여 한 줄에 맞춘다. */
+@media (max-width:360px){
+  .hp-ad-btn{ padding:0 18px; font-size:14px; }
+}
 
 @media (min-width:768px){
   .hp-ad-intro-logo{ height:56px; }

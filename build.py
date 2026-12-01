@@ -580,8 +580,21 @@ def auto_link_glossary_terms(html_str, terms):
 
 
 _NBSP = " "
+_WJ = "⁠"  # WORD JOINER(폭 없음) - "정책·정산"처럼 공백이 아예 없는 가운뎃점(·) 묶음에 쓴다.
 _BOND_SKIP_TAGS = {"script", "style", "svg", "code", "pre", "textarea"}
-_BOND_ORPHAN_TAGS = {"h1", "h2", "h3", "button", "summary"}
+_BOND_ORPHAN_TAGS = {"h1", "h2", "h3", "button", "summary", "a", "td", "strong"}
+# audit_text.mjs 실측(2026-12-01)으로 찾은 "고아 줄" 다발 지점 — 태그만으론 못 잡는
+# 카드 제목·푸터 링크 설명 등은 class로 추가 지정한다.
+_BOND_ORPHAN_CLASSES = {
+    "hp-footer-link-desc", "hp-footer-link-title", "related-card-title",
+    "sp-card-desc", "sp-num-label", "sp-num-desc", "hp-nav-mobile-group-title",
+    "post-nav-title", "sp-board-feature-title",
+    "icon-step-sub", "voices-info-value",
+    # sp-board-title은 뺐다 — audit_text.mjs 실측(2026-12-01)으로 320px 극단폭에서
+    # 꼬리 두 어절을 묶으면 그 묶음 자체가 넘쳐 오히려 단어 중간(예: "차이"->"차|이")에서
+    # 다시 끊기는 걸 확인(고아 1건을 막으려다 중간 끊김을 만드는 역효과). 폭이 매우
+    # 좁을 때는 묶기보다 폰트 축소 쪽이 맞다(static/sub.css 쪽 조치).
+}
 # 숫자+단위 사이에 "띄어쓰기"가 있는 경우만 대상(지시서 2026-12-01 §1201c-2) — 10분·40만원처럼
 # 원래 공백이 없는 묶음은 word-break:keep-all이 이미 보호하므로 건드릴 필요가 없다.
 _NUMBER_UNIT_RE = re.compile(
@@ -608,6 +621,7 @@ class _TextBondLinker(HTMLParser):
         self.phrases = sorted({p.strip() for p in nobreak_phrases if p and p.strip()}, key=len, reverse=True)
         self.patches = []  # (start, end, new_text)
         self._orphan_buf = None  # (start_abs, text) — 고아 방지 대상 태그 안의 단일 텍스트 조각
+        self._orphan_depth = None  # 고아 방지 대상 태그가 열린 시점의 tag_stack 깊이(중첩 구분용)
 
     def _abs_offset(self):
         line, col = self.getpos()
@@ -617,33 +631,52 @@ class _TextBondLinker(HTMLParser):
         return any(tag in _BOND_SKIP_TAGS for tag, _ in self.tag_stack)
 
     def handle_starttag(self, tag, attrs):
-        self.tag_stack.append((tag, None))
-        if tag in _BOND_ORPHAN_TAGS:
+        classes = set()
+        for k, v in attrs:
+            if k == "class" and v:
+                classes = set(v.split())
+        self.tag_stack.append((tag, classes))
+        if tag in _BOND_ORPHAN_TAGS or (classes & _BOND_ORPHAN_CLASSES):
             self._orphan_buf = "multi"  # 여는 태그 직후 아직 데이터 없음 -> 아래에서 첫 data가 채움
+            self._orphan_depth = len(self.tag_stack)
 
     def handle_startendtag(self, tag, attrs):
         pass
 
     def handle_endtag(self, tag):
-        if tag in _BOND_ORPHAN_TAGS and isinstance(self._orphan_buf, tuple):
-            start_abs, text = self._orphan_buf
-            self._apply_orphan_join(start_abs, text)
-        self._orphan_buf = None
+        # 고아 방지 추적을 시작한 바로 그 태그가 닫힐 때만 확정한다(깊이로 구분 —
+        # 같은 이름의 중첩 태그나 사이에 낀 다른 태그에 오작동하지 않게).
+        if self._orphan_depth is not None and len(self.tag_stack) == self._orphan_depth:
+            if isinstance(self._orphan_buf, tuple):
+                start_abs, text = self._orphan_buf
+                self._apply_orphan_join(start_abs, text)
+            self._orphan_buf = None
+            self._orphan_depth = None
         for i in range(len(self.tag_stack) - 1, -1, -1):
             if self.tag_stack[i][0] == tag:
                 del self.tag_stack[i:]
                 return
 
     def _apply_orphan_join(self, start_abs, text):
-        # 마지막 줄 한 단어만 남는 "고아" 방지 — 끝 두 어절 사이 공백 하나만 NBSP로.
+        # 마지막 줄 한 단어만 남는 "고아" 방지 — 끝 두 어절을 통째로 묶는다(사이 공백은
+        # NBSP, 두 어절 중 "정책·정산"처럼 가운뎃점(·)으로 더 쪼개질 수 있는 자리는
+        # WORD JOINER까지 — blog-startup-cost.html "보증금·월세" 실측(2026-12-01)으로
+        # 공백 하나만 바꿔선 안 된다는 걸 확인).
         parts = text.split(" ")
         if len(parts) < 2:
+            # 공백이 아예 없는 가운뎃점 복합어("인테리어·간판") — 꼬리 두 어절을 가를 공백은
+            # 없지만 "·" 자리에서 또 쪼개질 수 있으니 전체를 WJ로 보호한다.
+            if "·" in text:
+                bonded_whole = text.replace("·", "·" + _WJ)
+                if bonded_whole != text:
+                    self.patches.append((start_abs, start_abs + len(text), bonded_whole, "orphan"))
             return
-        # 끝에서 두 번째 조각과 마지막 조각 사이의 "그" 공백 위치를 찾는다(끝에서부터 계산).
         tail = parts[-2] + " " + parts[-1]
         idx_in_text = len(text) - len(tail)
-        space_abs = start_abs + idx_in_text + len(parts[-2])
-        self.patches.append((space_abs, space_abs + 1, _NBSP))
+        tail_abs = start_abs + idx_in_text
+        bonded_tail = tail.replace(" ", _NBSP).replace("·", "·" + _WJ)
+        if bonded_tail != tail:
+            self.patches.append((tail_abs, tail_abs + len(tail), bonded_tail, "orphan"))
 
     def handle_data(self, data):
         if not data or self._skipped():
@@ -666,15 +699,15 @@ class _TextBondLinker(HTMLParser):
                 idx = data.find(phrase, search_from)
                 if idx == -1:
                     break
-                bonded = phrase.replace(" ", _NBSP)
+                bonded = phrase.replace(" ", _NBSP).replace("·", "·" + _WJ)
                 if bonded != phrase:
-                    self.patches.append((start_abs + idx, start_abs + idx + len(phrase), bonded))
+                    self.patches.append((start_abs + idx, start_abs + idx + len(phrase), bonded, "phrase"))
                 search_from = idx + len(phrase)
 
         # 2) 숫자+단위 사이 공백 -> NBSP.
         for m in _NUMBER_UNIT_RE.finditer(data):
             sp_start, sp_end = m.start(2), m.end(2)
-            self.patches.append((start_abs + sp_start, start_abs + sp_end, _NBSP * (sp_end - sp_start)))
+            self.patches.append((start_abs + sp_start, start_abs + sp_end, _NBSP * (sp_end - sp_start), "number_unit"))
 
 
 def apply_text_bonds(html_str, nobreak_phrases):
@@ -687,13 +720,8 @@ def apply_text_bonds(html_str, nobreak_phrases):
         return html_str, {"phrase": 0, "number_unit": 0, "orphan": 0}
     out = html_str
     stats = {"phrase": 0, "number_unit": 0, "orphan": 0}
-    for start, end, new_text in sorted(parser.patches, key=lambda x: -x[0]):
-        if new_text == _NBSP and (end - start) == 1:
-            stats["orphan"] += 1
-        elif len(new_text) > 1 and new_text == _NBSP * len(new_text):
-            stats["number_unit"] += 1
-        else:
-            stats["phrase"] += 1
+    for start, end, new_text, kind in sorted(parser.patches, key=lambda x: -x[0]):
+        stats[kind] += 1
         out = out[:start] + new_text + out[end:]
     return out, stats
 
