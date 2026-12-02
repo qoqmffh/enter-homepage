@@ -1,7 +1,7 @@
 /* 모바일 전면 재구성 지시서(2026-12-01 §1201d) — <900px 전용. <link media="(max-width:899px)">
    로만 로드되므로(base.html) 이 파일 전체가 PC(≥900px)에는 아예 적용되지 않는다 — "PC는
    한 픽셀도 바뀌면 안 됨" 원칙을 링크 자체의 media 조건으로 보장한다.
-   토큰은 스티치 시안(기획서/마케팅/모바일시안_1201/코드/*/code.html)의 tailwind config
+   토큰은 스티치 시안(기획서/마케팅/모바일시안_1201/코드/각 페이지/code.html)의 tailwind config
    값을 그대로 CSS 변수로 옮긴 것 — 기존 사이트 --hp-* 토큰과는 별도(--m- 접두)로 둬서
    서로 안 섞이게 한다. 글꼴은 시안의 Noto Sans KR이 아니라 사이트 기존 Pretendard 그대로
    (폰트는 바꾸지 말 것, 지시서 §2). */
@@ -95,6 +95,40 @@
 .pc-only{ display:none !important; }
 .m-only{ display:block; }
 
+/* 검수수정 지시서(2026-12-02 §1202) ---------------------------------------- */
+/* 1) 헤더 반투명이라 뒤 글자가 비침(카톡 인앱 캡처로 확인) — 완전 불투명으로.
+   자동 숨김(translateY) 애니메이션 중에도 배경 자체가 불투명이라 비침 없음. */
+.hp-header{ background:#FBF8F4 !important; }
+
+/* 2) 옛 PC 장식(.hp-trail 커서 잔상 칸)이 모바일 화면에 세로줄로 걸쳐 보임 — 터치
+   기기는 커서가 없어 애초에 그릴 일이 없는 장식이니 아예 display:none. 그리는
+   스크립트(home-poetic-trail.js)는 이미 자체적으로 hover:hover and pointer:fine
+   조건이 아니면 리스너를 안 거니(코드 확인됨) 따로 손 안 대도 된다. */
+.hp-trail{ display:none !important; }
+
+/* 5) 히어로 '정책표 받아보기' — 꽉 찬 폭 주황 버튼, 흰 글자(스티치 원본 코드는
+   어두운 글자였으나 실제 화면 검수로 흰 글자가 낫다는 결정, 1202 지시서). 모서리는
+   12px(--m-radius-md)로 — 버튼 전용은 lg(16px) 대신 md를 쓴다. */
+.m-btn{ border-radius:var(--m-radius-md); }
+.m-btn--primary{ color:#fff !important; }
+
+/* 4) 맨 아래 CTA 띠·GEO 답변 섹션(#home-intro)·확인 기준 문단 — 모바일 부품 키트로.
+   #home-intro는 템플릿상 일반 article 텍스트 블록(.wrap/.doclist, common.css)이라
+   폭 제한이 없었다 — 좌우 20px 통일, 링크는 파란색 금지(--ink/--accent-text만). */
+#home-intro .wrap{ padding:24px var(--m-page-margin) !important; }
+#home-intro h2{ font-size:17px !important; font-weight:700 !important; }
+#home-intro .doclist{ margin-top:16px !important; }
+#home-intro .doclist li{ background:var(--m-card) !important; border-color:var(--m-border) !important; border-radius:var(--m-radius-md) !important; }
+#home-intro .more-link{ color:var(--m-accent-text) !important; }
+
+/* 확인 기준(confirm_box.html) 문단 — 글자색은 이미 회색(#8A7D73, 파란색 아님),
+   좌우 여백만 없었다. related-block(관련 글 제목)도 같이 20px 통일. */
+.confirm-box-text,
+.related-block{ padding-left:var(--m-page-margin); padding-right:var(--m-page-margin); }
+
+/* 6) 좌우 여백 20px 통일 — hp-wrap은 이미 20px 패딩(site.css)이라 OK, m-only 블록은
+   항상 hp-wrap과 같이 쓰도록(템플릿에서 보장) 별도 처리 불필요. */
+
 /* ---------- 홈 — 기존 컴포넌트 CSS 재스킨(마크업은 그대로, 지시서 §2) ---------- */
 /* 숫자 2x2(.sp-chart-row/.sp-chart-card) — 애니메이션 막대·진한 주황 배경을 걷어내고
    스티치처럼 흰 카드+즉시 보이는 글자로. */
@@ -133,3 +167,10 @@
 .hp-closing .hp-pill{ width:100%; }
 .hp-closing .hp-pill--primary{ background:var(--m-card) !important; color:var(--m-accent-text) !important; }
 .hp-closing .hp-pill--secondary{ display:none !important; } /* 전화 버튼은 위 헤더·탭바에 이미 있음 — 띠는 카톡 하나만(스티치) */
+/* 검수수정 지시서(2026-12-02) 추가 발견 — 데스크톱 #contact은 크림 배경이라 글자색이
+   어두운 회색(.sp-cta-brand)·투톤 잉크+초록(.hp-green=--hp-accent, 주황과 같은 계열)
+   이었는데, 모바일은 배경 자체를 주황으로 바꿔서(위 .hp-closing) 그 글자들이 주황
+   위에 주황/회갈색으로 거의 안 보이게 됨(실측 확인) — 띠 안 글자는 전부 흰색으로. */
+.hp-closing .sp-cta-brand{ color:rgba(255,255,255,.75) !important; }
+.hp-closing .hp-two-tone-block .hp-ink,
+.hp-closing .hp-two-tone-block .hp-green{ color:#fff !important; }
