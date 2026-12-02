@@ -590,6 +590,7 @@ _BOND_ORPHAN_CLASSES = {
     "sp-card-desc", "sp-num-label", "sp-num-desc", "hp-nav-mobile-group-title",
     "post-nav-title", "sp-board-feature-title",
     "icon-step-sub", "voices-info-value", "sp-chart-label",
+    "m-inline-only", "pc-inline-only",
     # sp-board-title은 뺐다 — audit_text.mjs 실측(2026-12-01)으로 320px 극단폭에서
     # 꼬리 두 어절을 묶으면 그 묶음 자체가 넘쳐 오히려 단어 중간(예: "차이"->"차|이")에서
     # 다시 끊기는 걸 확인(고아 1건을 막으려다 중간 끊김을 만드는 역효과). 폭이 매우

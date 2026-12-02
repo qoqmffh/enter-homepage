@@ -340,3 +340,7 @@ html:not(.ad-pending) #hpHeaderCta:hover{ background:var(--hp-ink); }
    display:block으로 되돌린다 — <details> 같은 네이티브 접힘 태그를 써도 데스크톱에는
    아예 존재하지 않는 것처럼(숨김) 동작해 "PC 한 픽셀도 안 바뀜"이 보장된다. */
 .m-only{ display:none; }
+/* 모바일 홈 시안충실도 지시서(2026-12-02 §1202b) — 한 문장 안에서 PC/모바일 문구만
+   바꿔치기할 때 쓰는 인라인 버전(block이면 줄바꿈이 생겨 못 씀). */
+.m-inline-only{ display:none; }
+.pc-inline-only{ display:inline; }

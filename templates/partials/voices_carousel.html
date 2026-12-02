@@ -8,7 +8,9 @@
      문구를 가운데 정렬로 둔다(stories 전용)
    - interview_note: 조사 방법 문구 #}
 {% macro render(quotes, more_link=none, show_method_note=false, interview_note=none) %}
-<div class="voices-head" data-reveal>
+{# 시안충실도 지시서(2026-12-02 §1202b-4) — 스티치 시안은 이 섹션 제목이 아예 없다
+   (카드+점만). 모바일에서는 숨김(pc-only), stories.html 등 PC/서브페이지는 그대로. #}
+<div class="voices-head pc-only" data-reveal>
   <h2 class="voices-title">왜 ENTER에 접수하시나요?</h2>
   <p class="voices-sub">거래 중인 판매점 대표님께 직접 여쭤봤습니다.</p>
 </div>
@@ -21,17 +23,21 @@
       {% for q in quotes %}
       <li class="voices-slide" data-voices-slide="{{ loop.index0 }}" aria-roledescription="slide" aria-label="{{ quotes | length }}개 중 {{ loop.index }}번째">
         <div class="voices-card">
-          <div class="voices-card-head">
+          {# 시안충실도 지시서(2026-12-02 §1202b-4) — 스티치는 인용 2~3줄 + 출처 한 줄뿐.
+             아이콘·배지·본문 추가 문단·표(구분/거래/꼽은 이유)는 PC에서만(pc-only),
+             모바일은 새 한 줄(m-only, 기존 q.who·q.since 그대로 — 새 문구 아님)로. #}
+          <div class="voices-card-head pc-only">
             <span class="voices-card-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.2-4.5A1.5 1.5 0 0 1 5.65 3.4h12.7a1.5 1.5 0 0 1 1.45 1.1L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 20v-5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5"/><path d="M3 9a2.2 2.2 0 0 0 4.2 1 2.2 2.2 0 0 0 4 0 2.2 2.2 0 0 0 4 0 2.2 2.2 0 0 0 4.2-1"/></svg>
             </span>
             <span class="voices-card-tag">{{ q.since }}</span>
           </div>
           <p class="voices-card-headline">&ldquo;{{ q.headline }}&rdquo;</p>
-          <div class="voices-card-lines">
+          <div class="voices-card-lines pc-only">
             {% for line in q.lines %}<p>{{ line }}</p>{% endfor %}
           </div>
-          <div class="voices-card-info">
+          <p class="m-caption m-only" style="margin-top:8px">{{ q.who }} · {{ q.since }}</p>
+          <div class="voices-card-info pc-only">
             <div class="voices-info-row"><span class="voices-info-label">구분</span><span class="voices-info-value">{{ q.who }}</span></div>
             <div class="voices-info-row"><span class="voices-info-label">거래</span><span class="voices-info-value">{{ q.since }}</span></div>
             <div class="voices-info-row"><span class="voices-info-label">꼽은 이유</span><span class="voices-info-value">{{ q.tags }}</span></div>

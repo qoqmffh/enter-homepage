@@ -24,12 +24,17 @@
      실제로 1레벨 헤딩으로 잡히게 한다(네이티브 <h1> 태그를 또 만들면 PC까지 h1이
      2개가 됨 — ad-stage는 display:none이라 접근성 트리에서 이미 빠지지만, 중복
      h1 태그 자체를 만들지 않는 쪽이 더 안전해 role 방식을 선택, 보고). #}
-  <div class="m-only hp-wrap m-section" style="padding-top:32px; gap:20px">
+  {# 시안충실도 지시서(2026-12-02 §1202b-2) — .hp-hero가 이미 padding-top:32px라
+     여기서 또 주면 64px로 겹친다(중복 제거). 간격: 제목-설명 8px(그대로)·설명-버튼
+     24px·버튼-전화 12px·히어로(이 블록) 아래 28px. 설명은 p.hero.sub(기존 문구 중
+     가장 짧은 한 줄, "6개 통신사 유선 정책을 매일 아침 보내는 유선 도매(총판)입니다.")
+     — 기존엔 2문장짜리 p.hero.subhead를 썼었다. #}
+  <div class="m-only hp-wrap m-section" style="gap:24px; margin-bottom:28px">
     <div class="m-section" style="gap:8px">
       <p class="m-title" role="heading" aria-level="1">{% for line in p.hero.headline %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
-      <p class="m-body-muted">{{ p.hero.subhead }}</p>
+      <p class="m-body-muted">{{ p.hero.sub }}</p>
     </div>
-    <div class="m-section" style="align-items:center; gap:8px">
+    <div class="m-section" style="align-items:center; gap:12px">
       <a href="#lead" class="m-btn m-btn--primary" data-lead-trigger>{{ p.hero.cta_kakao }}</a>
       <a href="tel:{{ site.phone }}" class="m-btn--text">전화 {{ site.phone }}</a>
     </div>
@@ -63,12 +68,14 @@
           <div class="sp-chart-bar"></div>
           <div class="sp-chart-text">
             <span class="sp-chart-value"{% if s.num | countable %} data-count data-count-manual{% endif %}>{{ s.num }}</span>
-            <span class="sp-chart-label">{{ s.label }}</span>
+            <span class="sp-chart-label">{# 시안충실도 지시서(2026-12-02 §1202b-1) — 긴 설명은 모바일 전용 짧은 m_label로. #}<span class="pc-inline-only">{{ s.label }}</span><span class="m-inline-only">{{ s.m_label or s.label }}</span></span>
           </div>
         </div>
         {% endfor %}
       </div>
-      {% if page.stats_basis_note %}<p class="hp-muted sp-hero-facts-note">{{ page.stats_basis_note }}</p>{% endif %}
+      {# 시안충실도 지시서(2026-12-02 §1202b) — 시안 첫 화면엔 이 각주가 없다. 모바일은
+         '더 알아보기 > ENTER는 어떤 회사인가요'로 옮기고(삭제 아님), PC만 그대로 노출. #}
+      {% if page.stats_basis_note %}<p class="hp-muted sp-hero-facts-note pc-only">{{ page.stats_basis_note }}</p>{% endif %}
     </div>
   </div>
 
@@ -79,7 +86,10 @@
   <div class="m-only hp-wrap m-section">
     <h2 class="m-section-title">왜 ENTER인가요?</h2>
     <div class="m-list-card">
-      {% for card in p.features.cards %}
+      {# 시안충실도 지시서(2026-12-02 §1202b-3) — 시안 순서(정책표·정산·고객정보 보호)로
+         재배열. 원본 배열 순서(정산·고객정보·정책표)는 PC #features 섹션이 그대로 쓰므로
+         안 건드리고 여기서만 인덱스로 재배열. #}
+      {% for card in [p.features.cards[2], p.features.cards[0], p.features.cards[1]] %}
       <div class="m-list-row">
         <span class="m-list-icon" aria-hidden="true">
           {% if card.mockup == 'chat' %}
@@ -351,7 +361,7 @@
    텍스트만. 전부 기본 닫힘(처음부터 우선순위 낮은 "더 보기" 영역). #}
 <div class="m-only hp-wrap m-section" id="more">
   <h2 class="m-section-title">더 알아보기</h2>
-  <div class="m-section" style="gap:10px">
+  <div class="m-accordion-card">
 
     <details class="m-more">
       <summary>ENTER는 어떤 회사인가요</summary>
@@ -359,6 +369,7 @@
         {% if p.hero.sub %}<p class="m-body-muted">{{ p.hero.sub | safe }}</p>{% endif %}
         <p class="m-body">{{ p.statement.headline_ink }} {{ p.statement.headline_green }}</p>
         <p class="m-body-muted">{{ p.statement.desc }}</p>
+        {% if page.stats_basis_note %}<p class="m-caption">{{ page.stats_basis_note }}</p>{% endif %}
       </div>
     </details>
 
@@ -494,8 +505,11 @@
 
 <section class="sp-section sp-bg-tint" id="faq">
   {% if page.faq_mini %}
-  <h2 class="sp-proof-title">자주 묻는 질문</h2>
-  <div style="margin-top:32px">
+  <h2 class="sp-proof-title m-section-title">자주 묻는 질문</h2>
+  {# 시안충실도 지시서(2026-12-02 §1202b-6) — 모바일은 전부 접힌 채로(카드 하나 +
+     구분선). 첫 항목 open은 PC만 그대로 유지해야 해서(정적 HTML이라 폭으로 못 가름)
+     open 속성은 그대로 두고, 아래 작은 스크립트가 <900px에서만 걷어낸다. #}
+  <div class="m-accordion-card" data-faq-card>
     {% for item in page.faq_mini %}
     <details class="sp-faq-item" data-reveal{% if loop.first %} open{% endif %}>
       <summary>{{ item.q }}</summary>
@@ -503,6 +517,15 @@
     </details>
     {% endfor %}
   </div>
+  <script>
+  (function () {
+    if (window.matchMedia && window.matchMedia('(max-width:899px)').matches) {
+      var card = document.currentScript.previousElementSibling;
+      var first = card && card.querySelector('details[open]');
+      if (first) first.removeAttribute('open');
+    }
+  })();
+  </script>
   {% endif %}
 
   {% include "partials/_related_confirm.html" %}

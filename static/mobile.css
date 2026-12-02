@@ -25,7 +25,10 @@
 /* ---------- 레이아웃 공통 ---------- */
 .m-page{ display:flex; flex-direction:column; gap:var(--m-section-gap); padding:20px var(--m-page-margin) 40px; }
 .m-section{ display:flex; flex-direction:column; gap:12px; }
-.m-section-title{ font-size:17px; font-weight:700; color:var(--m-ink); margin:0; }
+/* 시안충실도 지시서(2026-12-02 §1202b-8) — 섹션 제목 크기 통일(17px 700, 위 32px·
+   아래 12px). sp-proof-title 등 why 묶음 클래스와 같이 쓰이는 곳이 있어 !important
+   (왜 묶음 CSS가 head 끝에 늦게 로드돼 소스 순서로 이기는 문제, 1202에서 확인). */
+.m-section-title{ font-size:17px !important; font-weight:700 !important; color:var(--m-ink) !important; margin:32px 0 12px !important; }
 
 /* ---------- 타이포 ---------- */
 .m-title{ font-size:25px; line-height:34px; font-weight:700; letter-spacing:-.4px; color:var(--m-ink); margin:0; text-wrap:balance; }
@@ -78,8 +81,22 @@
 .m-cta-band-text{ font-size:15px; line-height:23px; font-weight:700; color:var(--m-ink); text-wrap:pretty; }
 
 /* 더 보기 아코디언(기존 섹션을 접어서 — 지시서 §2 "삭제 말고 접기", SEO 본문 유지) */
+/* 시안충실도 지시서(2026-12-02 §1202b-5) — 카드 7개가 따로 쌓이던 걸 흰 카드 하나 +
+   7행 아코디언(행 높이 52px, 구분선)으로. 카드 모양은 바깥 래퍼(.m-accordion-card)
+   하나만 지고, 개별 .m-more는 안쪽 구분선 있는 행이 된다. */
+.m-accordion-card{ border:1px solid var(--m-border); border-radius:var(--m-radius-lg); background:var(--m-card); overflow:hidden; }
+.m-accordion-card .m-more{ border:0; border-radius:0; background:none; }
+.m-accordion-card .m-more + .m-more{ border-top:1px solid var(--m-border); }
+/* 자주 묻는 질문(.sp-faq-item, sub.css — why 묶음)도 같은 카드 모양으로. 원래
+   세로만 24px 패딩(가로폭 서브페이지 기준)이라 좌우 16px만 더한다. */
+.m-accordion-card .sp-faq-item{ padding-left:16px !important; padding-right:16px !important; border-top-color:var(--m-border) !important; }
+.m-accordion-card .sp-faq-item:first-child{ border-top:0 !important; }
+
+/* 7) 배경 띠 — 섹션마다 크림/연살구로 바뀌어 덩어리져 보이던 것을 크림 하나로
+   (FAQ 섹션이 sp-bg-tint로 살구색 ::before를 깔고 있었음). */
+#faq.sp-bg-tint::before{ background:var(--m-bg) !important; }
 .m-more{ border:1px solid var(--m-border); border-radius:var(--m-radius-lg); background:var(--m-card); overflow:hidden; }
-.m-more > summary{ list-style:none; cursor:pointer; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:15px; font-weight:700; color:var(--m-ink); }
+.m-more > summary{ list-style:none; cursor:pointer; min-height:52px; padding:0 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:15px; font-weight:700; color:var(--m-ink); }
 .m-more > summary::-webkit-details-marker{ display:none; }
 .m-more > summary::after{ content:'+'; font-size:20px; font-weight:400; color:var(--m-ink-muted); flex:0 0 auto; }
 .m-more[open] > summary::after{ content:'−'; }
@@ -93,6 +110,8 @@
    숨기면 그 폭에서만 숨어진다(≥900px에서는 이 파일이 로드조차 안 되므로 자동으로
    .pc-only가 다시 보인다 — 별도 ≥900px 규칙 불필요). */
 .pc-only{ display:none !important; }
+.m-inline-only{ display:inline !important; }
+.pc-inline-only{ display:none !important; }
 .m-only{ display:block; }
 
 /* 검수수정 지시서(2026-12-02 §1202) ---------------------------------------- */
@@ -133,9 +152,10 @@
 /* 숫자 2x2(.sp-chart-row/.sp-chart-card) — 애니메이션 막대·진한 주황 배경을 걷어내고
    스티치처럼 흰 카드+즉시 보이는 글자로. */
 .sp-chart-row{ grid-template-columns:1fr 1fr; }
-.sp-chart-card{ height:auto; background:var(--m-card); border-color:var(--m-border); border-radius:var(--m-radius-lg); }
+.sp-chart-card{ height:auto; min-height:0; background:var(--m-card); border-color:var(--m-border); border-radius:var(--m-radius-lg); }
 .sp-chart-bar{ display:none; }
-.sp-chart-text{ position:static; padding:var(--m-card-pad); opacity:1 !important; color:var(--m-ink) !important; }
+.sp-chart-text{ position:static; padding:16px; opacity:1 !important; color:var(--m-ink) !important; justify-content:flex-start !important; }
+.sp-chart-label{ margin-top:4px !important; }
 /* 주의: home-poetic.css(.sp-chart-value 등)는 home-ad.js의 loadWhyBundle()이 head 맨
    끝에 런타임으로 끼워 넣어서 이 파일(mobile.css)보다 항상 "나중"이 된다 — 소스 순서가
    늦은 쪽이 이기므로(선택자 특이도는 같음) 아래 두 규칙은 !important가 꼭 필요하다
