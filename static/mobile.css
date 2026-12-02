@@ -1,0 +1,135 @@
+/* 모바일 전면 재구성 지시서(2026-12-01 §1201d) — <900px 전용. <link media="(max-width:899px)">
+   로만 로드되므로(base.html) 이 파일 전체가 PC(≥900px)에는 아예 적용되지 않는다 — "PC는
+   한 픽셀도 바뀌면 안 됨" 원칙을 링크 자체의 media 조건으로 보장한다.
+   토큰은 스티치 시안(기획서/마케팅/모바일시안_1201/코드/*/code.html)의 tailwind config
+   값을 그대로 CSS 변수로 옮긴 것 — 기존 사이트 --hp-* 토큰과는 별도(--m- 접두)로 둬서
+   서로 안 섞이게 한다. 글꼴은 시안의 Noto Sans KR이 아니라 사이트 기존 Pretendard 그대로
+   (폰트는 바꾸지 말 것, 지시서 §2). */
+:root{
+  --m-bg:#FBF8F4;
+  --m-card:#FFFFFF;
+  --m-ink:#1F1A17;
+  --m-ink-muted:#756B63;
+  --m-accent:#E5702A;
+  --m-accent-text:#B84F0F;
+  --m-accent-soft:#FFEDE6;
+  --m-border:#EBE0DB;
+  --m-radius-sm:8px;
+  --m-radius-md:12px;
+  --m-radius-lg:16px;
+  --m-page-margin:20px;
+  --m-section-gap:32px;
+  --m-card-pad:16px;
+}
+
+/* ---------- 레이아웃 공통 ---------- */
+.m-page{ display:flex; flex-direction:column; gap:var(--m-section-gap); padding:20px var(--m-page-margin) 40px; }
+.m-section{ display:flex; flex-direction:column; gap:12px; }
+.m-section-title{ font-size:17px; font-weight:700; color:var(--m-ink); margin:0; }
+
+/* ---------- 타이포 ---------- */
+.m-title{ font-size:25px; line-height:34px; font-weight:700; letter-spacing:-.4px; color:var(--m-ink); margin:0; text-wrap:balance; }
+.m-body{ font-size:15px; line-height:23px; letter-spacing:-.2px; color:var(--m-ink); margin:0; }
+.m-body-muted{ font-size:15px; line-height:23px; letter-spacing:-.2px; color:var(--m-ink-muted); margin:0; }
+.m-caption{ font-size:13px; line-height:18px; letter-spacing:-.1px; color:var(--m-ink-muted); margin:0; }
+.m-caption-bold{ font-size:13px; line-height:18px; letter-spacing:-.1px; color:var(--m-ink-muted); font-weight:600; margin:0; }
+.m-num{ font-size:26px; font-weight:800; letter-spacing:-.02em; line-height:1; color:var(--m-ink); font-variant-numeric:tabular-nums; }
+.m-num--accent{ color:var(--m-accent-text); }
+
+/* ---------- 버튼 ---------- */
+.m-btn{
+  display:flex; align-items:center; justify-content:center; width:100%; min-height:52px;
+  padding:14px 20px; border-radius:var(--m-radius-lg); border:0; cursor:pointer;
+  font-size:15px; font-weight:700; font-family:inherit; text-decoration:none;
+  transition:opacity .15s ease;
+}
+.m-btn:active{ opacity:.8; }
+.m-btn--primary{ background:var(--m-accent); color:var(--m-ink); }
+.m-btn--on-accent{ background:var(--m-card); color:var(--m-accent-text); min-height:48px; }
+.m-btn--text{ width:auto; min-height:0; background:none; padding:6px 12px; color:var(--m-ink-muted); font-weight:500; font-size:13px; }
+
+/* ---------- 카드 ---------- */
+.m-card{
+  background:var(--m-card); border:1px solid var(--m-border); border-radius:var(--m-radius-lg);
+  padding:var(--m-card-pad); box-shadow:none;
+}
+
+/* 2x2 숫자 카드 */
+.m-metric-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.m-metric-card{ display:flex; flex-direction:column; justify-content:space-between; gap:4px; min-height:92px; }
+
+/* 아이콘 목록 행(카드 하나 + 구분선) */
+.m-list-card{ background:var(--m-card); border:1px solid var(--m-border); border-radius:var(--m-radius-lg); overflow:hidden; }
+.m-list-row{ display:flex; align-items:center; gap:12px; padding:16px; border-top:1px solid var(--m-border); }
+.m-list-row:first-child{ border-top:0; }
+.m-list-icon{ width:36px; height:36px; border-radius:var(--m-radius-sm); background:var(--m-accent-soft); color:var(--m-accent); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.m-list-icon svg{ width:20px; height:20px; }
+.m-list-text{ font-size:15px; line-height:23px; color:var(--m-ink); }
+.m-list-row--link{ cursor:pointer; }
+.m-list-chevron{ margin-left:auto; color:var(--m-ink-muted); flex:0 0 auto; }
+
+/* 후기/리뷰 카드(거래처 이야기 스와이프가 올라앉는 자리) */
+.m-review-card{ display:flex; flex-direction:column; gap:12px; padding:20px; }
+.m-review-quote{ font-size:15px; line-height:23px; color:var(--m-ink); }
+.m-review-author{ font-size:13px; line-height:18px; color:var(--m-ink-muted); }
+
+/* 주황 CTA 띠 */
+.m-cta-band{ background:var(--m-accent); border-radius:var(--m-radius-lg); padding:20px; display:flex; flex-direction:column; gap:16px; }
+.m-cta-band-text{ font-size:15px; line-height:23px; font-weight:700; color:var(--m-ink); text-wrap:pretty; }
+
+/* 더 보기 아코디언(기존 섹션을 접어서 — 지시서 §2 "삭제 말고 접기", SEO 본문 유지) */
+.m-more{ border:1px solid var(--m-border); border-radius:var(--m-radius-lg); background:var(--m-card); overflow:hidden; }
+.m-more > summary{ list-style:none; cursor:pointer; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:15px; font-weight:700; color:var(--m-ink); }
+.m-more > summary::-webkit-details-marker{ display:none; }
+.m-more > summary::after{ content:'+'; font-size:20px; font-weight:400; color:var(--m-ink-muted); flex:0 0 auto; }
+.m-more[open] > summary::after{ content:'−'; }
+.m-more-body{ padding:0 16px 16px; border-top:1px solid var(--m-border); padding-top:16px; }
+.m-more-group{ display:flex; flex-direction:column; gap:12px; }
+.m-more-item{ display:flex; flex-direction:column; gap:8px; }
+.m-more-item + .m-more-item{ padding-top:16px; border-top:1px solid var(--m-border); }
+.m-more-item-title{ font-size:13px; font-weight:700; color:var(--m-ink-muted); text-transform:uppercase; letter-spacing:.02em; }
+
+/* m-only/pc-only 전환 — 이 파일 자체가 <900px 전용 링크라서 .pc-only를 여기서
+   숨기면 그 폭에서만 숨어진다(≥900px에서는 이 파일이 로드조차 안 되므로 자동으로
+   .pc-only가 다시 보인다 — 별도 ≥900px 규칙 불필요). */
+.pc-only{ display:none !important; }
+.m-only{ display:block; }
+
+/* ---------- 홈 — 기존 컴포넌트 CSS 재스킨(마크업은 그대로, 지시서 §2) ---------- */
+/* 숫자 2x2(.sp-chart-row/.sp-chart-card) — 애니메이션 막대·진한 주황 배경을 걷어내고
+   스티치처럼 흰 카드+즉시 보이는 글자로. */
+.sp-chart-row{ grid-template-columns:1fr 1fr; }
+.sp-chart-card{ height:auto; background:var(--m-card); border-color:var(--m-border); border-radius:var(--m-radius-lg); }
+.sp-chart-bar{ display:none; }
+.sp-chart-text{ position:static; padding:var(--m-card-pad); opacity:1 !important; color:var(--m-ink) !important; }
+/* 주의: home-poetic.css(.sp-chart-value 등)는 home-ad.js의 loadWhyBundle()이 head 맨
+   끝에 런타임으로 끼워 넣어서 이 파일(mobile.css)보다 항상 "나중"이 된다 — 소스 순서가
+   늦은 쪽이 이기므로(선택자 특이도는 같음) 아래 두 규칙은 !important가 꼭 필요하다
+   (2026-12-01 audit_text.mjs 실측으로 320px 카운트업 중간값이 겹치는 버그를 추적해 확인). */
+.sp-chart-value{ font-size:26px !important; }
+.sp-chart-card--zero .sp-chart-value{ color:var(--m-accent-text) !important; }
+.sp-chart-card--light .sp-chart-value{ color:var(--m-ink) !important; }
+@media (max-width:359px){
+  .sp-chart-text{ padding:10px; }
+  .sp-chart-value{ font-size:17px !important; }
+}
+
+/* 거래처 이야기 캐러셀(.voices-*, sub.css — 역시 why 묶음이라 위와 같은 이유로
+   !important 필요) — 그림자·큰 radius를 걷어내고 m-card 톤에 맞춘다. 화살표는 기존
+   CSS가 이미 모바일에서 숨김, 점 표시도 기존 그대로. */
+.voices-head{ text-align:left !important; max-width:none !important; }
+.voices-title{ font-size:17px !important; font-weight:700 !important; }
+.voices-sub{ font-size:13px !important; }
+.voices-card{ border-radius:var(--m-radius-lg) !important; padding:20px !important; box-shadow:none !important; border-color:var(--m-border) !important; }
+.voices-more{ text-align:left !important; margin-top:12px !important; }
+.voices-more a{ font-size:13px !important; }
+
+/* 맨 아래 주황 CTA 띠(#contact, home-poetic.css — 역시 why 묶음) — 스티치의
+   m-cta-band와 같은 모양으로. */
+.hp-closing{ background:var(--m-accent) !important; border-radius:var(--m-radius-lg) !important; margin:0 var(--m-page-margin) !important; padding:var(--m-card-pad) !important; }
+.hp-closing .hp-wrap{ padding:0 !important; text-align:left !important; }
+.hp-closing .hp-display-lg{ font-size:15px !important; font-weight:700 !important; line-height:23px !important; }
+.hp-closing .hp-closing-ctas{ flex-direction:column !important; margin-top:16px !important; }
+.hp-closing .hp-pill{ width:100%; }
+.hp-closing .hp-pill--primary{ background:var(--m-card) !important; color:var(--m-accent-text) !important; }
+.hp-closing .hp-pill--secondary{ display:none !important; } /* 전화 버튼은 위 헤더·탭바에 이미 있음 — 띠는 카톡 하나만(스티치) */

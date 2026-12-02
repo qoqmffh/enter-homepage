@@ -140,7 +140,7 @@ JS_BUNDLES = {
 }
 # 어느 묶음에도 안 들어가지만 그 자체로 압축은 해야 하는 단일 파일(원래 이름 그대로 둠).
 STANDALONE_MINIFY = {
-    "css": ["static/article.css", "static/sub.css", "static/home-ad.css"],
+    "css": ["static/article.css", "static/sub.css", "static/home-ad.css", "static/mobile.css"],
     "js": ["static/home-ad.js", "static/post-interactions.js", "static/voices-carousel.js"],
 }
 # 묶음에만 들어가고 따로는 아무도 안 쓰는 원본 — dist에서 지운다(common.css 등은 어차피
@@ -589,7 +589,7 @@ _BOND_ORPHAN_CLASSES = {
     "hp-footer-link-desc", "hp-footer-link-title", "related-card-title",
     "sp-card-desc", "sp-num-label", "sp-num-desc", "hp-nav-mobile-group-title",
     "post-nav-title", "sp-board-feature-title",
-    "icon-step-sub", "voices-info-value",
+    "icon-step-sub", "voices-info-value", "sp-chart-label",
     # sp-board-title은 뺐다 — audit_text.mjs 실측(2026-12-01)으로 320px 극단폭에서
     # 꼬리 두 어절을 묶으면 그 묶음 자체가 넘쳐 오히려 단어 중간(예: "차이"->"차|이")에서
     # 다시 끊기는 걸 확인(고아 1건을 막으려다 중간 끊김을 만드는 역효과). 폭이 매우

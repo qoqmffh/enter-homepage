@@ -192,6 +192,10 @@
    실리면서 reveal 애니메이션·정책 받기 팝업이 index에서도 필요해졌다). #}
 <link rel="stylesheet" href="{{ bundle_href('common', 'css') }}">
 <link rel="stylesheet" href="{{ bundle_href('chrome', 'css') }}">
+{# 모바일 전면 재구성 지시서(2026-12-01 §1201d-2) — <900px에서만 로드(media 조건 자체가
+   PC 불변을 보장: ≥900px에서는 브라우저가 이 파일을 받지도 적용하지도 않는다). 버전
+   쿼리는 다른 static/*.css 링크와 같은 방식으로 add_cache_busting()이 자동으로 붙인다. #}
+<link rel="stylesheet" href="static/mobile.css" media="(max-width:899px)">
 {# 속도 개선 지시서(2026-11-23) §2-② — 터치 기기(pointer:coarse)에서는 커스텀 커서
    CSS·JS를 아예 안 받는다. src/href를 리터럴로 안 쓰고 JS로 조건부 삽입해야 네트워크
    요청 자체가 안 생긴다(media 속성만으로는 link도 어차피 받아간다). #}

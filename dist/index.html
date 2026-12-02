@@ -155,8 +155,10 @@
 <meta name="apple-mobile-web-app-title" content="ENTER">
 <link rel="stylesheet" href="static/fonts/pretendard/pretendard-fallback.css?v=a36e7f8d">
 
-<link rel="stylesheet" href="static/common.e98852c9.css">
+<link rel="stylesheet" href="static/common.97cf7e79.css">
 <link rel="stylesheet" href="static/chrome.80db9d88.css">
+
+<link rel="stylesheet" href="static/mobile.css?v=984c7793" media="(max-width:899px)">
 
 <script>
 (function () {
@@ -244,14 +246,21 @@
      static/home-ad.js가 이 클래스를 보고 처리한다(깜빡임 없이 바로 올바른 모습으로
      시작하도록, 로고 세로 중앙 등 레이아웃에 쓰는 css는 ad-pending 기준 그대로 둔다). */
   try {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.documentElement.classList.add('ad-pending');
-    if (reduce) document.documentElement.classList.add('ad-reduced-motion');
+    var params = new URLSearchParams(location.search);
+    var forced = params.get('intro') === '1';
+    // 모바일 전면 재구성 지시서(2026-12-01 §1201d-0) — <900px는 인트로를 아예 안 띄우므로
+    // ad-pending도 안 단다(안 달면 static/home-ad.css 기본값대로 스크롤 잠금 없음·무대
+    // display:none). static/home-ad.js의 같은 폭 분기와 반드시 같이 가야 한다.
+    if (forced || !(window.matchMedia && window.matchMedia('(max-width:899px)').matches)) {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.documentElement.classList.add('ad-pending');
+      if (reduce) document.documentElement.classList.add('ad-reduced-motion');
+    }
   } catch (e) {}
 })();
 </script>
 <link rel="stylesheet" href="static/home-ad.css?v=7233e526">
-<script type="module" src="static/home-ad.js?v=4feb380d"></script>
+<script type="module" src="static/home-ad.js?v=7473d2c5"></script>
 
 
 <script type="application/ld+json">{
@@ -1026,9 +1035,21 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 
 <section class="hp-section hp-hero hp-trail-host" id="hero" data-trail="gray">
-  <div class="hp-trail" aria-hidden="true"></div>
+  <div class="hp-trail pc-only" aria-hidden="true"></div>
+  
+  <div class="m-only m-section" style="gap:16px">
+    <div class="m-section" style="gap:8px">
+      
+      <p class="m-title">초대형 유선전문도매,<br>정책이 얼마나 좋을까요?</p>
+      <p class="m-body-muted">비교해 보시면 압니다. 매일 아침, 정책표를 먼저 받아보세요.</p>
+    </div>
+    <div class="m-section" style="align-items:center; gap:8px">
+      <a href="#lead" class="m-btn m-btn--primary" data-lead-trigger>정책표 받아보기</a>
+      <a href="tel:010-2222-4183" class="m-btn--text">전화 010-2222-4183</a>
+    </div>
+  </div>
   <div class="hp-wrap">
-    <div class="hp-hero-top">
+    <div class="hp-hero-top pc-only">
       <h2 class="hp-label" data-reveal>유선(인터넷·IPTV) 도매 정책·⁠정산, ENTER를 고르는 이유</h2>
       <p class="hp-display-xl" data-scroll-headline>
         <span class="hp-headline-line"><span class="hp-word">초대형</span> <span class="hp-word">유선전문도매,</span></span><span class="hp-headline-line"><span class="hp-word">정책이</span> <span class="hp-word">얼마나</span> <span class="hp-word">좋을까요?</span></span>
@@ -1036,7 +1057,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <p class="hp-hero-subhead">비교해 보시면 압니다. 매일 아침, 정책표를 먼저 받아보세요.</p>
     </div>
     <div class="hp-hero-below">
-      <div class="hp-hero-ctas">
+      <div class="hp-hero-ctas pc-only">
         
 <a href="#lead" class="hp-pill hp-pill--primary" data-lead-trigger>정책표 받아보기</a>
 
@@ -1044,12 +1065,12 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 <a href="tel:010-2222-4183" class="hp-pill hp-pill--secondary">전화 010-2222-4183</a>
 
       </div>
-      <p class="post-date page-basis-date">기준일 2026년 11월 25일 · ENTER 영업지원팀 확인</p>
+      <p class="post-date page-basis-date pc-only">기준일 2026년 11월 25일 · ENTER 영업지원팀 확인</p>
       
       
-      <div class="hp-hairline hp-ground"><img class="hp-hero-sketch" src="static/photos/hero/hero-company.webp" width="1672" height="820" loading="lazy" alt="" aria-hidden="true"></div>
+      <div class="hp-hairline hp-ground pc-only"><img class="hp-hero-sketch" src="static/photos/hero/hero-company.webp" width="1672" height="820" loading="lazy" alt="" aria-hidden="true"></div>
       
-      <p class="answer-lead">6개 통신사 유선 정책을 매일 아침 보내는 유선 도매(총판)입니다.</p>
+      <p class="answer-lead pc-only">6개 통신사 유선 정책을 매일 아침 보내는 유선 도매(총판)입니다.</p>
       <div class="sp-chart-row" id="stats" data-chart-container>
         
         
@@ -1058,7 +1079,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <div class="sp-chart-bar"></div>
           <div class="sp-chart-text">
             <span class="sp-chart-value" data-count data-count-manual>4,000건</span>
-            <span class="sp-chart-label">월 평균 개통</span>
+            <span class="sp-chart-label">월 평균 개통</span>
           </div>
         </div>
         
@@ -1067,7 +1088,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <div class="sp-chart-bar"></div>
           <div class="sp-chart-text">
             <span class="sp-chart-value" data-count data-count-manual>3,000곳</span>
-            <span class="sp-chart-label">전국 거래처</span>
+            <span class="sp-chart-label">전국 거래처</span>
           </div>
         </div>
         
@@ -1076,7 +1097,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <div class="sp-chart-bar"></div>
           <div class="sp-chart-text">
             <span class="sp-chart-value" data-count data-count-manual>16년</span>
-            <span class="sp-chart-label">2010년부터 유선 한 길</span>
+            <span class="sp-chart-label">2010년부터 유선 한 길</span>
           </div>
         </div>
         
@@ -1085,7 +1106,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <div class="sp-chart-bar"></div>
           <div class="sp-chart-text">
             <span class="sp-chart-value">0회</span>
-            <span class="sp-chart-label">최근 90번의 정산, 지연 횟수</span>
+            <span class="sp-chart-label">최근 90번의 정산, 지연 횟수</span>
           </div>
         </div>
         
@@ -1093,9 +1114,44 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <p class="hp-muted sp-hero-facts-note">기준: 월 평균 개통·전국 거래처 수는 2026년 평균</p>
     </div>
   </div>
+
+  
+  <div class="m-only hp-wrap m-section">
+    <h2 class="m-section-title">왜 ENTER인가요?</h2>
+    <div class="m-list-card">
+      
+      <div class="m-list-row">
+        <span class="m-list-icon" aria-hidden="true">
+          
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          
+        </span>
+        <span class="m-list-text">매주 금요일 정산</span>
+      </div>
+      
+      <div class="m-list-row">
+        <span class="m-list-icon" aria-hidden="true">
+          
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M9 12l2 2 4-4"/></svg>
+          
+        </span>
+        <span class="m-list-text">개통 후 고객정보 자동 가림</span>
+      </div>
+      
+      <div class="m-list-row">
+        <span class="m-list-icon" aria-hidden="true">
+          
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          
+        </span>
+        <span class="m-list-text">매일 아침 정책표</span>
+      </div>
+      
+    </div>
+  </div>
 </section>
 
-<section class="hp-section hp-statement hp-trail-host hp-section--after-hero" id="statement" data-trail="gray">
+<section class="hp-section hp-statement hp-trail-host hp-section--after-hero pc-only" id="statement" data-trail="gray">
   <div class="hp-trail" aria-hidden="true"></div>
   <div class="hp-wrap hp-wrap--narrow">
     <h2 class="hp-headline-lg hp-center hp-two-tone" data-reveal>한 달에 몇 건을 처리하나요?</h2>
@@ -1143,7 +1199,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 </section>
 
 
-<section class="hp-section hp-bg-tint" id="kosis">
+<section class="hp-section hp-bg-tint pc-only" id="kosis">
   <div class="hp-wrap hp-wrap--narrow">
     <div class="sp-detail-head" data-reveal>
       <span class="hp-label">MARKET DATA</span>
@@ -1188,7 +1244,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 </section>
 
 
-<section class="hp-section hp-features hp-trail-host" id="features" data-trail="gray">
+<section class="hp-section hp-features hp-trail-host pc-only" id="features" data-trail="gray">
   <div class="hp-trail" aria-hidden="true"></div>
   <div class="hp-wrap">
     <div class="hp-center hp-features-head" data-reveal>
@@ -2815,7 +2871,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </div>
 </section>
 
-<section class="hp-section hp-bg-dark hp-promise hp-trail-host" id="promise" data-trail="green">
+<section class="hp-section hp-bg-dark hp-promise hp-trail-host pc-only" id="promise" data-trail="green">
   <div class="hp-trail" aria-hidden="true"></div>
   <div class="hp-wrap hp-promise-grid">
     <div class="hp-promise-photo-col" data-reveal>
@@ -2978,7 +3034,204 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </div>
 </section>
 
-<section class="hp-section hp-bg-tint hp-start hp-trail-host" id="start" data-trail="gray">
+
+<div class="m-only hp-wrap m-section" id="more">
+  <h2 class="m-section-title">더 알아보기</h2>
+  <div class="m-section" style="gap:10px">
+
+    <details class="m-more">
+      <summary>ENTER는 어떤 회사인가요</summary>
+      <div class="m-more-body m-more-group">
+        <p class="m-body-muted">6개 통신사 유선 정책을 매일 아침 보내는 유선 도매(총판)입니다.</p>
+        <p class="m-body">월 4,000건, 이 자리에서 처리합니다.</p>
+        <p class="m-body-muted">정책 공지부터 접수·개통·정산까지, 전주 본사 운영센터에서 직접 맡습니다.</p>
+      </div>
+    </details>
+
+    
+    <details class="m-more">
+      <summary>통신사별 회선 통계</summary>
+      <div class="m-more-body">
+        <div class="hp-kosis-table-wrap">
+          <table class="hp-kosis-table">
+            <thead><tr><th>사업자·구분</th><th>2026년 6월</th><th>2026년 7월</th><th>순증·순감</th><th>증감률</th></tr></thead>
+            <tbody>
+              
+              <tr><td>KT</td><td>10,230,596</td><td>10,243,222</td><td>+12,626</td><td>+0.12%</td></tr>
+              
+              <tr><td>SK브로드밴드</td><td>3,724,462</td><td>3,733,050</td><td>+8,588</td><td>+0.23%</td></tr>
+              
+              <tr><td>SKT(재판매)</td><td>3,623,853</td><td>3,629,396</td><td>+5,543</td><td>+0.15%</td></tr>
+              
+              <tr><td>LG U+</td><td>5,677,266</td><td>5,686,233</td><td>+8,967</td><td>+0.16%</td></tr>
+              
+              <tr><td>종합유선</td><td>2,211,858</td><td>2,208,727</td><td>-3,131</td><td>-0.14%</td></tr>
+              
+              <tr><td>기타</td><td>14,686</td><td>14,739</td><td>+53</td><td>+0.36%</td></tr>
+              
+              <tr><td>전국 합계</td><td>25,482,721</td><td>25,515,367</td><td>+32,646</td><td>+0.13%</td></tr>
+              
+            </tbody>
+          </table>
+        </div>
+        <p class="m-caption" style="margin-top:12px">정확한 해지율 통계는 공개돼 있지 않지만, 이를 감안해도 ENTER는 전국 순증의 5% 이상을 차지하는 물량입니다. 이 정도인데, 낮은 정책을 받을 수 있을까요?</p>
+        <p class="m-caption">출처: 과학기술정보통신부 「초고속인터넷 사업자별 회선 수」(KOSIS 국가통계포털, 2026년 7월 수록) · <a href="https://kosis.kr/serviceInfo/newContrainDataDetail.do?boardIdx=1998012&boardOrgId=127" target="_blank" rel="noopener">바로가기 →</a></p>
+        <p class="m-caption">보조 출처: 한국통신사업자연합회(KTOA) 통계 · <a href="http://stat.ktoa.or.kr/02_service/service_03_client.asp" target="_blank" rel="noopener">바로가기 →</a></p>
+      </div>
+    </details>
+    
+
+    
+    <details class="m-more">
+      <summary>정산은 언제 들어오나요?</summary>
+      <div class="m-more-body">
+        <p class="m-body">약속은 날짜로 지킵니다.</p>
+        <p class="m-body-muted" style="margin-top:8px">매주 수요일 정산서, 금요일 입금. 최근 90번의 금요일, 지연 0회.</p>
+      </div>
+    </details>
+    
+    <details class="m-more">
+      <summary>고객 정보는 어떻게 보호하나요?</summary>
+      <div class="m-more-body">
+        <p class="m-body">뚫려도, 가져갈 게 없습니다.</p>
+        <p class="m-body-muted" style="margin-top:8px">개통이 완료되면 고객 핵심정보는 자동으로 가려집니다. 내부 직원도 볼 수 없습니다.</p>
+      </div>
+    </details>
+    
+    <details class="m-more">
+      <summary>정책은 언제 받나요?</summary>
+      <div class="m-more-body">
+        <p class="m-body">정책은 매일 아침 보냅니다.</p>
+        <p class="m-body-muted" style="margin-top:8px">변경되면 바로 다시 공지합니다. 정책방 입장은 연락 한 번이면 됩니다.</p>
+      </div>
+    </details>
+    
+
+    <details class="m-more">
+      <summary>우리의 약속</summary>
+      <div class="m-more-body m-more-group">
+        
+        <div class="m-more-item">
+          <p class="m-body">정책표는 실시간으로<br>최고 수준의 단가를 반영해서 보내드립니다.</p>
+        </div>
+        
+        <div class="m-more-item">
+          <p class="m-body">정산일을 미룬 적은 한 번도 없습니다.<br>앞으로도 그럴 겁니다.</p>
+        </div>
+        
+        <div class="m-more-item">
+          <p class="m-body">개통이 끝나면 고객 정보는 자동으로 가립니다.<br>저희 직원도 볼 수 없습니다.</p>
+        </div>
+        
+        <div class="m-more-item">
+          <p class="m-body">보증금도, 실적 의무도 없습니다.<br>정책이 마음에 드실 때 시작하시면 됩니다.</p>
+        </div>
+        
+        <p class="m-caption-bold">방수현 · 총괄이사 · (유)위드컴퍼니</p>
+      </div>
+    </details>
+
+    <details class="m-more">
+      <summary>거래는 어떻게 시작하나요?</summary>
+      <div class="m-more-body m-more-group">
+        
+        <div class="m-more-item" style="flex-direction:row; align-items:center; justify-content:space-between">
+          <span class="m-body">연락하기 — 전화 · 문자</span>
+          <span class="m-caption-bold">01</span>
+        </div>
+        
+        <div class="m-more-item" style="flex-direction:row; align-items:center; justify-content:space-between">
+          <span class="m-body">정책방 입장 — 매일 아침 정책표 수신</span>
+          <span class="m-caption-bold">02</span>
+        </div>
+        
+        <div class="m-more-item" style="flex-direction:row; align-items:center; justify-content:space-between">
+          <span class="m-body">서류 없이 접수 · 개통</span>
+          <span class="m-caption-bold">03</span>
+        </div>
+        
+        <div class="m-more-item" style="flex-direction:row; align-items:center; justify-content:space-between">
+          <span class="m-body">첫 정산 전, 서류 4종 제출</span>
+          <span class="m-caption-bold">04</span>
+        </div>
+        
+        <p class="m-caption">계약금 0원 · 월정료 0원 · 최소 실적 의무 없음</p>
+      </div>
+    </details>
+
+    <details class="m-more">
+      <summary>인증과 수상</summary>
+      <div class="m-more-body m-more-group">
+        
+        <div class="m-more-item" style="flex-direction:row; align-items:center; gap:12px">
+          <span class="m-list-icon" aria-hidden="true">
+
+<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5 7 22l5-2.5 5 2.5-1.5-7.5"/></svg>
+
+</span>
+          <span><span class="m-body" style="display:block">메인비즈</span><span class="m-caption">경영혁신형 중소기업</span></span>
+        </div>
+        
+        <div class="m-more-item" style="flex-direction:row; align-items:center; gap:12px">
+          <span class="m-list-icon" aria-hidden="true">
+
+<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M10 17v4M14 17v4"/><path d="M7.5 9.5l2.5 2.5 6-6"/></svg>
+
+</span>
+          <span><span class="m-body" style="display:block">ISO 9001:2015</span><span class="m-caption">품질경영시스템</span></span>
+        </div>
+        
+        <div class="m-more-item" style="flex-direction:row; align-items:center; gap:12px">
+          <span class="m-list-icon" aria-hidden="true">
+
+<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.5 9.5A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9V3"/><path d="M7.5 15h9"/></svg>
+
+</span>
+          <span><span class="m-body" style="display:block">기업부설연구소</span><span class="m-caption">연구개발전담부서</span></span>
+        </div>
+        
+        <div class="m-more-item" style="flex-direction:row; align-items:center; gap:12px">
+          <span class="m-list-icon" aria-hidden="true">
+
+<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4.5A2.5 2.5 0 0 0 4.5 10H7M17 5h2.5A2.5 2.5 0 0 1 19.5 10H17"/><path d="M12 14v4M9 21h6M9.5 18h5"/></svg>
+
+</span>
+          <span><span class="m-body" style="display:block">한국브랜드대상</span><span class="m-caption">2022 한국브랜드 소비자평가</span></span>
+        </div>
+        
+        <div class="m-more-item" style="flex-direction:row; align-items:center; gap:12px">
+          <span class="m-list-icon" aria-hidden="true">
+
+<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.5 6 .7-4.4 4.1 1.2 6-5.4-3-5.4 3 1.2-6-4.4-4.1 6-.7Z"/></svg>
+
+</span>
+          <span><span class="m-body" style="display:block">LG U+ Honor Club</span><span class="m-caption">2025 선정</span></span>
+        </div>
+        
+        <div class="m-more-item" style="flex-direction:row; align-items:center; gap:12px">
+          <span class="m-list-icon" aria-hidden="true">
+
+<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 19h18"/></svg>
+
+</span>
+          <span><span class="m-body" style="display:block">매출 310억</span><span class="m-caption">2024년 결산 기준</span></span>
+        </div>
+        
+      </div>
+    </details>
+
+    <details class="m-more">
+      <summary>함께하는 통신사</summary>
+      <div class="m-more-body">
+        <p class="m-body" style="font-weight:700">SKT · SK브로드밴드 · KT · LG U+ · 스카이라이프 · 헬로비전</p>
+        <p class="m-body-muted" style="margin-top:8px">인터넷 · IPTV · CCTV · 가전렌탈 · 유심까지, 유선은 한 곳에서 접수합니다.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<section class="hp-section hp-bg-tint hp-start hp-trail-host pc-only" id="start" data-trail="gray">
   <div class="hp-trail" aria-hidden="true"></div>
   <div class="hp-wrap hp-wrap--narrow">
     <div class="hp-center hp-start-head" data-reveal>
@@ -3020,7 +3273,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </div>
 </section>
 
-<section class="hp-section hp-trust hp-trail-host" id="trust" data-trail="gray">
+<section class="hp-section hp-trust hp-trail-host pc-only" id="trust" data-trail="gray">
   <div class="hp-trail" aria-hidden="true"></div>
   <div class="hp-wrap">
     
@@ -3107,7 +3360,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </div>
 </section>
 
-<section class="hp-section hp-bg-dark hp-carriers hp-trail-host" id="carriers" data-trail="green">
+<section class="hp-section hp-bg-dark hp-carriers hp-trail-host pc-only" id="carriers" data-trail="green">
   <div class="hp-trail" aria-hidden="true"></div>
   <div class="hp-wrap">
     <div class="hp-carriers-label">

@@ -43,6 +43,16 @@
   var coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   var returning = !forced && recentlySeen();
 
+  // 모바일 전면 재구성 지시서(2026-12-01 §1201d-0) — <900px는 인트로를 아예 실행
+  // 안 한다(?intro=1 강제 제외): 캔버스·이미지·korea-grid.json을 전혀 안 불러오고,
+  // ad-pending을 안 달아서 스크롤 잠금도 안 건다. .hp-ad-stage는 기본 display:none
+  // (html.ad-pending일 때만 보임, static/home-ad.css)이라 따로 숨길 필요도 없다 —
+  // 바로 아래 #why 본문이 처음부터 그냥 보인다. reveal·캐러셀·차트 JS만 끼워 넣는다.
+  if (!forced && window.matchMedia && window.matchMedia('(max-width:899px)').matches) {
+    loadWhyBundle();
+    return;
+  }
+
   html.classList.add('ad-pending');
 
   // ================= DOM refs =================

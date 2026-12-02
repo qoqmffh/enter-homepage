@@ -334,3 +334,9 @@ html:not(.ad-pending) #hpHeaderCta:hover{ background:var(--hp-ink); }
   }
   .hp-swipe-row > *{ scroll-snap-align:start; min-height:0 !important; }
 }
+
+/* 모바일 전면 재구성 지시서(2026-12-01 §1201d) — .m-only(모바일 전용 블록) 기본값은
+   이 파일(모든 폭에서 로드)에서 숨김. static/mobile.css(<900px 전용 link)가 그 폭에서만
+   display:block으로 되돌린다 — <details> 같은 네이티브 접힘 태그를 써도 데스크톱에는
+   아예 존재하지 않는 것처럼(숨김) 동작해 "PC 한 픽셀도 안 바뀜"이 보장된다. */
+.m-only{ display:none; }
