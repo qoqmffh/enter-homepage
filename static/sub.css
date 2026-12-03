@@ -192,6 +192,10 @@
 .sp-card-bullets li{ font-size:13px; color:rgba(255,255,250,.85); line-height:1.5; padding-left:14px; position:relative; }
 .sp-card-bullets li::before{ content:'·'; position:absolute; left:0; color:#F2A16E; font-weight:800; }
 
+/* 인트로분리·커서_지시서(2026-12-03) §3 — /about 팀 소개 카드만(다른 페이지의 #cards는
+   그대로) 설명 문구를 키운다. 팀명(h3)은 --fs-h3가 이미 데스크톱 20px 고정이라 안 건드림. */
+.sp-cards--about .sp-card-desc{ font-size:16px; line-height:1.6; }
+
 /* 카드 미니 UI — 주 스트립 */
 .sp-week{ background:#1A1C22; border:1px solid rgba(255,255,255,.05); border-radius:var(--radius-card); padding:14px; font-family:inherit; }
 .sp-week-row{ display:flex; align-items:center; justify-content:space-between; font-size:12px; color:rgba(255,255,250,.6); margin-bottom:6px; }
@@ -251,10 +255,29 @@
 .sp-carriers-head h2{ font-size:28px; font-weight:800; letter-spacing:-.01em; margin:10px 0 0; }
 .sp-carriers-eyebrow{ font-size:12px; color:#F2A16E; font-weight:600; margin:14px 0 0; }
 .sp-carriers-names{ max-width:1200px; margin:18px auto 0; }
-.sp-carriers-names div{ font-size:40px; font-weight:800; letter-spacing:-.02em; line-height:1.25; }
 .sp-carriers-desc{ max-width:1200px; margin:24px auto 0; font-size:14px; color:rgba(255,255,250,.7); line-height:1.6; }
 .sp-carriers-link{ max-width:1200px; display:block; margin:14px auto 0; font-size:14px; font-weight:600; color:var(--hp-white); }
 .sp-carriers-link:hover{ color:#F2A16E; }
+
+/* 인트로분리·커서_지시서(2026-12-03) §4-2 — 왼쪽 통신사 이름 + 오른쪽 호버 패널. */
+.sp-carriers-body{ max-width:1200px; margin:18px auto 0; display:grid; grid-template-columns:1.1fr 1fr; gap:48px; align-items:start; }
+.sp-carrier-name{ all:unset; display:block; width:100%; cursor:pointer; text-align:left; font-size:40px; font-weight:800; letter-spacing:-.02em; line-height:1.25; color:rgba(255,255,250,.5); transition:color .2s ease; }
+.sp-carrier-name:hover, .sp-carrier-name:focus-visible{ color:rgba(255,255,250,.85); }
+.sp-carrier-name.is-active{ color:#F2A16E; }
+.sp-carrier-name--small{ font-size:20px; font-weight:700; margin-top:8px; color:rgba(255,255,250,.4); }
+.sp-carrier-name--small:hover, .sp-carrier-name--small:focus-visible{ color:rgba(255,255,250,.65); }
+.sp-carrier-name--small.is-active{ color:#F2A16E; }
+.sp-carriers-panel{ position:relative; background:rgba(255,255,250,.06); border:1px solid rgba(255,255,250,.14); border-radius:var(--radius-card); padding:28px; min-height:180px; }
+.sp-carrier-panel-item{ display:none; }
+.sp-carrier-panel-item.is-active{ display:block; animation:spCarrierFade .2s ease; }
+@keyframes spCarrierFade{ from{ opacity:0 } to{ opacity:1 } }
+.sp-carrier-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.sp-carrier-chip{ display:inline-block; padding:8px 14px; border-radius:999px; background:rgba(255,255,250,.1); color:var(--hp-white); font-size:14px; font-weight:600; }
+.sp-carrier-panel-desc{ margin:20px 0 0; font-size:14px; color:rgba(255,255,250,.7); line-height:1.6; }
+@media (max-width:640px){
+  .sp-carriers-body{ grid-template-columns:1fr; gap:20px; }
+  .sp-carrier-name{ font-size:28px; }
+}
 
 /* ---------- 5. 질문 3개(FAQ 아코디언) ---------- */
 /* 디자인 정리 2차 지시서(2026-11-18) §1 — FAQ 섹션 위아래 여백은 이제 .sp-section의
@@ -325,7 +348,8 @@
   .sp-row-title{ font-size:20px; }
   .sp-cta h2{ font-size:40px; letter-spacing:-.02em; }
   .sp-carriers-head h2{ font-size:36px; }
-  .sp-carriers-names div{ font-size:60px; }
+  .sp-carrier-name{ font-size:52px; }
+  .sp-carrier-name--small{ font-size:24px; }
   .sp-board-featured{ grid-template-columns:repeat(3,1fr); }
 }
 

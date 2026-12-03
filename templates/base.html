@@ -120,7 +120,7 @@
   src:url('__FONT_SUBSET_HREF__') format('woff2-variations');
 }
 </style>
-{% if site.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+{% if site.noindex or page.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
 {% if site.google_verify %}<meta name="google-site-verification" content="{{ site.google_verify }}">{% endif %}
 {% if site.naver_verify %}<meta name="naver-site-verification" content="{{ site.naver_verify }}">{% endif %}
 {% if site.ga_id %}
@@ -196,18 +196,6 @@
    PC 불변을 보장: ≥900px에서는 브라우저가 이 파일을 받지도 적용하지도 않는다). 버전
    쿼리는 다른 static/*.css 링크와 같은 방식으로 add_cache_busting()이 자동으로 붙인다. #}
 <link rel="stylesheet" href="static/mobile.css" media="(max-width:899px)">
-{# 속도 개선 지시서(2026-11-23) §2-② — 터치 기기(pointer:coarse)에서는 커스텀 커서
-   CSS·JS를 아예 안 받는다. src/href를 리터럴로 안 쓰고 JS로 조건부 삽입해야 네트워크
-   요청 자체가 안 생긴다(media 속성만으로는 link도 어차피 받아간다). #}
-<script>
-(function () {
-  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
-  var l = document.createElement('link');
-  l.rel = 'stylesheet';
-  l.href = 'static/cursor.css?v={{ asset_hash("static/cursor.css") }}';
-  document.head.appendChild(l);
-})();
-</script>
 {# A30-1(마케팅 P0 2026-11-10) — site.org의 빈 값(logo·sameAs 등)은 compact 필터가 JSON-LD에서 뺀다. #}
 {# GEO 2차 지시서(2026-11-18) §1 — "유선 도매"가 유선 이어폰·일반 도매몰로 오인되지 않게
    description·knowsAbout로 업종을 명시. @id는 §2 WebSite 스키마의 publisher가 참조한다. #}
@@ -274,15 +262,6 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 {% include "partials/site_header.html" %}
 {% endblock %}
 <script src="{{ bundle_href('common', 'js') }}" defer></script>
-<script>
-(function () {
-  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
-  var s = document.createElement('script');
-  s.src = 'static/cursor.js?v={{ asset_hash("static/cursor.js") }}';
-  s.defer = true;
-  document.head.appendChild(s);
-})();
-</script>
 
 <main>
 {% block content %}{% endblock %}

@@ -122,6 +122,8 @@
      큰 버튼형으로, 그 아래 정보마당 묶음(제목이 /info 링크). #}
   <nav class="hp-nav-mobile">
     <div class="hp-nav-mobile-quicklinks">
+      {# 인트로분리_지시서(2026-12-03 §1) — 맨 위에 "30초 요약 보기". #}
+      <a href="{{ page_href('summary') }}" class="hp-nav-mobile-quicklink{% if slug == 'summary' %} active{% endif %}">▶ 30초 요약 보기</a>
       {% for g in site.header_menu %}
       {% if g.type == 'link' %}
       <a href="{{ page_href(g.slug) }}" class="hp-nav-mobile-quicklink{% if g.slug == slug %} active{% endif %}">{{ g.label }}</a>

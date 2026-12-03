@@ -4,29 +4,42 @@
 {% import "partials/voices_carousel.html" as voices_mod %}
 
 {% block extra_head %}
+<style>
+/* 홈 진입 연출(인트로분리_지시서 2026-12-03 §2) — 로고 0.3s 페이드 → 0.5s 유지 →
+   주황 띠가 덮은 자리를 밀어내며 메인 노출. 메인 콘텐츠는 처음부터 DOM에 그대로
+   있다(아래 #why 등) — 이 막은 그 위에 얹히는 오버레이일 뿐이라 검색·속도에 영향이
+   없다. 로고는 <img>/인라인<svg>가 아니라 CSS background-image로만 그려 LCP 후보에서
+   뺀다(LCP는 img·svg image·text 노드만 본다 — 지시서 "LCP 요소로 안 잡히게"). */
+html.he-pending, html.he-pending body{ overflow:hidden; height:100%; }
+.he-overlay{ display:none; position:fixed; inset:0; z-index:38; background:#FBF8F4; }
+html.he-pending .he-overlay{ display:block; }
+.he-logo{ position:absolute; top:50%; left:50%; width:220px; height:74px; margin:-37px 0 0 -110px; background:url('static/brand/enter-horizontal-light.svg') center/contain no-repeat; opacity:0; transition:opacity .3s ease; }
+.he-overlay.is-logo-in .he-logo{ opacity:1; }
+.he-wipe-layer{ position:absolute; inset:0; opacity:0; transform:translateX(0); }
+.he-wipe-layer--1{ background:#E36B2C; }
+.he-wipe-layer--2{ background:#EA864D; }
+.he-wipe-layer--3{ background:#F2A16E; }
+.he-overlay.is-wiping .he-wipe-layer{ opacity:1; }
+.he-overlay.is-sliding .he-wipe-layer{ transition:transform .34s cubic-bezier(.7,0,.3,1); transform:translateX(100%); }
+.he-overlay.is-fading{ transition:opacity .25s ease; opacity:0; }
+</style>
 <script>
 (function () {
-  /* 인트로자동재생 지시서(2026-11-27 오후) §B-1·B-2 — 더 이상 why로 보내는 분기가
-     없다(왜 ENTER 본문이 이 페이지 #why에 그대로 있으므로). 여기서는 reduced-motion
-     여부만 미리 읽어 html에 표시해 둔다 — 실제 분기(정적 마지막 장면 vs 자동 재생)는
-     static/home-ad.js가 이 클래스를 보고 처리한다(깜빡임 없이 바로 올바른 모습으로
-     시작하도록, 로고 세로 중앙 등 레이아웃에 쓰는 css는 ad-pending 기준 그대로 둔다). */
+  // 세션당 1번만(§2) — 이미 봤으면 he-pending을 안 달아서 오버레이가 처음부터
+  // display:none(메인이 바로 보인다). 다른 페이지로 바로 들어온 경우는 애초에 이
+  // 스크립트 자체가 home.html에만 있어서 해당 없음.
   try {
-    var params = new URLSearchParams(location.search);
-    var forced = params.get('intro') === '1';
-    // 모바일 전면 재구성 지시서(2026-12-01 §1201d-0) — <900px는 인트로를 아예 안 띄우므로
-    // ad-pending도 안 단다(안 달면 static/home-ad.css 기본값대로 스크롤 잠금 없음·무대
-    // display:none). static/home-ad.js의 같은 폭 분기와 반드시 같이 가야 한다.
-    if (forced || !(window.matchMedia && window.matchMedia('(max-width:899px)').matches)) {
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.documentElement.classList.add('ad-pending');
-      if (reduce) document.documentElement.classList.add('ad-reduced-motion');
+    if (!sessionStorage.getItem('enter_home_entry_seen')) {
+      document.documentElement.classList.add('he-pending');
     }
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="static/home-ad.css">
-<script type="module" src="static/home-ad.js"></script>
+{# 인트로분리_지시서(2026-12-03) §1 — 인트로(지도 스크롤 연출)는 /summary로 옮겼다.
+   홈은 왜 ENTER 본문이 바로 로드된다 — "인트로가 끝난 뒤에만" 끼워 넣던 why 묶음을
+   이제는 다른 페이지들과 똑같이 그냥 바로 받는다. #}
+<link rel="stylesheet" href="{{ bundle_href('why', 'css') }}">
+<script src="{{ bundle_href('why', 'js') }}" defer></script>
 {# §B-6 — 왜 ENTER 본문이 이 페이지에 그대로 실리므로 그 스키마(WebPage·FAQPage)도
    여기서 낸다. index 자신의 title·description은 그대로(홈 고유), FAQ만 why_page 것. #}
 {% set webpage_ld = {
@@ -46,141 +59,65 @@
 } %}
 <script type="application/ld+json">{{ faq_ld | tojson(indent=2) }}</script>
 {% endif %}
-{# why.html 전용 why 묶음(가격표·캐러셀·차트·CRM/채팅 연출)은 인트로 재생이 끝난 뒤에야
-   필요하므로 static/home-ad.js가 그때 직접 <link>/<script>를 만들어 끼워 넣는다
-   (§B-4 "인트로가 끝난 뒤에 초기화" — 재생 중 메인 스레드를 안 나눠 쓰게). #}
-<script type="application/json" id="hp-why-bundle-hrefs">{{ {"css": bundle_href('why', 'css'), "js": bundle_href('why', 'js')} | tojson }}</script>
 {% endblock %}
 
 {% block content %}
-{% set p = page.poetic %}
-{% set ad = p.ad %}
+{# 홈 진입 연출(지시서 2026-12-03 §2) — 메인 콘텐츠(바로 아래 #why)는 이미 DOM에
+   그대로 있다. 이 오버레이는 그 위에 얹히는 막일 뿐. 클릭·키 입력 시 즉시 건너뛴다. #}
+<div class="he-overlay" data-he-overlay aria-hidden="true">
+  <div class="he-logo"></div>
+  <span class="he-wipe-layer he-wipe-layer--1"></span>
+  <span class="he-wipe-layer he-wipe-layer--2"></span>
+  <span class="he-wipe-layer he-wipe-layer--3"></span>
+</div>
+<script>
+(function () {
+  var html = document.documentElement;
+  if (!html.classList.contains('he-pending')) return;
+  var overlay = document.querySelector('[data-he-overlay]');
+  if (!overlay) { html.classList.remove('he-pending'); return; }
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    try { sessionStorage.setItem('enter_home_entry_seen', '1'); } catch (e) {}
+    html.classList.remove('he-pending');
+    document.removeEventListener('pointerdown', skip);
+    document.removeEventListener('keydown', skip);
+  }
+  function skip() { finish(); }
+  document.addEventListener('pointerdown', skip, { once: true });
+  document.addEventListener('keydown', skip, { once: true });
 
-<noscript>
-  <div style="background:#0B0D12; color:#FFFFFA; padding:64px 24px; text-align:center;">
-    <p style="margin:0 0 16px; font-size:18px; max-width:680px; margin-left:auto; margin-right:auto;">ENTER 유선전문총판은 (유)위드컴퍼니 도매영업팀이 운영하는 유선 도매 브랜드입니다. 2010년부터 SKT·SK브로드밴드·LG U+·KT·스카이라이프·LG헬로비전 6개 통신사의 인터넷·IPTV·CCTV·가전렌탈·유심 상품을 전국 판매점과 온라인 셀러 3,000곳에 공급하고, 월 평균 4,000건을 개통합니다(2026년 평균).</p>
-    <a href="{{ page_href('why') }}" style="color:#F2A16E; font-weight:700;">왜 ENTER를 써야 하는지 바로 보기 →</a>
-  </div>
-</noscript>
+  requestAnimationFrame(function () { overlay.classList.add('is-logo-in'); });
 
-{# 캔버스는 숫자로 바로 그리지만, 벡터로 그리는 칩/말풍선/라벨/태그 문구는 pages.json의 ad
-   블록에서 그대로 가져와 JSON으로 심어둔다 — static/home-ad.js가 init 때 한 번 읽는다. #}
-<script type="application/json" id="hp-ad-copy">
-{
-  "phoneTitle": {{ ad.phone_title | tojson }},
-  "phoneMsgs": {{ ad.phone_msgs | tojson }},
-  "desk": {{ ad.desk | tojson }},
-  "clock": {{ ad.clock | tojson }},
-  "settlementLabel": {{ ad.settlement_label | tojson }},
-  "chips": {{ ad.chips | tojson }},
-  "mapPin": {{ ad.map_pin | tojson }},
-  "tags": {{ ad.tags | tojson }}
-}
+  if (reduce) {
+    // §2 — reduced-motion이면 로고 0.3초 페이드 후 주황 띠 없이 바로 페이드만.
+    setTimeout(function () {
+      overlay.classList.add('is-fading');
+      setTimeout(finish, 260);
+    }, 300);
+    return;
+  }
+
+  setTimeout(function () {
+    // 주황 띠(기존 "홈페이지 둘러보기" 와이프 재사용)로 덮은 뒤(이미 같은 자리를
+    // 덮은 상태라 끊김 없음) 밀어내며 메인을 드러낸다. 두 번 rAF로 "덮임"이 먼저
+    // 페인트된 뒤에야 슬라이드가 시작되게 한다(한 프레임에 묶이면 중간 상태를
+    // 건너뛸 수 있다).
+    overlay.classList.add('is-wiping');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { overlay.classList.add('is-sliding'); });
+    });
+    setTimeout(finish, 340 + 40);
+  }, 800); // 로고 페이드 0.3s + 유지 0.5s
+})();
 </script>
 
-<div class="hp-ad-stage" data-ad-stage aria-hidden="true">
-  {# 인트로자동재생 지시서(2026-11-27 오후) §B-1 — 로딩바. 실제 로딩(빌보드 webp 5장 +
-     korea-grid.json + 폰트)을 센다. 다 받으면 100%로 차고 0.3초 뒤 사라지며 기존 로고
-     인트로(.hp-ad-intro)로 이어진다. 최소 표시 0.6초·최대 8초는 home-ad.js가 관리한다. #}
-  {# 스크롤 인터랙션 복귀 지시서(2026-11-30 오후) §1 — 퍼센트 바 대신, 로딩이 0.6초
-     넘게 걸릴 때만(대부분 안 보임) 점 3개. #}
-  <div class="hp-ad-loading" data-ad-loading>
-    <img class="hp-ad-loading-logo" src="static/brand/enter-horizontal-light.svg" width="559" height="188" alt="ENTER" loading="eager" fetchpriority="high">
-    <div class="hp-ad-loading-dots" data-ad-loading-dots aria-hidden="true"><span></span><span></span><span></span></div>
-  </div>
-
-  <div class="hp-ad-intro" data-ad-intro>
-    <img class="hp-ad-intro-logo" src="static/brand/enter-horizontal-light.svg" width="559" height="188" alt="ENTER" loading="eager" fetchpriority="high">
-    <p class="hp-ad-intro-sub">{{ p.intro.subtitle }}</p>
-  </div>
-
-  <canvas class="hp-ad-canvas" data-ad-canvas></canvas>
-
-  <div class="hp-ad-txt" data-ad-txt>
-    {% for s in ad.scenes %}
-    <div class="hp-ad-sc" data-ad-sc="{{ loop.index0 }}">
-      <div class="hp-ad-m hp-ad-lab"><span><em>{{ "%02d"|format(loop.index) }}</em>{{ s.lab }}</span></div>
-      <div class="hp-ad-gap1"></div>
-      {% if s.big is defined %}
-      <div class="hp-ad-m hp-ad-big"><span><b data-ad-n="{{ loop.index0 }}">{{ s.big }}</b><small>{{ s.unit }}</small></span></div>
-      {% else %}
-        {% for line in s.ttl %}
-        <div class="hp-ad-m hp-ad-ttl"><span>{{ line }}</span></div>
-        {% endfor %}
-      {% endif %}
-      <div class="hp-ad-gap2"></div>
-      {% for line in s.cap %}
-      <div class="hp-ad-m hp-ad-cap"><span>{{ line }}</span></div>
-      {% endfor %}
-    </div>
-    {% endfor %}
-  </div>
-
-  <div class="hp-ad-end" data-ad-end>
-    <h2 class="hp-ad-m hp-ad-end-ttl"><span>{{ ad.end.heading }}</span></h2>
-    <div class="hp-ad-gap2"></div>
-    {% for line in ad.end.cap %}
-    <div class="hp-ad-m hp-ad-cap"><span>{{ line }}</span></div>
-    {% endfor %}
-    <div class="hp-ad-end-btns" data-ad-end-btns>
-      <a href="#lead" class="hp-ad-btn hp-ad-btn--primary" data-ad-cta-primary data-lead-trigger>{{ ad.end.cta_kakao }}</a>
-      <button type="button" class="hp-ad-btn hp-ad-btn--ghost" data-ad-enter-home>{{ ad.end.cta_home }}</button>
-    </div>
-  </div>
-
-  {# §B-2 — reduced-motion이면 자동 재생 없이 마지막 장면을 정적으로 보여주고, 재생을
-     원하면 누르는 버튼. 평소(자동 재생 가능)엔 숨어 있는다. #}
-  <button type="button" class="hp-ad-watch-intro" data-ad-watch-intro>▶ 인트로 보기</button>
-
-  <div class="hp-ad-foot" data-ad-foot>
-    <span class="hp-ad-hud" data-ad-hud></span>
-    <h1 class="hp-ad-eyebrow" data-ad-eyebrow>{{ ad.eyebrow }}</h1>
-  </div>
-
-  {# 스크롤 인터랙션 복귀 지시서(2026-11-30 오후) — 장면 진행 막대 9칸·일시정지/재생
-     버튼은 걷어냈다(자동재생 전용 조작 UI였다). "건너뛰기"는 오른쪽 아래 작은 텍스트
-     링크 하나, 장면 진행은 오른쪽 가장자리의 얇은 점 9개로만 보여준다. #}
-  <button type="button" class="hp-ad-skip" data-ad-skip-end>건너뛰기 →</button>
-  <div class="hp-ad-progress" data-ad-progress aria-hidden="true">
-    {% for i in range(9) %}<span class="hp-ad-progress-dot" data-ad-progress-dot="{{ i }}"></span>{% endfor %}
-  </div>
-
-  {# §3 — 첫 장면이 뜨고 0.3초 뒤 크게 올라오는 "스크롤을 내려보세요" 안내. 첫 스크롤
-     (P>0.02)이 감지되면 0.3초 페이드아웃하고 아래 .hp-ad-bottom-hint에 자리를 넘긴다. #}
-  <div class="hp-ad-scroll-cta" data-ad-scroll-cta aria-hidden="true">
-    <span class="hp-ad-scroll-cta-icon hp-ad-scroll-cta-icon--mouse"><span class="hp-ad-scroll-cta-icon-dot"></span></span>
-    <span class="hp-ad-scroll-cta-icon hp-ad-scroll-cta-icon--finger"></span>
-    <strong class="hp-ad-scroll-cta-big hp-ad-scroll-cta-big--pc">스크롤을 내려보세요</strong>
-    <strong class="hp-ad-scroll-cta-big hp-ad-scroll-cta-big--mobile">위로 밀어 올려보세요</strong>
-    <span class="hp-ad-scroll-cta-sub">ENTER가 일하는 방식, 30초면 다 봅니다</span>
-    <span class="hp-ad-scroll-cta-chevrons" aria-hidden="true"><span></span><span></span><span></span></span>
-  </div>
-
-  {# 첫 스크롤 이후(장면 재생 중)엔 작은 주황 ∨ 하나만 남고, 끝 장면에 닿으면
-     "계속 내리면 홈으로 ↓"(굵게, 크게)로 바뀐다 — static/home-ad.js가 라벨을 채운다. #}
-  <div class="hp-ad-bottom-hint" data-ad-bottom-hint aria-hidden="true">
-    <span class="hp-ad-bottom-hint-chevron">⌄</span>
-    <span class="hp-ad-bottom-hint-label" data-ad-bottom-hint-label></span>
-  </div>
-
-  {# §A-2 — 전환 트리거 순간에만 짧게 스치는 가는 잔선(과하면 뺄 것). #}
-  <div class="hp-ad-exit-streaks" data-ad-exit-streaks aria-hidden="true">
-    <span></span><span></span><span></span><span></span><span></span><span></span>
-  </div>
-</div>
-
-{# §A-4 — 와이프는 무대(.hp-ad-stage) 밖의 형제. 무대를 display:none으로 치우는 동안
-   (finishExit) 와이프 자신은 position:fixed로 독립돼 있어 덮은 상태가 끊기지 않는다
-   (무대 "안"에 있으면 무대가 사라지는 순간 같이 사라져 버린다 — 2026-11-30 확인). #}
-<div class="hp-ad-wipe" data-ad-wipe>
-  <span class="hp-ad-wipe-layer hp-ad-wipe-layer--1"></span>
-  <span class="hp-ad-wipe-layer hp-ad-wipe-layer--2"></span>
-  <span class="hp-ad-wipe-layer hp-ad-wipe-layer--3"></span>
-</div>
-
-{# §B-4 — 왜 ENTER 본문을 인트로 바로 아래, 같은 페이지에 그대로 둔다(섹션 id="why").
-   reveal·캐러셀·차트·trail 등은 인트로가 끝난 뒤 static/home-ad.js가 why 묶음 스크립트를
-   끼워 넣어야 비로소 움직인다(그 전엔 마크업만 있고 CSS는 받아서 보기엔 멀쩡하다). #}
+{# §B-4 — 왜 ENTER 본문을 홈에 그대로 둔다(섹션 id="why"). 인트로분리_지시서(2026-12-03
+   §1)로 인트로가 /summary로 빠지면서, reveal·캐러셀·차트·trail(why 묶음)도 다른
+   페이지들처럼 그냥 처음부터 받는다(더 이상 "인트로가 끝난 뒤에만" 끼워 넣지 않음). #}
 <div id="why">
 {% set page = why_page %}
 {% set p = page.poetic %}

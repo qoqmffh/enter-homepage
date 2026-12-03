@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{# 인트로분리_지시서(2026-12-03) §1 — 홈(index)에 있던 지도 스크롤 인트로를 그대로
+   떼어 옮긴 단독 페이지. 문구·캔버스·카메라 로직은 전부 index.poetic(ad)에서 그대로
+   가져온다(index_page, build.py가 모든 템플릿에 넘겨준다) — 데이터를 여기 또 안 둔다.
+   noindex·사이트맵 제외는 build.py의 pages["summary"] 항목(noindex: true)과
+   sitemap_entries 제외 처리가 맡는다. canonical은 base.html이 page_url(slug)로
+   자기 자신(summary)을 그대로 낸다(index.html처럼 page_url에서 특수 처리 없음). #}
+
+{% block extra_head %}
+<script>
+(function () {
+  // §1 — standalone(이 페이지)엔 "모바일은 인트로 생략" 분기가 없다(그건 홈에만
+  // 적용되는 결정이었다). 항상 ad-pending을 단다. home-ad.js도 #why가 없으면
+  // standalone으로 보고 같은 전제로 동작한다.
+  try {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.documentElement.classList.add('ad-pending');
+    if (reduce) document.documentElement.classList.add('ad-reduced-motion');
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="static/home-ad.css">
+<script type="module" src="static/home-ad.js"></script>
+{% endblock %}
+
+{% block content %}
+{% set p = index_page.poetic %}
+{% set ad = p.ad %}
+
+<noscript>
+  <div style="background:#0B0D12; color:#FFFFFA; padding:64px 24px; text-align:center;">
+    <p style="margin:0 0 16px; font-size:18px; max-width:680px; margin-left:auto; margin-right:auto;">ENTER 유선전문총판이 일하는 방식을 30초 스크롤로 보여드립니다.</p>
+    <a href="{{ page_href('index') }}" style="color:#F2A16E; font-weight:700;">홈으로 바로 가기 →</a>
+  </div>
+</noscript>
+
+<script type="application/json" id="hp-ad-copy">
+{
+  "phoneTitle": {{ ad.phone_title | tojson }},
+  "phoneMsgs": {{ ad.phone_msgs | tojson }},
+  "desk": {{ ad.desk | tojson }},
+  "clock": {{ ad.clock | tojson }},
+  "settlementLabel": {{ ad.settlement_label | tojson }},
+  "chips": {{ ad.chips | tojson }},
+  "mapPin": {{ ad.map_pin | tojson }},
+  "tags": {{ ad.tags | tojson }}
+}
+</script>
+
+<div class="hp-ad-stage" data-ad-stage aria-hidden="true">
+  <div class="hp-ad-loading" data-ad-loading>
+    <img class="hp-ad-loading-logo" src="static/brand/enter-horizontal-light.svg" width="559" height="188" alt="ENTER" loading="eager" fetchpriority="high">
+    <div class="hp-ad-loading-dots" data-ad-loading-dots aria-hidden="true"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="hp-ad-intro" data-ad-intro>
+    <img class="hp-ad-intro-logo" src="static/brand/enter-horizontal-light.svg" width="559" height="188" alt="ENTER" loading="eager" fetchpriority="high">
+    <p class="hp-ad-intro-sub">{{ p.intro.subtitle }}</p>
+  </div>
+
+  <canvas class="hp-ad-canvas" data-ad-canvas></canvas>
+
+  <div class="hp-ad-txt" data-ad-txt>
+    {% for s in ad.scenes %}
+    <div class="hp-ad-sc" data-ad-sc="{{ loop.index0 }}">
+      <div class="hp-ad-m hp-ad-lab"><span><em>{{ "%02d"|format(loop.index) }}</em>{{ s.lab }}</span></div>
+      <div class="hp-ad-gap1"></div>
+      {% if s.big is defined %}
+      <div class="hp-ad-m hp-ad-big"><span><b data-ad-n="{{ loop.index0 }}">{{ s.big }}</b><small>{{ s.unit }}</small></span></div>
+      {% else %}
+        {% for line in s.ttl %}
+        <div class="hp-ad-m hp-ad-ttl"><span>{{ line }}</span></div>
+        {% endfor %}
+      {% endif %}
+      <div class="hp-ad-gap2"></div>
+      {% for line in s.cap %}
+      <div class="hp-ad-m hp-ad-cap"><span>{{ line }}</span></div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="hp-ad-end" data-ad-end>
+    <h2 class="hp-ad-m hp-ad-end-ttl"><span>{{ ad.end.heading }}</span></h2>
+    <div class="hp-ad-gap2"></div>
+    {% for line in ad.end.cap %}
+    <div class="hp-ad-m hp-ad-cap"><span>{{ line }}</span></div>
+    {% endfor %}
+    <div class="hp-ad-end-btns" data-ad-end-btns>
+      <a href="#lead" class="hp-ad-btn hp-ad-btn--primary" data-ad-cta-primary data-lead-trigger>{{ ad.end.cta_kakao }}</a>
+      <button type="button" class="hp-ad-btn hp-ad-btn--ghost" data-ad-enter-home>{{ ad.end.cta_home }}</button>
+    </div>
+  </div>
+
+  <button type="button" class="hp-ad-watch-intro" data-ad-watch-intro>▶ 인트로 보기</button>
+
+  <div class="hp-ad-foot" data-ad-foot>
+    <span class="hp-ad-hud" data-ad-hud></span>
+    <h1 class="hp-ad-eyebrow" data-ad-eyebrow>{{ ad.eyebrow }}</h1>
+  </div>
+
+  <button type="button" class="hp-ad-skip" data-ad-skip-end>건너뛰기 →</button>
+  <div class="hp-ad-progress" data-ad-progress aria-hidden="true">
+    {% for i in range(9) %}<span class="hp-ad-progress-dot" data-ad-progress-dot="{{ i }}"></span>{% endfor %}
+  </div>
+
+  <div class="hp-ad-scroll-cta" data-ad-scroll-cta aria-hidden="true">
+    <span class="hp-ad-scroll-cta-icon hp-ad-scroll-cta-icon--mouse"><span class="hp-ad-scroll-cta-icon-dot"></span></span>
+    <span class="hp-ad-scroll-cta-icon hp-ad-scroll-cta-icon--finger"></span>
+    <strong class="hp-ad-scroll-cta-big hp-ad-scroll-cta-big--pc">스크롤을 내려보세요</strong>
+    <strong class="hp-ad-scroll-cta-big hp-ad-scroll-cta-big--mobile">위로 밀어 올려보세요</strong>
+    <span class="hp-ad-scroll-cta-sub">ENTER가 일하는 방식, 30초면 다 봅니다</span>
+    <span class="hp-ad-scroll-cta-chevrons" aria-hidden="true"><span></span><span></span><span></span></span>
+  </div>
+
+  <div class="hp-ad-bottom-hint" data-ad-bottom-hint aria-hidden="true">
+    <span class="hp-ad-bottom-hint-chevron">⌄</span>
+    <span class="hp-ad-bottom-hint-label" data-ad-bottom-hint-label></span>
+  </div>
+
+  <div class="hp-ad-exit-streaks" data-ad-exit-streaks aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+</div>
+
+<div class="hp-ad-wipe" data-ad-wipe>
+  <span class="hp-ad-wipe-layer hp-ad-wipe-layer--1"></span>
+  <span class="hp-ad-wipe-layer hp-ad-wipe-layer--2"></span>
+  <span class="hp-ad-wipe-layer hp-ad-wipe-layer--3"></span>
+</div>
+{% endblock %}

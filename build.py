@@ -582,15 +582,17 @@ def auto_link_glossary_terms(html_str, terms):
 _NBSP = " "
 _WJ = "⁠"  # WORD JOINER(폭 없음) - "정책·정산"처럼 공백이 아예 없는 가운뎃점(·) 묶음에 쓴다.
 _BOND_SKIP_TAGS = {"script", "style", "svg", "code", "pre", "textarea"}
-_BOND_ORPHAN_TAGS = {"h1", "h2", "h3", "button", "summary", "a", "td", "strong"}
+_BOND_ORPHAN_TAGS = {"h1", "h2", "h3", "button", "summary", "a", "td", "strong", "em"}
 # audit_text.mjs 실측(2026-12-01)으로 찾은 "고아 줄" 다발 지점 — 태그만으론 못 잡는
 # 카드 제목·푸터 링크 설명 등은 class로 추가 지정한다.
 _BOND_ORPHAN_CLASSES = {
     "hp-footer-link-desc", "hp-footer-link-title", "related-card-title",
     "sp-card-desc", "sp-num-label", "sp-num-desc", "hp-nav-mobile-group-title",
-    "post-nav-title", "sp-board-feature-title",
+    "post-nav-title", "sp-board-feature-title", "sp-board-title",
     "icon-step-sub", "voices-info-value", "sp-chart-label",
     "m-inline-only", "pc-inline-only",
+    "m-tile", "m-step-grid-item", "m-timeline-title", "m-timeline-desc", "m-highlight-label",
+    "m-list-text", "m-card-title",
     # sp-board-title은 뺐다 — audit_text.mjs 실측(2026-12-01)으로 320px 극단폭에서
     # 꼬리 두 어절을 묶으면 그 묶음 자체가 넘쳐 오히려 단어 중간(예: "차이"->"차|이")에서
     # 다시 끊기는 걸 확인(고아 1건을 막으려다 중간 끊김을 만드는 역효과). 폭이 매우
@@ -1022,6 +1024,19 @@ def main():
     page_categories["editorial"] = "pages"
     page_source_file["editorial"] = "build.py"
 
+    # 인트로분리_지시서(2026-12-03) §1 — 인트로(지도 스크롤 연출)를 홈에서 떼어 옮긴
+    # 전용 페이지. 메뉴에는 안 넣고(한쪽 메뉴만) noindex·사이트맵 제외.
+    pages["summary"] = {
+        "template": "summary.html",
+        "title": "30초 요약 — ENTER 유선전문총판",
+        "meta_description": "ENTER 유선전문총판이 일하는 방식을 지도 스크롤 연출로 30초 안에 보여드립니다.",
+        "date_published": "2026-12-03",
+        "date_modified": "2026-12-03",
+        "noindex": True,
+    }
+    page_categories["summary"] = "pages"
+    page_source_file["summary"] = "build.py"
+
     menu_summaries = build_menu_summaries(site, pages, blog_posts)
     compute_related_cards(pages, page_categories)
 
@@ -1038,10 +1053,6 @@ def main():
     env.filters["mobile_break"] = mobile_break
     env.globals["page_url"] = page_url
     env.globals["page_href"] = page_href
-    # 속도 개선 지시서(2026-11-23) §2-② — 터치 기기에서 아예 안 받는 cursor.js/css처럼,
-    # <script> 문자열 안에서 동적으로 만드는 태그는 add_cache_busting()의 정규식이 못
-    # 잡으므로 템플릿에서 직접 해시를 넣을 수 있게 노출한다.
-    env.globals["asset_hash"] = _asset_hash
     # A30-1/A30-2(마케팅 P0 2026-11-10) — tojson 기본값(ensure_ascii=True)이면
     # JSON-LD 속 한글이 \uXXXX로 이스케이프된다. 사람이 읽을 수 있게 끈다.
     env.policies["json.dumps_kwargs"] = {"ensure_ascii": False, "indent": 2}
@@ -1093,7 +1104,7 @@ def main():
         # 거래처이야기4건_홈추가 지시서(2026-11-19) — 홈(why.html)이 stories.html과 같은
         # 인터뷰 매크로를 쓰면서 질문 목록(어떤 질문이 아예 답이 없는지 판단)을 보려면
         # stories 전체 데이터가 필요하다. blog_posts와 같은 방식으로 모든 템플릿에 노출한다.
-        html = template.render(site=site, page=page, slug=slug, legal_text=legal_text, blog_posts=blog_posts["pages"], stories=pages["stories"], menu_summaries=menu_summaries, info_nav=info_nav, why_page=pages["why"], date_modified=lastmod)
+        html = template.render(site=site, page=page, slug=slug, legal_text=legal_text, blog_posts=blog_posts["pages"], stories=pages["stories"], menu_summaries=menu_summaries, info_nav=info_nav, why_page=pages["why"], index_page=pages["index"], date_modified=lastmod)
         if slug != "glossary" and (slug in _GLOSSARY_LINK_SERVICE_SLUGS or page_categories.get(slug) in ("guide", "blog")):
             html, linked_slugs = auto_link_glossary_terms(html, glossary_terms)
             if linked_slugs:
@@ -1108,7 +1119,8 @@ def main():
         main_text_map[slug] = extract_main_text(html)
         # §B-6 — why.html 자체는 계속 만들되(리디렉션 스텁 — 직접 들어오는 링크·오래된
         # 북마크 대비), 사이트맵엔 안 넣는다(이제 진짜 콘텐츠는 index에 있다).
-        if slug != "why":
+        # 인트로분리_지시서(2026-12-03) §1 — summary도 noindex 전용 페이지라 같이 제외.
+        if slug not in ("why", "summary"):
             sitemap_entries.append((slug, lastmod, page_categories[slug]))
         print(f"  생성: {slug}.html")
 

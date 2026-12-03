@@ -85,14 +85,14 @@
 })();
 </script>
 
-<link rel="preload" href="static/fonts/pretendard/pretendard-subset.d445f18d.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/fonts/pretendard/pretendard-subset.d3ac2c6f.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{
   font-family:'Pretendard Variable';
   font-style:normal;
   font-display:optional;
   font-weight:300 800;
-  src:url('static/fonts/pretendard/pretendard-subset.d445f18d.woff2') format('woff2-variations');
+  src:url('static/fonts/pretendard/pretendard-subset.d3ac2c6f.woff2') format('woff2-variations');
 }
 </style>
 
@@ -158,17 +158,7 @@
 <link rel="stylesheet" href="static/common.440477a3.css">
 <link rel="stylesheet" href="static/chrome.80db9d88.css">
 
-<link rel="stylesheet" href="static/mobile.css?v=f480cd67" media="(max-width:899px)">
-
-<script>
-(function () {
-  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
-  var l = document.createElement('link');
-  l.rel = 'stylesheet';
-  l.href = 'static/cursor.css?v=7a63899e';
-  document.head.appendChild(l);
-})();
-</script>
+<link rel="stylesheet" href="static/mobile.css?v=7512af91" media="(max-width:899px)">
 
 
 
@@ -238,29 +228,40 @@
 
 <script src="static/chrome.86f6c202.js" defer></script>
 
+<style>
+/* 홈 진입 연출(인트로분리_지시서 2026-12-03 §2) — 로고 0.3s 페이드 → 0.5s 유지 →
+   주황 띠가 덮은 자리를 밀어내며 메인 노출. 메인 콘텐츠는 처음부터 DOM에 그대로
+   있다(아래 #why 등) — 이 막은 그 위에 얹히는 오버레이일 뿐이라 검색·속도에 영향이
+   없다. 로고는 <img>/인라인<svg>가 아니라 CSS background-image로만 그려 LCP 후보에서
+   뺀다(LCP는 img·svg image·text 노드만 본다 — 지시서 "LCP 요소로 안 잡히게"). */
+html.he-pending, html.he-pending body{ overflow:hidden; height:100%; }
+.he-overlay{ display:none; position:fixed; inset:0; z-index:38; background:#FBF8F4; }
+html.he-pending .he-overlay{ display:block; }
+.he-logo{ position:absolute; top:50%; left:50%; width:220px; height:74px; margin:-37px 0 0 -110px; background:url('static/brand/enter-horizontal-light.svg') center/contain no-repeat; opacity:0; transition:opacity .3s ease; }
+.he-overlay.is-logo-in .he-logo{ opacity:1; }
+.he-wipe-layer{ position:absolute; inset:0; opacity:0; transform:translateX(0); }
+.he-wipe-layer--1{ background:#E36B2C; }
+.he-wipe-layer--2{ background:#EA864D; }
+.he-wipe-layer--3{ background:#F2A16E; }
+.he-overlay.is-wiping .he-wipe-layer{ opacity:1; }
+.he-overlay.is-sliding .he-wipe-layer{ transition:transform .34s cubic-bezier(.7,0,.3,1); transform:translateX(100%); }
+.he-overlay.is-fading{ transition:opacity .25s ease; opacity:0; }
+</style>
 <script>
 (function () {
-  /* 인트로자동재생 지시서(2026-11-27 오후) §B-1·B-2 — 더 이상 why로 보내는 분기가
-     없다(왜 ENTER 본문이 이 페이지 #why에 그대로 있으므로). 여기서는 reduced-motion
-     여부만 미리 읽어 html에 표시해 둔다 — 실제 분기(정적 마지막 장면 vs 자동 재생)는
-     static/home-ad.js가 이 클래스를 보고 처리한다(깜빡임 없이 바로 올바른 모습으로
-     시작하도록, 로고 세로 중앙 등 레이아웃에 쓰는 css는 ad-pending 기준 그대로 둔다). */
+  // 세션당 1번만(§2) — 이미 봤으면 he-pending을 안 달아서 오버레이가 처음부터
+  // display:none(메인이 바로 보인다). 다른 페이지로 바로 들어온 경우는 애초에 이
+  // 스크립트 자체가 home.html에만 있어서 해당 없음.
   try {
-    var params = new URLSearchParams(location.search);
-    var forced = params.get('intro') === '1';
-    // 모바일 전면 재구성 지시서(2026-12-01 §1201d-0) — <900px는 인트로를 아예 안 띄우므로
-    // ad-pending도 안 단다(안 달면 static/home-ad.css 기본값대로 스크롤 잠금 없음·무대
-    // display:none). static/home-ad.js의 같은 폭 분기와 반드시 같이 가야 한다.
-    if (forced || !(window.matchMedia && window.matchMedia('(max-width:899px)').matches)) {
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.documentElement.classList.add('ad-pending');
-      if (reduce) document.documentElement.classList.add('ad-reduced-motion');
+    if (!sessionStorage.getItem('enter_home_entry_seen')) {
+      document.documentElement.classList.add('he-pending');
     }
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="static/home-ad.css?v=7233e526">
-<script type="module" src="static/home-ad.js?v=7473d2c5"></script>
+
+<link rel="stylesheet" href="static/why.55d085b1.css">
+<script src="static/why.abaf2b19.js" defer></script>
 
 
 <script type="application/ld+json">{
@@ -312,11 +313,6 @@
   ]
 }</script>
 
-
-<script type="application/json" id="hp-why-bundle-hrefs">{
-  "css": "static/why.d4ee3765.css",
-  "js": "static/why.abaf2b19.js"
-}</script>
 
 </head>
 <body>
@@ -694,6 +690,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   <nav class="hp-nav-mobile">
     <div class="hp-nav-mobile-quicklinks">
       
+      <a href="/summary" class="hp-nav-mobile-quicklink">▶ 30초 요약 보기</a>
+      
       
       <a href="/#why" class="hp-nav-mobile-quicklink">왜 ENTER인가</a>
       
@@ -753,278 +751,60 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 </header>
 
 <script src="static/common.187c0a03.js" defer></script>
-<script>
-(function () {
-  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
-  var s = document.createElement('script');
-  s.src = 'static/cursor.js?v=847f6184';
-  s.defer = true;
-  document.head.appendChild(s);
-})();
-</script>
 
 <main>
 
 
+<div class="he-overlay" data-he-overlay aria-hidden="true">
+  <div class="he-logo"></div>
+  <span class="he-wipe-layer he-wipe-layer--1"></span>
+  <span class="he-wipe-layer he-wipe-layer--2"></span>
+  <span class="he-wipe-layer he-wipe-layer--3"></span>
+</div>
+<script>
+(function () {
+  var html = document.documentElement;
+  if (!html.classList.contains('he-pending')) return;
+  var overlay = document.querySelector('[data-he-overlay]');
+  if (!overlay) { html.classList.remove('he-pending'); return; }
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    try { sessionStorage.setItem('enter_home_entry_seen', '1'); } catch (e) {}
+    html.classList.remove('he-pending');
+    document.removeEventListener('pointerdown', skip);
+    document.removeEventListener('keydown', skip);
+  }
+  function skip() { finish(); }
+  document.addEventListener('pointerdown', skip, { once: true });
+  document.addEventListener('keydown', skip, { once: true });
 
+  requestAnimationFrame(function () { overlay.classList.add('is-logo-in'); });
 
-<noscript>
-  <div style="background:#0B0D12; color:#FFFFFA; padding:64px 24px; text-align:center;">
-    <p style="margin:0 0 16px; font-size:18px; max-width:680px; margin-left:auto; margin-right:auto;">ENTER 유선전문총판은 (유)위드컴퍼니 도매영업팀이 운영하는 유선 도매 브랜드입니다. 2010년부터 SKT·SK브로드밴드·LG U+·KT·스카이라이프·LG헬로비전 6개 통신사의 인터넷·IPTV·CCTV·가전렌탈·유심 상품을 전국 판매점과 온라인 셀러 3,000곳에 공급하고, 월 평균 4,000건을 개통합니다(2026년 평균).</p>
-    <a href="/#why" style="color:#F2A16E; font-weight:700;">왜 ENTER를 써야 하는지 바로 보기 →</a>
-  </div>
-</noscript>
+  if (reduce) {
+    // §2 — reduced-motion이면 로고 0.3초 페이드 후 주황 띠 없이 바로 페이드만.
+    setTimeout(function () {
+      overlay.classList.add('is-fading');
+      setTimeout(finish, 260);
+    }, 300);
+    return;
+  }
 
-
-<script type="application/json" id="hp-ad-copy">
-{
-  "phoneTitle": "ENTER 업무방",
-  "phoneMsgs": [
-  [
-    "me",
-    "신규 접수 1건 보냅니다"
-  ],
-  [
-    "en",
-    "접수 완료됐습니다"
-  ],
-  [
-    "en",
-    "회신 왔습니다. 고객 확인 부탁드려요"
-  ],
-  [
-    "en",
-    "개통 완료됐습니다"
-  ]
-],
-  "desk": {
-  "received": "접수 담당",
-  "reply": "회신 담당",
-  "note": "평균 10분 내외 전달"
-},
-  "clock": {
-  "start_desktop": "09:00 업무 시작",
-  "end": "18:00 사은품 입금"
-},
-  "settlementLabel": "2025.01 → 2026.10 · 정산 90회",
-  "chips": [
-  "월~일 개통",
-  "수 · 정산서",
-  "금 · 입금"
-],
-  "mapPin": "ENTER",
-  "tags": {
-  "hq": "ENTER 본사",
-  "city": "거래처 판매점"
-}
-}
+  setTimeout(function () {
+    // 주황 띠(기존 "홈페이지 둘러보기" 와이프 재사용)로 덮은 뒤(이미 같은 자리를
+    // 덮은 상태라 끊김 없음) 밀어내며 메인을 드러낸다. 두 번 rAF로 "덮임"이 먼저
+    // 페인트된 뒤에야 슬라이드가 시작되게 한다(한 프레임에 묶이면 중간 상태를
+    // 건너뛸 수 있다).
+    overlay.classList.add('is-wiping');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { overlay.classList.add('is-sliding'); });
+    });
+    setTimeout(finish, 340 + 40);
+  }, 800); // 로고 페이드 0.3s + 유지 0.5s
+})();
 </script>
-
-<div class="hp-ad-stage" data-ad-stage aria-hidden="true">
-  
-  
-  <div class="hp-ad-loading" data-ad-loading>
-    <img class="hp-ad-loading-logo" src="static/brand/enter-horizontal-light.svg" width="559" height="188" alt="ENTER" loading="eager" fetchpriority="high">
-    <div class="hp-ad-loading-dots" data-ad-loading-dots aria-hidden="true"><span></span><span></span><span></span></div>
-  </div>
-
-  <div class="hp-ad-intro" data-ad-intro>
-    <img class="hp-ad-intro-logo" src="static/brand/enter-horizontal-light.svg" width="559" height="188" alt="ENTER" loading="eager" fetchpriority="high">
-    <p class="hp-ad-intro-sub">유선전문총판</p>
-  </div>
-
-  <canvas class="hp-ad-canvas" data-ad-canvas></canvas>
-
-  <div class="hp-ad-txt" data-ad-txt>
-    
-    <div class="hp-ad-sc" data-ad-sc="0">
-      <div class="hp-ad-m hp-ad-lab"><span><em>01</em>전국 거래처</span></div>
-      <div class="hp-ad-gap1"></div>
-      
-      <div class="hp-ad-m hp-ad-big"><span><b data-ad-n="0">3,000</b><small>곳</small></span></div>
-      
-      <div class="hp-ad-gap2"></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>전국의 판매점이 ENTER로 접수합니다.</span></div>
-      
-    </div>
-    
-    <div class="hp-ad-sc" data-ad-sc="1">
-      <div class="hp-ad-m hp-ad-lab"><span><em>02</em>업력</span></div>
-      <div class="hp-ad-gap1"></div>
-      
-      <div class="hp-ad-m hp-ad-big"><span><b data-ad-n="1">2010</b><small>년부터</small></span></div>
-      
-      <div class="hp-ad-gap2"></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>16년, 유선 한 길.</span></div>
-      
-    </div>
-    
-    <div class="hp-ad-sc" data-ad-sc="2">
-      <div class="hp-ad-m hp-ad-lab"><span><em>03</em>월 평균 개통</span></div>
-      <div class="hp-ad-gap1"></div>
-      
-      <div class="hp-ad-m hp-ad-big"><span><b data-ad-n="2">4,000</b><small>건</small></span></div>
-      
-      <div class="hp-ad-gap2"></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>2026년 월 평균 기준.</span></div>
-      
-    </div>
-    
-    <div class="hp-ad-sc" data-ad-sc="3">
-      <div class="hp-ad-m hp-ad-lab"><span><em>04</em>접수 한 건 한 건</span></div>
-      <div class="hp-ad-gap1"></div>
-      
-        
-        <div class="hp-ad-m hp-ad-ttl"><span>접수가 취소되지 않게,</span></div>
-        
-        <div class="hp-ad-m hp-ad-ttl"><span>이슈는 빠르게 전달하고</span></div>
-        
-        <div class="hp-ad-m hp-ad-ttl"><span>개통 전환율을 지킵니다.</span></div>
-        
-      
-      <div class="hp-ad-gap2"></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>담당자가 회신·반송을 수시로 확인합니다.</span></div>
-      
-    </div>
-    
-    <div class="hp-ad-sc" data-ad-sc="4">
-      <div class="hp-ad-m hp-ad-lab"><span><em>05</em>카톡 접수</span></div>
-      <div class="hp-ad-gap1"></div>
-      
-        
-        <div class="hp-ad-m hp-ad-ttl"><span>전용 업무방 하나로</span></div>
-        
-        <div class="hp-ad-m hp-ad-ttl"><span>접수부터 개통까지.</span></div>
-        
-      
-      <div class="hp-ad-gap2"></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>접수 → 회신 → 개통, 모든 단계를</span></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>카톡으로 알려 드립니다.</span></div>
-      
-    </div>
-    
-    <div class="hp-ad-sc" data-ad-sc="5">
-      <div class="hp-ad-m hp-ad-lab"><span><em>06</em>소통</span></div>
-      <div class="hp-ad-gap1"></div>
-      
-      <div class="hp-ad-m hp-ad-big"><span><b data-ad-n="5">10</b><small>분 내외</small></span></div>
-      
-      <div class="hp-ad-gap2"></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>본사 회신이 오면 평균 10분 안에 전달합니다.</span></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>접수 담당과 회신 담당이 따로 있습니다.</span></div>
-      
-    </div>
-    
-    <div class="hp-ad-sc" data-ad-sc="6">
-      <div class="hp-ad-m hp-ad-lab"><span><em>07</em>업무시간 · 사은품</span></div>
-      <div class="hp-ad-gap1"></div>
-      
-      <div class="hp-ad-m hp-ad-big"><span><b data-ad-n="6">09:00</b><small></small></span></div>
-      
-      <div class="hp-ad-gap2"></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>업무시간은 09:00~18:00.</span></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>하루를 마치는 18시, 개통 당일 사은품을 입금합니다.</span></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>요청하시면 입금증도 보내 드립니다.</span></div>
-      
-    </div>
-    
-    <div class="hp-ad-sc" data-ad-sc="7">
-      <div class="hp-ad-m hp-ad-lab"><span><em>08</em>정산 오류</span></div>
-      <div class="hp-ad-gap1"></div>
-      
-      <div class="hp-ad-m hp-ad-big"><span><b data-ad-n="7">0</b><small>회</small></span></div>
-      
-      <div class="hp-ad-gap2"></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>최근 90번의 정산, 지급일이 늦어진 적 없습니다.</span></div>
-      
-    </div>
-    
-    <div class="hp-ad-sc" data-ad-sc="8">
-      <div class="hp-ad-m hp-ad-lab"><span><em>09</em>정산일</span></div>
-      <div class="hp-ad-gap1"></div>
-      
-        
-        <div class="hp-ad-m hp-ad-ttl"><span>매주 금요일,</span></div>
-        
-        <div class="hp-ad-m hp-ad-ttl"><span>입금합니다.</span></div>
-        
-      
-      <div class="hp-ad-gap2"></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>월~일 개통분 → 다음 주 수요일 정산서</span></div>
-      
-      <div class="hp-ad-m hp-ad-cap"><span>→ 금요일 입금</span></div>
-      
-    </div>
-    
-  </div>
-
-  <div class="hp-ad-end" data-ad-end>
-    <h2 class="hp-ad-m hp-ad-end-ttl"><span>정책표는 어떻게 받아 보나요?</span></h2>
-    <div class="hp-ad-gap2"></div>
-    
-    <div class="hp-ad-m hp-ad-cap"><span>비교해 보시면 압니다. 매일 아침 단가를 받아보세요.</span></div>
-    
-    <div class="hp-ad-end-btns" data-ad-end-btns>
-      <a href="#lead" class="hp-ad-btn hp-ad-btn--primary" data-ad-cta-primary data-lead-trigger>정책 받아보기</a>
-      <button type="button" class="hp-ad-btn hp-ad-btn--ghost" data-ad-enter-home>홈페이지 둘러보기 →</button>
-    </div>
-  </div>
-
-  
-  <button type="button" class="hp-ad-watch-intro" data-ad-watch-intro>▶ 인트로 보기</button>
-
-  <div class="hp-ad-foot" data-ad-foot>
-    <span class="hp-ad-hud" data-ad-hud></span>
-    <h1 class="hp-ad-eyebrow" data-ad-eyebrow>판매점용 유선(인터넷·IPTV) 도매, ENTER 유선전문총판</h1>
-  </div>
-
-  
-  <button type="button" class="hp-ad-skip" data-ad-skip-end>건너뛰기 →</button>
-  <div class="hp-ad-progress" data-ad-progress aria-hidden="true">
-    <span class="hp-ad-progress-dot" data-ad-progress-dot="0"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="1"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="2"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="3"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="4"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="5"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="6"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="7"></span><span class="hp-ad-progress-dot" data-ad-progress-dot="8"></span>
-  </div>
-
-  
-  <div class="hp-ad-scroll-cta" data-ad-scroll-cta aria-hidden="true">
-    <span class="hp-ad-scroll-cta-icon hp-ad-scroll-cta-icon--mouse"><span class="hp-ad-scroll-cta-icon-dot"></span></span>
-    <span class="hp-ad-scroll-cta-icon hp-ad-scroll-cta-icon--finger"></span>
-    <strong class="hp-ad-scroll-cta-big hp-ad-scroll-cta-big--pc">스크롤을 내려보세요</strong>
-    <strong class="hp-ad-scroll-cta-big hp-ad-scroll-cta-big--mobile">위로 밀어 올려보세요</strong>
-    <span class="hp-ad-scroll-cta-sub">ENTER가 일하는 방식, 30초면 다 봅니다</span>
-    <span class="hp-ad-scroll-cta-chevrons" aria-hidden="true"><span></span><span></span><span></span></span>
-  </div>
-
-  
-  <div class="hp-ad-bottom-hint" data-ad-bottom-hint aria-hidden="true">
-    <span class="hp-ad-bottom-hint-chevron">⌄</span>
-    <span class="hp-ad-bottom-hint-label" data-ad-bottom-hint-label></span>
-  </div>
-
-  
-  <div class="hp-ad-exit-streaks" data-ad-exit-streaks aria-hidden="true">
-    <span></span><span></span><span></span><span></span><span></span><span></span>
-  </div>
-</div>
-
-
-<div class="hp-ad-wipe" data-ad-wipe>
-  <span class="hp-ad-wipe-layer hp-ad-wipe-layer--1"></span>
-  <span class="hp-ad-wipe-layer hp-ad-wipe-layer--2"></span>
-  <span class="hp-ad-wipe-layer hp-ad-wipe-layer--3"></span>
-</div>
 
 
 <div id="why">
@@ -1050,7 +830,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </div>
   <div class="hp-wrap">
     <div class="hp-hero-top pc-only">
-      <h2 class="hp-label" data-reveal>유선(인터넷·IPTV) 도매 정책·⁠정산, ENTER를 고르는 이유</h2>
+      <h1 class="hp-label" data-reveal>유선(인터넷·IPTV) 도매 정책·⁠정산, ENTER를 고르는 이유</h1>
       <p class="hp-display-xl" data-scroll-headline>
         <span class="hp-headline-line"><span class="hp-word">초대형</span> <span class="hp-word">유선전문도매,</span></span><span class="hp-headline-line"><span class="hp-word">정책이</span> <span class="hp-word">얼마나</span> <span class="hp-word">좋을까요?</span></span>
       </p>
@@ -1128,7 +908,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           
         </span>
-        <span class="m-list-text">매일 아침 정책표</span>
+        <span class="m-list-text">매일 아침 정책표</span>
       </div>
       
       <div class="m-list-row">
@@ -1137,7 +917,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           
         </span>
-        <span class="m-list-text">매주 금요일 정산</span>
+        <span class="m-list-text">매주 금요일 정산</span>
       </div>
       
       <div class="m-list-row">
@@ -1146,7 +926,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M9 12l2 2 4-4"/></svg>
           
         </span>
-        <span class="m-list-text">개통 후 고객정보 자동 가림</span>
+        <span class="m-list-text">개통 후 고객정보 자동 가림</span>
       </div>
       
     </div>
@@ -1161,7 +941,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <p class="hp-statement-desc hp-center" data-reveal>정책 공지부터 접수·개통·정산까지, 전주 본사 운영센터에서 직접 맡습니다.</p>
   </div>
   <div class="hp-wrap">
-    <div class="hp-photo-block hp-trail-host" data-photo-carousel data-interval="5000" data-trail="green" data-cursor="swipe" data-reveal>
+    <div class="hp-photo-block hp-trail-host" data-photo-carousel data-interval="5000" data-trail="green" data-reveal>
       <div class="hp-trail" aria-hidden="true"></div>
       <div class="hp-photo-stage">
         
@@ -2879,7 +2659,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <div class="hp-promise-photo-col" data-reveal>
       <img class="hp-promise-photo-lg" src="static/photos/director-cutout.webp" width="720" height="900" alt="" aria-hidden="true" loading="lazy">
     </div>
-    <div class="hp-promise-content" data-cursor="swipe" data-reveal>
+    <div class="hp-promise-content" data-reveal>
       
 <span class="hp-label">우리의 약속</span>
 
@@ -3501,6 +3281,11 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
             <span class="hp-footer-link-desc">2010년부터 유선 한 길</span>
           </a>
           
+          <a href="/summary">
+            <span class="hp-footer-link-title">30초 요약</span>
+            <span class="hp-footer-link-desc">일하는 방식을 30초로</span>
+          </a>
+          
         </div>
         
         <div class="hp-footer-col">
@@ -3699,6 +3484,11 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 </div>
 
 <aside class="fn-quickmenu" data-fn-quickmenu aria-label="빠른 메뉴">
+  
+  <a class="fn-quick-item" href="/summary">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+    <span>30초 요약</span>
+  </a>
   <a class="fn-quick-item" href="tel:010-2222-4183">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
     <span>전화</span>

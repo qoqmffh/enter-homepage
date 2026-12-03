@@ -60,10 +60,142 @@
    섹션만 센다. #}
 {% set rhythm = namespace(i=-1) %}
 
+{# 나머지 페이지 지시서(2026-12-02 §1202c) — 시안(02_상품·03_정산·04_상담) 구조를
+   그대로 쓰는 모바일 전용 블록. 아래 #proof·#cards·#detail·(해당 시) #faq는 그만큼
+   pc-only로 숨긴다(삭제 금지 — PC는 그대로, 내용은 맨 아래 "더 알아보기"로 옮김). #}
+{% if slug == 'products' %}
+<section class="m-page m-only hp-m-block" style="padding:0 var(--m-page-margin); margin-top:32px" aria-label="제휴 통신사">
+  <h2 class="m-section-title">{{ s.detail.headline }}</h2>
+  {# 인트로분리·커서_지시서(2026-12-03) §4-2 — 호버가 없는 터치 기기는 통신사 이름을
+     누르면 그 아래로 상품이 펼쳐지는 아코디언(6+1개, 네이티브 <details> — 펼침·접힘에
+     JS가 필요 없다). PC 호버 패널과 같은 데이터(s.detail.carriers)를 그대로 쓴다. #}
+  <div class="m-carrier-accordion">
+    {% for c in s.detail.carriers %}
+    <details class="m-carrier-item{% if c.small %} m-carrier-item--small{% endif %}">
+      <summary>{{ c.name }}</summary>
+      <div class="m-carrier-item-body">
+        <div class="m-carrier-chips">{% for prod in c.products %}<span class="m-carrier-chip">{{ prod }}</span>{% endfor %}</div>
+        {% if c.desc %}<p class="m-caption" style="margin-top:8px">{{ c.desc }}</p>{% endif %}
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+<section class="m-page m-only hp-m-block" style="padding:0 var(--m-page-margin); margin-top:32px">
+  <h2 class="m-section-title">취급 상품</h2>
+  <div class="m-list-card">
+    {% for pc in page.product_cards %}
+    <div class="m-list-row">
+      <span class="m-list-icon" aria-hidden="true">{{ pc.icon }}</span>
+      <span class="m-list-text">{{ pc.name }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% elif slug == 'settlement' %}
+<section class="m-page m-only hp-m-block" style="padding:0 var(--m-page-margin); margin-top:32px">
+  <div class="m-card">
+    <div class="m-step-flow">
+      <span class="m-step-flow-circle">1</span>
+      <span class="m-step-flow-arrow" aria-hidden="true">→</span>
+      <span class="m-step-flow-circle">2</span>
+      <span class="m-step-flow-arrow" aria-hidden="true">→</span>
+      <span class="m-step-flow-circle m-step-flow-circle--on">3</span>
+    </div>
+    <div class="m-step-grid">
+      <span class="m-step-grid-item">월~일<br>개통</span>
+      <span class="m-step-grid-item">수요일<br>정산서</span>
+      <span class="m-step-grid-item m-step-grid-item--on">금요일<br>입금</span>
+    </div>
+  </div>
+</section>
+<section class="m-page m-only hp-m-block" style="padding:0 var(--m-page-margin); margin-top:32px">
+  {% set recent_rows = (page[s.detail.rows_key] | reverse | list) %}
+  <div class="m-card m-highlight">
+    <div class="m-highlight-num">{{ s.proof.facts[1].label }} <span class="m-num--accent">{{ s.proof.facts[1].value }}</span></div>
+    <div class="m-highlight-label">{{ s.detail.basis_note }}</div>
+  </div>
+  <div class="m-list-card" style="margin-top:12px">
+    {% for row in recent_rows[:5] %}
+    <div class="m-list-row">
+      <span class="m-list-text">{{ row.date }} ({{ row.dow[:1] }})</span>
+      <span class="m-caption" style="margin-left:auto">{{ row.count }}건</span>
+      <span class="m-caption-bold" style="color:var(--m-accent-text)">{{ s.detail.row_tag }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% if recent_rows|length > 5 %}
+  <details class="m-more" style="margin-top:12px">
+    <summary>{{ s.detail.expand_label }}</summary>
+    <div class="m-more-body">
+      <div class="m-list-card">
+        {% for row in recent_rows[5:] %}
+        <div class="m-list-row">
+          <span class="m-list-text">{{ row.date }} ({{ row.dow[:1] }})</span>
+          <span class="m-caption" style="margin-left:auto">{{ row.count }}건</span>
+          <span class="m-caption-bold" style="color:var(--m-accent-text)">{{ s.detail.row_tag }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="m-caption" style="margin-top:8px">{{ s.detail.source }}</p>
+    </div>
+  </details>
+  {% endif %}
+</section>
+<section class="m-page m-only hp-m-block" style="padding:0 var(--m-page-margin); margin-top:32px">
+  <h2 class="m-section-title">고객 정보 보호</h2>
+  <div class="m-card">
+    <p class="m-body">{{ s.cards[1].desc }}</p>
+    <div class="m-privacy-box">
+      <div class="m-privacy-row"><span>고객명</span><span>홍●동</span></div>
+      <div class="m-privacy-row"><span>연락처</span><span>010-●●●●-5678</span></div>
+      <div class="m-privacy-row"><span>주민번호</span><span>900101-●●●●●●●</span></div>
+    </div>
+  </div>
+</section>
+{% elif slug == 'start' %}
+<section class="m-page m-only hp-m-block" style="padding:0 var(--m-page-margin); margin-top:32px">
+  <div class="m-list-card">
+    {% for ob in page.no_obligations %}
+    <div class="m-list-row">
+      <span class="m-list-icon" aria-hidden="true">✓</span>
+      <span class="m-list-text">{{ ob }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<section class="m-page m-only hp-m-block" style="padding:0 var(--m-page-margin); margin-top:32px">
+  <h2 class="m-section-title">시작 단계</h2>
+  <div class="m-card">
+    <div class="m-timeline">
+      {% for card in s.cards %}
+      <div class="m-timeline-item">
+        <div class="m-timeline-rail">
+          <span class="m-timeline-num{% if loop.first %} m-timeline-num--on{% endif %}">{{ loop.index }}</span>
+          {% if not loop.last %}<span class="m-timeline-line"></span>{% endif %}
+        </div>
+        <div class="m-timeline-body">
+          <p class="m-timeline-title">{{ card.title }}</p>
+          <p class="m-timeline-desc">{{ card.desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<section class="m-page m-only hp-m-block" style="padding:0 var(--m-page-margin); margin-top:32px">
+  <h2 class="m-section-title">간편 상담 신청</h2>
+  <div class="m-card" style="display:flex; flex-direction:column; gap:16px">
+    <p class="m-body-muted">{{ s.hero.subline | replace('<br>', ' ') | safe }}</p>
+    <a class="m-btn m-btn--primary" href="#lead" data-lead-trigger>{{ s.cta.cta_primary }}</a>
+  </div>
+</section>
+{% endif %}
+
 {# 근거 띠 — 히어로 숫자 줄 + 가운데 문구 섹션을 하나로 합쳤다(지시서 2026-11-02 [B]).
    statement는 더 안 쓰지만 데이터는 pages.json에 남겨 둔다. #}
 {% set rhythm.i = rhythm.i + 1 %}
-<section class="sp-proof sp-section--after-hero{% if rhythm.i % 2 == 1 %} sp-bg-tint{% endif %}" id="proof">
+<section class="sp-proof sp-section--after-hero{% if slug in ['products','settlement','start'] %} pc-only{% endif %}{% if rhythm.i % 2 == 1 %} sp-bg-tint{% endif %}" id="proof">
   <div class="sp-proof-grid">
     {# 디자인 정리 지시서(2026-11-18) §3 — H2를 맨 위 전체 폭에 두고, 슬로건 한 줄 ->
        answer_lead 한 문장 -> 숫자 카드 순으로 세로로 쌓는다(왼쪽 긴 문단 + 오른쪽 H2
@@ -92,12 +224,12 @@
 </section>
 
 {% set rhythm.i = rhythm.i + 1 %}
-<section class="sp-section{% if rhythm.i % 2 == 1 %} sp-bg-tint{% endif %}" id="cards">
+<section class="sp-section{% if slug in ['products','settlement','start'] %} pc-only{% endif %}{% if rhythm.i % 2 == 1 %} sp-bg-tint{% endif %}" id="cards">
   {# 모바일 앱형화면 지시서(2026-12-01 §1201c-4-2) 패턴 A — "약속" 카드류(3~4개)는
      모바일에서 세로로 안 쌓고 가로 스와이프(.hp-swipe-row, static/site.css) + 점 표시
      (바로 뒤 [data-swipe-dots], static/swipe-dots.js). #}
-  <div class="sp-cards hp-swipe-row">
-    {% for card in s.cards %}
+  <div class="sp-cards hp-swipe-row{% if slug == 'about' %} sp-cards--about{% endif %}">
+    {% for card in s.cards if slug != 'products' or card.mockup %}
     <div class="sp-card" data-reveal>
       <div class="sp-card-head">
         {% if card.h3_question %}
@@ -146,21 +278,53 @@
 </section>
 
 {% if s.detail.style == 'carriers' %}
-<section class="sp-carriers" id="detail">
+<section class="sp-carriers{% if slug in ['products','settlement','start'] %} pc-only{% endif %}" id="detail">
   <div class="sp-carriers-head" data-reveal>
     <span class="hp-label">{{ s.detail.label }}</span>
     <h2>{{ s.detail.headline }}</h2>
     <p class="sp-carriers-eyebrow">{{ s.detail.eyebrow }}</p>
   </div>
-  <div class="sp-carriers-names">
-    {% for name in s.detail.names %}<div>{{ name }}</div>{% endfor %}
+  {# 인트로분리·커서_지시서(2026-12-03) §4-2 — 왼쪽 통신사 이름에 마우스를 올리면(또는
+     키보드 포커스) 오른쪽 빈 여백에 그 통신사의 취급 상품을 보여준다. 전 통신사 패널
+     내용은 처음부터 HTML에 다 있고(CSS .is-active만 보임), JS는 어느 게 .is-active인지
+     토글만 한다 — 크롤러는 숨김 여부와 무관하게 전부 읽는다. #}
+  <div class="sp-carriers-body" data-carrier-group>
+    <div class="sp-carriers-names" role="list">
+      {% for c in s.detail.carriers %}
+      <button type="button" class="sp-carrier-name{% if loop.first %} is-active{% endif %}{% if c.small %} sp-carrier-name--small{% endif %}" data-carrier-name data-carrier-idx="{{ loop.index0 }}">{{ c.name }}</button>
+      {% endfor %}
+    </div>
+    <div class="sp-carriers-panel">
+      {% for c in s.detail.carriers %}
+      <div class="sp-carrier-panel-item{% if loop.first %} is-active{% endif %}" data-carrier-panel-item data-carrier-idx="{{ loop.index0 }}">
+        <div class="sp-carrier-chips">{% for prod in c.products %}<span class="sp-carrier-chip">{{ prod }}</span>{% endfor %}</div>
+        {% if c.desc %}<p class="sp-carrier-panel-desc">{{ c.desc }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
   </div>
   <p class="sp-carriers-desc">{{ s.detail.desc }}</p>
   <a class="sp-carriers-link" href="{{ s.detail.desc_link_href }}">{{ s.detail.desc_link }}</a>
 </section>
+<script>
+(function () {
+  var root = document.querySelector('[data-carrier-group]');
+  if (!root) return;
+  var names = root.querySelectorAll('[data-carrier-name]');
+  var items = root.querySelectorAll('[data-carrier-panel-item]');
+  function activate(idx) {
+    for (var i = 0; i < names.length; i++) names[i].classList.toggle('is-active', names[i].dataset.carrierIdx === idx);
+    for (var j = 0; j < items.length; j++) items[j].classList.toggle('is-active', items[j].dataset.carrierIdx === idx);
+  }
+  for (var k = 0; k < names.length; k++) {
+    names[k].addEventListener('mouseenter', function (e) { activate(e.currentTarget.dataset.carrierIdx); });
+    names[k].addEventListener('focus', function (e) { activate(e.currentTarget.dataset.carrierIdx); });
+  }
+})();
+</script>
 {% else %}
 {% set rhythm.i = rhythm.i + 1 %}
-<section class="sp-section{% if rhythm.i % 2 == 1 %} sp-bg-tint{% endif %}" id="detail">
+<section class="sp-section{% if slug in ['products','settlement','start'] %} pc-only{% endif %}{% if rhythm.i % 2 == 1 %} sp-bg-tint{% endif %}" id="detail">
   <div class="sp-detail-head" data-reveal>
     <span class="hp-label">{{ s.detail.label }}</span>
     <h2>{{ s.detail.headline }}</h2>
@@ -240,8 +404,11 @@
    섹션 하나로 묶는다. #}
 <section class="sp-section{% if rhythm.i % 2 == 1 %} sp-bg-tint{% endif %}" id="faq">
   {% if s.faq %}
-  <h2 class="sp-proof-title">자주 묻는 질문</h2>
-  <div style="margin-top:32px">
+  {# 나머지 페이지 지시서(2026-12-02 §1202c) — 시안(02_상품)에 FAQ가 있는 상품 페이지는
+     모바일에서도 같은 제목의 아코디언으로 그대로 보인다. 시안에 FAQ가 없는 정산·거래
+     시작은 pc-only로 숨기고, 같은 real 문항을 아래 "더 알아보기"(규칙 3) 안에 넣는다. #}
+  <h2 class="sp-proof-title m-section-title{% if slug in ['settlement','start'] %} pc-only{% endif %}">자주 묻는 질문</h2>
+  <div class="m-accordion-card{% if slug in ['settlement','start'] %} pc-only{% endif %}" style="margin-top:32px">
     {% for item in s.faq %}
     <details class="sp-faq-item" data-reveal{% if loop.first %} open{% endif %}>
       <summary>{{ item.q }}</summary>
@@ -252,6 +419,93 @@
   {% endif %}
 
   {% include "partials/_related_confirm.html" %}
+
+  {# 시안에 없는 기존 내용(통계·약속카드·안내문 등)은 지우지 않고 맨 아래 "더 알아보기"
+     한 카드 안 아코디언으로 모은다(규칙 3). FAQ와 중복 질문 없게 — settlement·start는
+     바로 위에서 숨긴 FAQ 문항도 여기 안에 같이 넣는다. #}
+  {% if slug == 'products' %}
+  <details class="m-more m-only" style="margin-top:20px">
+    <summary>더 알아보기</summary>
+    <div class="m-more-body">
+      <div class="m-more-group">
+        <div class="m-more-item">
+          <p class="m-more-item-title">취급 통신사 수</p>
+          <p class="m-body-muted">{{ s.proof.facts[0].value }} {{ s.proof.facts[0].label }} · {{ s.proof.facts[1].value }} {{ s.proof.facts[1].label }}({{ s.proof.facts[1].desc }}) · {{ s.proof.facts[2].value }} {{ s.proof.facts[2].label }}</p>
+        </div>
+        {% for card in s.cards if card.mockup %}
+        <div class="m-more-item">
+          <p class="m-more-item-title">{{ card.title }}</p>
+          <p class="m-body-muted">{{ card.desc }}</p>
+        </div>
+        {% endfor %}
+        <div class="m-more-item">
+          <p class="m-more-item-title">{{ s.detail.eyebrow }}</p>
+          <p class="m-body-muted">{{ s.detail.desc }} {{ s.detail.foot_note }}</p>
+        </div>
+      </div>
+    </div>
+  </details>
+  {% elif slug == 'settlement' %}
+  <details class="m-more m-only" style="margin-top:20px">
+    <summary>더 알아보기</summary>
+    <div class="m-more-body">
+      <div class="m-more-group">
+        <div class="m-more-item">
+          <p class="m-more-item-title">{{ s.statement.headline_ink }} {{ s.statement.headline_green }}</p>
+          <p class="m-body-muted">{{ s.statement.body }}</p>
+        </div>
+        <div class="m-more-item">
+          <p class="m-more-item-title">{{ s.cards[2].title }}</p>
+          <p class="m-body-muted">{{ s.cards[2].desc }}</p>
+        </div>
+        {% for step in page.flow_steps_1 %}
+        <div class="m-more-item">
+          <p class="m-more-item-title">{{ step.text }}</p>
+          <p class="m-body-muted">{{ step.sub }}</p>
+        </div>
+        {% endfor %}
+        <div class="m-more-item">
+          <p class="m-more-item-title">{{ page.db_history_heading }}</p>
+          <p class="m-body-muted">{{ page.db_history_text }}</p>
+          <p class="m-body-muted">{{ page.db_history_tagline }}</p>
+        </div>
+        {% for item in s.faq %}
+        <div class="m-more-item">
+          <p class="m-more-item-title">{{ item.q }}</p>
+          <p class="m-body-muted">{{ item.a }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </details>
+  {% elif slug == 'start' %}
+  <details class="m-more m-only" style="margin-top:20px">
+    <summary>더 알아보기</summary>
+    <div class="m-more-body">
+      <div class="m-more-group">
+        <div class="m-more-item">
+          <p class="m-more-item-title">{{ s.detail.headline }}</p>
+          {% for row in s.detail.rows %}
+          <p class="m-body-muted">{{ row.title }} — {{ row.desc }}</p>
+          {% endfor %}
+        </div>
+        {% if s.detail.extra_links %}
+        {% for l in s.detail.extra_links %}
+        <div class="m-more-item">
+          <a class="m-body" style="color:var(--m-accent-text)" href="{{ page_href(l.href) }}">{{ l.text }}</a>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% for item in s.faq %}
+        <div class="m-more-item">
+          <p class="m-more-item-title">{{ item.q }}</p>
+          <p class="m-body-muted">{{ item.a }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </details>
+  {% endif %}
 </section>
 
 {{ cta_mod.render(s.cta) }}

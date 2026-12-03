@@ -18,6 +18,12 @@
   var stage = document.querySelector('[data-ad-stage]');
   if (!stage) return;
 
+  // 인트로분리_지시서(2026-12-03) §1 — #why가 없으면 이 무대는 홈이 아니라 단독
+  // /summary 페이지다. standalone이면: (a) 모바일도 캔버스 인트로를 그대로 재생하고
+  // (§1201d-0 모바일 생략은 "홈"에만 적용), (b) why 묶음은 로드할 게 없고,
+  // (c) 끝났을 때(스크롤/버튼) 제자리에서 #why를 보여주는 대신 홈(/)으로 이동한다.
+  var standalone = !document.getElementById('why');
+
   // 인트로일방향전환 지시서(2026-11-30) §A-6 — 인트로는 늘 화면을 덮는 막(overlay)일
   // 뿐 문서 길이에 한 번도 끼어들지 않는다(막 전환 전후로 scrollY는 항상 0). 그런데도
   // 브라우저가 새로고침·뒤가기에서 예전 스크롤 위치를 되돌리려 하면 그 틈에 어긋날 수
@@ -48,7 +54,7 @@
   // ad-pending을 안 달아서 스크롤 잠금도 안 건다. .hp-ad-stage는 기본 display:none
   // (html.ad-pending일 때만 보임, static/home-ad.css)이라 따로 숨길 필요도 없다 —
   // 바로 아래 #why 본문이 처음부터 그냥 보인다. reveal·캐러셀·차트 JS만 끼워 넣는다.
-  if (!forced && window.matchMedia && window.matchMedia('(max-width:899px)').matches) {
+  if (!standalone && !forced && window.matchMedia && window.matchMedia('(max-width:899px)').matches) {
     loadWhyBundle();
     return;
   }
@@ -722,7 +728,8 @@
   function loadWhyBundle() {
     // §B-4 "인트로가 끝난 뒤에 초기화" — why 섹션의 리빌·캐러셀·차트·trail 스크립트는
     // 재생 중엔 아예 안 받다가(메인 스레드 안 나눠 씀), 끝난 뒤 한 번만 끼워 넣는다.
-    if (whyBundleLoaded) return;
+    // standalone(/summary)엔 why 묶음도 #hp-why-bundle-hrefs도 없다 — 불러올 게 없다.
+    if (standalone || whyBundleLoaded) return;
     whyBundleLoaded = true;
     var hrefsEl = document.getElementById('hp-why-bundle-hrefs');
     var hrefs = {};
@@ -746,6 +753,10 @@
   // 떠나보내는 연출(또는 와이프가 대신 덮어 줬다면 그냥 숨김) + 입력·루프 전부 해제
   // + 스크롤 잠금 해제.
   function finishExit() {
+    // standalone(/summary) — 제자리에 보여줄 #why가 없으니 홈으로 이동한다. 이 시점은
+    // beginExit의 "슈우웅" 전환이 다 끝난 뒤(§4) 또는 wipeToWhy가 화면을 완전히 덮은
+    // 뒤(coverDoneAt+30)라 전환 중간에 끊기는 것처럼 보이지 않는다.
+    if (standalone) { location.href = '/'; return; }
     detachPlaybackInput();
     window.removeEventListener('resize', onResize);
     stopCanvas();
@@ -1118,6 +1129,7 @@
   // (스크롤 잠금도 풀어) 바로 아래 왜 ENTER 본문부터 보이게 한다.
   function forceSettleBroken() {
     hideLoading();
+    if (standalone) { location.href = '/'; return; }
     html.classList.remove('ad-pending');
     stage.style.display = 'none';
   }

@@ -194,3 +194,191 @@
 .hp-closing .sp-cta-brand{ color:rgba(255,255,255,.75) !important; }
 .hp-closing .hp-two-tone-block .hp-ink,
 .hp-closing .hp-two-tone-block .hp-green{ color:#fff !important; }
+
+/* 나머지 페이지 지시서(2026-12-02 §1202c) ========================================== */
+/* 공통 — 시안이 있든 없든 sub_intro/sub_board/glossary/guide/blog/stories 전부가
+   공유하는 부품(sub.css·article.css·toc.css, 전부 mobile.css보다 head에서 "나중"에
+   로드되므로 같은 특이도 동점이면 늦게 로드된 쪽이 이김 — !important 필요,
+   1202에서 확인한 원인과 동일). 페이지별 분기 없이 클래스 선택자만으로 전부 처리되게
+   써서 about·startup 등 시안 없는 페이지도 자동으로 같은 부품을 받는다(규칙 3 "조합만"). */
+
+/* 1) 히어로 — 장식 선화 제거(규칙 7), 버튼 줄 숨김(바텀탭 상담·헤더 전화·맨아래
+   CTA 띠가 이미 같은 동작), 제목 크기를 스티치 headline-lg로. */
+.sp-hero-sketch{ display:none !important; }
+.sp-hero--sketch .sp-hero-frame{ padding-bottom:0 !important; }
+.sp-hero--sketch .sp-hero-body > div:first-child{ padding-bottom:0 !important; }
+.sp-hero--has-facts.sp-hero--sketch .sp-hero-body > div:first-child{ padding-bottom:0 !important; }
+.sp-hero-body{ padding:24px var(--m-page-margin) 28px !important; }
+.sp-hero-headline{ font-size:25px !important; line-height:34px !important; letter-spacing:-.4px !important; margin:0 0 8px !important; }
+.sp-hero-sub{ font-size:15px !important; line-height:23px !important; color:var(--m-ink-muted) !important; max-width:none !important; margin:0 !important; }
+.sp-hero-label{ font-size:12px !important; }
+.sp-hero-ctas{ display:none !important; }
+.breadcrumb{ font-size:12px !important; }
+
+/* 2) 섹션 리듬 — 살구/크림 번갈이 띠 전부 크림 하나로(규칙 4), 위아래 여백도 줄인다
+   (규칙 8 길이 목표). */
+.sp-bg-tint::before{ background:var(--m-bg) !important; }
+.sp-section, .sp-proof{ padding-top:28px !important; padding-bottom:28px !important; }
+.sp-section--after-hero{ padding-top:24px !important; }
+
+/* 3) 근거 숫자 카드(.sp-num-*, 2~3곳 proof 섹션 공용) — 낮게(규칙 5), 흰 카드 톤. */
+.sp-num-card{ background:var(--m-card) !important; border:1px solid var(--m-border) !important; border-radius:var(--m-radius-lg) !important; padding:16px !important; min-height:88px; display:flex !important; flex-direction:column; justify-content:center; gap:4px; }
+.sp-num-card:first-child{ background:var(--m-card) !important; }
+.sp-num-card:first-child .sp-num-value{ color:var(--m-accent-text) !important; }
+.sp-num-card:first-child .sp-num-label{ color:var(--m-ink-muted) !important; }
+.sp-num-value{ font-size:22px !important; color:var(--m-ink) !important; }
+.sp-num-label{ font-size:13px !important; color:var(--m-ink-muted) !important; margin-top:2px !important; }
+.sp-num-desc{ font-size:12px !important; color:var(--m-ink-muted) !important; }
+
+/* 4) 약속 카드 3~4개(.sp-card, 어두운 320px 큰 카드) — 흰 m-card 톤의 짧은 카드로. */
+.sp-card{ background:var(--m-card) !important; color:var(--m-ink) !important; border:1px solid var(--m-border) !important; border-radius:var(--m-radius-lg) !important; padding:16px !important; min-height:0 !important; gap:12px !important; }
+.sp-card-head h3{ font-size:15px !important; font-weight:700 !important; color:var(--m-ink) !important; }
+.sp-card-index{ color:var(--m-ink-muted) !important; font-size:12px !important; }
+.sp-card-desc{ color:var(--m-ink-muted) !important; font-size:13px !important; }
+/* 인트로분리·커서_지시서(2026-12-03) §3 — /about 팀 카드만 모바일도 15px 이상. */
+.sp-cards--about .sp-card-desc{ font-size:15px !important; line-height:1.6 !important; }
+.sp-card-big{ color:var(--m-accent-text) !important; font-size:26px !important; }
+.sp-card-big--green{ color:var(--m-accent-text) !important; }
+.sp-card-bullets li{ color:var(--m-ink-muted) !important; }
+.sp-card-bullets li::before{ color:var(--m-accent) !important; }
+.sp-week-row{ color:var(--m-ink-muted) !important; }
+.sp-week-day{ color:var(--m-ink) !important; }
+.sp-record-tag{ color:var(--m-accent-text) !important; }
+.sp-record-row{ color:var(--m-ink) !important; }
+
+/* 5) 정산 원장/서류 행 목록(.sp-row-*) — m-list-card 톤 카드 행. */
+.sp-row-scroll{ border:1px solid var(--m-border) !important; border-radius:var(--m-radius-lg) !important; background:var(--m-card) !important; padding:0 16px !important; }
+.sp-row{ border-top-color:var(--m-border) !important; }
+.sp-row:last-child{ border-bottom-color:var(--m-border) !important; }
+.sp-row-title{ color:var(--m-ink) !important; font-size:14px !important; }
+.sp-row-desc{ color:var(--m-ink-muted) !important; font-size:12px !important; }
+.sp-row-tag{ color:var(--m-accent-text) !important; }
+.sp-detail-head h2{ font-size:17px !important; font-weight:700 !important; margin:0 !important; }
+.sp-detail-source,
+.sp-detail-expand{ font-size:12px !important; }
+
+/* 6) 맨 아래 CTA 띠(.sp-cta, 소개형·게시판형 서브페이지 공용) — 홈 .hp-closing과
+   같은 주황 띠(규칙 4 예외). */
+.sp-cta{ background:var(--m-accent) !important; padding:32px var(--m-page-margin) !important; border-radius:var(--m-radius-lg) !important; margin:0 var(--m-page-margin) !important; text-align:left !important; }
+.sp-cta-inner{ max-width:none !important; }
+.sp-cta-brand{ color:rgba(255,255,255,.75) !important; font-size:12px !important; }
+.sp-cta h2{ color:#fff !important; font-size:15px !important; font-weight:700 !important; line-height:23px !important; margin:0 0 16px !important; }
+.sp-cta-ctas{ flex-direction:column !important; justify-content:flex-start !important; }
+.sp-cta .hp-pill{ width:100%; }
+.sp-cta .hp-pill--inverted{ background:var(--m-card) !important; color:var(--m-accent-text) !important; }
+.sp-cta .hp-pill--outline{ display:none !important; } /* 전화 버튼은 헤더에 이미 있음(스티치와 동일) */
+
+/* 7) FAQ·블로그 목록 분류 탭(.sp-board-tabs) — 알약 칩(스티치 정보마당 칩과 같은 어휘). */
+.sp-board-tabs{ display:flex !important; gap:8px !important; overflow-x:auto !important; flex-wrap:nowrap !important; margin-bottom:16px !important; -ms-overflow-style:none; scrollbar-width:none; }
+.sp-board-tabs::-webkit-scrollbar{ display:none; }
+.sp-board-tab{ flex:0 0 auto; border-radius:999px !important; background:var(--m-card) !important; border:1px solid var(--m-border) !important; color:var(--m-ink-muted) !important; font-size:13px !important; padding:9px 16px !important; }
+.sp-board-tab.is-active{ background:var(--m-accent) !important; border-color:var(--m-accent) !important; color:var(--m-ink) !important; }
+.sp-board-search{ max-width:none !important; border-color:var(--m-border) !important; border-radius:var(--m-radius-md) !important; margin-bottom:20px !important; }
+
+/* 8) 블로그 추천 카드(.sp-board-feature-card)·목록 행(.sp-board-row) — m-card 톤. */
+.sp-board-feature-card{ background:var(--m-card) !important; color:var(--m-ink) !important; border:1px solid var(--m-border) !important; border-radius:var(--m-radius-lg) !important; padding:16px !important; min-height:0 !important; }
+.sp-board-feature-card .sp-board-tag{ color:var(--m-accent-text) !important; }
+.sp-board-feature-title{ font-size:15px !important; font-weight:700 !important; }
+.sp-board-feature-foot{ color:var(--m-ink-muted) !important; }
+.sp-board-row{ border-top-color:var(--m-border) !important; padding:14px 0 !important; }
+.sp-board-row:last-child{ border-bottom-color:var(--m-border) !important; }
+.sp-board-thumb{ display:none !important; } /* 실제 사진 없음 — 빈 회색 박스만 남느니 생략 */
+.sp-board-tag{ color:var(--m-accent-text) !important; }
+.sp-board-title{ color:var(--m-ink) !important; font-size:15px !important; }
+.sp-board-excerpt{ color:var(--m-ink-muted) !important; }
+.sp-board-date{ color:var(--m-ink-muted) !important; }
+.sp-board-contact{ background:var(--m-accent-soft) !important; border-radius:var(--m-radius-lg) !important; }
+.sp-board-page.is-active{ background:var(--m-accent) !important; color:var(--m-ink) !important; }
+
+/* 9) 정보마당 공통 칩 메뉴(.sp-info-tabs, toc.css — PC는 1200px부터만 보이던 가로
+   탭 줄을 모바일 전용으로 다시 보인다. 왼쪽 "윙 메뉴"(.info-wing)는 그대로 숨김
+   유지 — 모바일엔 흰 패널을 둘 자리가 없다). */
+.sp-info-tabs{ display:block !important; max-width:none !important; padding:0 !important; margin:0 0 16px !important; }
+.info-tabs-row{ display:flex !important; gap:8px !important; overflow-x:auto !important; flex-wrap:nowrap !important; -ms-overflow-style:none; scrollbar-width:none; margin:0 var(--m-page-margin) !important; padding:0 var(--m-page-margin) !important; width:auto !important; }
+.info-tabs-row::-webkit-scrollbar{ display:none; }
+.info-tabs-pill{ flex:0 0 auto; white-space:nowrap; border-radius:999px !important; background:var(--m-card) !important; border:1px solid var(--m-border) !important; color:var(--m-ink-muted) !important; font-size:13px !important; font-weight:600 !important; padding:9px 16px !important; }
+.info-tabs-pill.is-active{ background:var(--m-accent) !important; border-color:var(--m-accent) !important; color:var(--m-ink) !important; }
+.info-tabs-chapters{ display:flex !important; gap:16px !important; overflow-x:auto !important; flex-wrap:nowrap !important; margin:12px var(--m-page-margin) 0 !important; padding:0 var(--m-page-margin) !important; -ms-overflow-style:none; scrollbar-width:none; }
+.info-tabs-chapters::-webkit-scrollbar{ display:none; }
+.info-tabs-chapters a{ white-space:nowrap; font-size:13px !important; color:var(--m-ink-muted) !important; }
+.info-tabs-chapters a.is-current{ color:var(--m-accent-text) !important; }
+
+/* 10) 용어 사전 항목(.glossary-term) — 제목·문단 크기만. */
+.glossary-term h2{ font-size:15px !important; font-weight:700 !important; margin:0 0 6px !important; }
+.glossary-term p{ font-size:14px !important; line-height:1.6 !important; color:var(--m-ink-muted) !important; }
+.glossary-term + .glossary-term{ margin-top:20px !important; padding-top:20px !important; border-top:1px solid var(--m-border) !important; }
+
+/* 11) 읽기형 글 페이지(가이드 챕터·블로그 글, article.css) — 본문 타이포·카드류를
+   모바일 폭에 맞게. 2단 그리드였던 보조 카드류는 전부 1열로. */
+.article-wrap{ padding-left:var(--m-page-margin) !important; padding-right:var(--m-page-margin) !important; }
+.post-head h1{ font-size:22px !important; line-height:30px !important; }
+.post-category{ font-size:12px !important; }
+.lead{ font-size:15px !important; line-height:23px !important; color:var(--m-ink-muted) !important; }
+.article-wrap h2{ font-size:17px !important; font-weight:700 !important; margin:32px 0 12px !important; }
+.article-wrap p{ font-size:15px !important; line-height:24px !important; }
+.doc-grid,
+.cards{ grid-template-columns:1fr !important; gap:12px !important; }
+.doc-card,
+.cards .card{ background:var(--m-card) !important; border:1px solid var(--m-border) !important; border-radius:var(--m-radius-lg) !important; }
+.icon-steps{ gap:12px !important; }
+.icon-step{ background:var(--m-card) !important; border:1px solid var(--m-border) !important; border-radius:var(--m-radius-lg) !important; }
+.mid-cta{ background:var(--m-accent-soft) !important; border-radius:var(--m-radius-lg) !important; }
+.mid-cta .btn-primary{ background:var(--m-accent) !important; color:#fff !important; border-radius:var(--m-radius-md) !important; }
+.post-author-box{ background:var(--m-card) !important; border:1px solid var(--m-border) !important; border-radius:var(--m-radius-lg) !important; }
+.hp-first-view-cta{ background:var(--m-accent) !important; color:#fff !important; border-radius:var(--m-radius-md) !important; }
+.table-scroll table{ font-size:13px !important; }
+
+/* 12) 법률/편집원칙처럼 꾸밈 없는 .wrap 섹션(privacy.html·editorial.html) — 좌우
+   20px, 제목·문단 크기만(#home-intro 전용이던 규칙을 모든 .wrap으로 넓힌다). */
+.wrap{ padding-left:var(--m-page-margin) !important; padding-right:var(--m-page-margin) !important; }
+.wrap h1{ font-size:22px !important; line-height:30px !important; }
+.wrap h2{ font-size:16px !important; font-weight:700 !important; margin:0 0 8px !important; }
+.wrap .lead{ font-size:15px !important; }
+.wrap .ol-list li{ font-size:14px !important; line-height:1.6 !important; }
+
+/* ---------- 상품·정산·거래시작 전용 새 부품(시안 구조, 1202c §1) ---------- */
+/* 통신사 3x2 타일(상품) */
+/* 인트로분리·커서_지시서(2026-12-03 §4-2) — 통신사 6+1개, 눌러서 펼침(네이티브 <details>). */
+.m-carrier-accordion{ display:flex; flex-direction:column; gap:8px; }
+.m-carrier-item{ background:var(--m-card); border:1px solid var(--m-border); border-radius:var(--m-radius-lg); padding:0 16px; }
+.m-carrier-item summary{ list-style:none; padding:16px 0; font-size:16px; font-weight:700; color:var(--m-ink); display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
+.m-carrier-item summary::-webkit-details-marker{ display:none; }
+.m-carrier-item summary::after{ content:'+'; font-size:20px; font-weight:400; color:var(--m-ink-muted); transition:transform .2s ease; }
+.m-carrier-item[open] summary::after{ transform:rotate(45deg); }
+.m-carrier-item--small summary{ font-size:14px; font-weight:600; color:var(--m-ink-muted); padding:12px 0; }
+.m-carrier-item-body{ padding:0 0 16px; }
+.m-carrier-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.m-carrier-chip{ padding:6px 12px; border-radius:999px; background:var(--m-accent-soft); color:var(--m-ink); font-size:13px; font-weight:600; }
+
+/* 3단 흐름(정산) — 원 3개 + 화살표, 그 아래 3단 라벨 */
+.m-step-flow{ display:flex; align-items:center; justify-content:center; gap:8px; }
+.m-step-flow-circle{ width:32px; height:32px; border-radius:999px; background:var(--m-accent-soft); color:var(--m-ink); font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.m-step-flow-circle--on{ background:var(--m-accent); }
+.m-step-flow-arrow{ color:var(--m-border); flex:0 0 auto; }
+.m-step-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:16px; text-align:center; }
+.m-step-grid-item{ font-size:13px; line-height:18px; color:var(--m-ink); font-weight:600; }
+.m-step-grid-item--on{ color:var(--m-accent-text); }
+
+/* 큰 수치 하이라이트(정산) */
+.m-highlight{ text-align:left; }
+.m-highlight-num{ font-size:22px; font-weight:800; color:var(--m-ink); letter-spacing:-.02em; }
+.m-highlight-num .m-num--accent{ font-size:22px; }
+.m-highlight-label{ font-size:13px; color:var(--m-ink-muted); margin-top:4px; }
+
+/* 고객정보 마스킹 예시 박스(정산) */
+.m-privacy-box{ background:var(--m-bg); border:1px solid var(--m-border); border-radius:var(--m-radius-md); padding:12px 16px; display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+.m-privacy-row{ display:flex; justify-content:space-between; gap:12px; font-size:13px; }
+.m-privacy-row span:first-child{ color:var(--m-ink-muted); }
+.m-privacy-row span:last-child{ color:var(--m-ink); font-variant-numeric:tabular-nums; }
+
+/* 세로 타임라인(거래 시작) */
+.m-timeline{ display:flex; flex-direction:column; }
+.m-timeline-item{ display:flex; gap:12px; align-items:flex-start; }
+.m-timeline-rail{ display:flex; flex-direction:column; align-items:center; flex:0 0 auto; }
+.m-timeline-num{ width:28px; height:28px; border-radius:999px; background:var(--m-accent-soft); color:var(--m-ink); font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums; }
+.m-timeline-num--on{ background:var(--m-accent); }
+.m-timeline-line{ width:1px; flex:1 1 auto; background:var(--m-border); margin:4px 0; min-height:20px; }
+.m-timeline-body{ padding-top:2px; padding-bottom:20px; }
+.m-timeline-item:last-child .m-timeline-body{ padding-bottom:0; }
+.m-timeline-title{ font-size:15px; font-weight:700; color:var(--m-ink); }
+.m-timeline-desc{ font-size:13px; color:var(--m-ink-muted); margin-top:2px; }
