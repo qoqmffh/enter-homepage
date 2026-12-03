@@ -25,6 +25,19 @@ body{
 a{color:inherit; text-decoration:none}
 ::selection{background:var(--yellow); color:var(--ink)}
 :focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+/* 재구성_지시서(2026-12-03 §1) — 윈도우 기본 화살표·손 모양 그대로, 색만 주황(#E5702A)인
+   이미지 커서(JS로 따라다니는 커서 아님). SVG를 먼저 적어 고해상도(125·150% 배율)에서도
+   흐려지지 않고, 구형 브라우저용으로 같은 모양 PNG를 그 다음 폴백으로 둔다. 터치 기기
+   (pointer:coarse)는 애초에 마우스 커서가 없으니 손대지 않는다.
+   경로 주의 — 이 파일은 build_bundles()가 dist/static/common.<해시>.css로 묶어 쓰므로
+   url()은 "static/" 없이 bundle과 같은 디렉터리(dist/static/) 기준 상대경로로 적는다. */
+@media (hover:hover) and (pointer:fine){
+  html{ cursor:url(cursor/arrow.svg) 0 0, url(cursor/arrow.png) 0 0, auto; }
+  a, button, [role="button"], label, summary, .chip{
+    cursor:url(cursor/hand.svg) 6 0, url(cursor/hand.png) 6 0, pointer;
+  }
+  input:not([type="checkbox"]):not([type="radio"]), textarea{ cursor:text; }
+}
 /* ---------- 그리드 레일 (itsua.com 패턴 — .wrap 자체 배경이라 스태킹 이슈 없이 전 페이지에 자연히 적용됨, 신문형 comp 승인본 기준 더 촘촘하고 또렷하게) ---------- */
 .wrap{
   max-width:1040px; margin:0 auto; padding:0 16px;

@@ -39,6 +39,9 @@
   function setActiveGroup(num) {
     nav.setAttribute('data-active-group', num);
     if (!indicator) return;
+    /* 재구성_지시서(2026-12-03 §6) — 정보마당은 밑줄이 알약으로 미끄러지지 않는다
+       (알약 자체의 배경/글자색 변화로 충분 — static/megamenu.css). */
+    if (num === 'info') { indicator.style.opacity = '0'; return; }
     var btn = allNavItems.filter(function (b) { return b.getAttribute('data-group') === num; })[0];
     var label = btn && btn.querySelector('.hp-nav-group-label');
     if (!label) return;

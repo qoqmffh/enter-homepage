@@ -68,14 +68,22 @@
   <h2 class="m-section-title">{{ s.detail.headline }}</h2>
   {# 인트로분리·커서_지시서(2026-12-03) §4-2 — 호버가 없는 터치 기기는 통신사 이름을
      누르면 그 아래로 상품이 펼쳐지는 아코디언(6+1개, 네이티브 <details> — 펼침·접힘에
-     JS가 필요 없다). PC 호버 패널과 같은 데이터(s.detail.carriers)를 그대로 쓴다. #}
+     JS가 필요 없다). PC 호버 패널과 같은 데이터(s.detail.carriers)를 그대로 쓴다.
+     재구성_지시서(2026-12-03) §3 — 모양은 PC 패널과 같은 규칙(상품군 + 세부 상품,
+     칩·설명문장 없음). '그 외'도 small 모디파이어 제거(§2). #}
   <div class="m-carrier-accordion">
     {% for c in s.detail.carriers %}
-    <details class="m-carrier-item{% if c.small %} m-carrier-item--small{% endif %}">
+    <details class="m-carrier-item">
       <summary>{{ c.name }}</summary>
       <div class="m-carrier-item-body">
-        <div class="m-carrier-chips">{% for prod in c.products %}<span class="m-carrier-chip">{{ prod }}</span>{% endfor %}</div>
-        {% if c.desc %}<p class="m-caption" style="margin-top:8px">{{ c.desc }}</p>{% endif %}
+        <div class="m-carrier-lineup">
+          {% for lu in c.lineup %}
+          <div class="m-carrier-lineup-row">
+            <span class="m-carrier-lineup-group">{{ lu.group }}</span>
+            {% if lu['items'] %}<span class="m-carrier-lineup-items">{{ lu['items'] | join(' · ') }}</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
       </div>
     </details>
     {% endfor %}
@@ -223,13 +231,16 @@
   </div>
 </section>
 
+{# 재구성_지시서(2026-12-03 §2) — 취급상품 페이지는 이 카드 섹션 자체를 통째로 지운다
+   (히어로 다음 바로 통신사 섹션이 오게). 다른 페이지(정산·거래시작·회사소개 등)는 그대로. #}
+{% if slug != 'products' %}
 {% set rhythm.i = rhythm.i + 1 %}
-<section class="sp-section{% if slug in ['products','settlement','start'] %} pc-only{% endif %}{% if rhythm.i % 2 == 1 %} sp-bg-tint{% endif %}" id="cards">
+<section class="sp-section{% if slug in ['settlement','start'] %} pc-only{% endif %}{% if rhythm.i % 2 == 1 %} sp-bg-tint{% endif %}" id="cards">
   {# 모바일 앱형화면 지시서(2026-12-01 §1201c-4-2) 패턴 A — "약속" 카드류(3~4개)는
      모바일에서 세로로 안 쌓고 가로 스와이프(.hp-swipe-row, static/site.css) + 점 표시
      (바로 뒤 [data-swipe-dots], static/swipe-dots.js). #}
   <div class="sp-cards hp-swipe-row{% if slug == 'about' %} sp-cards--about{% endif %}">
-    {% for card in s.cards if slug != 'products' or card.mockup %}
+    {% for card in s.cards %}
     <div class="sp-card" data-reveal>
       <div class="sp-card-head">
         {% if card.h3_question %}
@@ -276,6 +287,7 @@
   </div>
   <div data-swipe-dots></div>
 </section>
+{% endif %}
 
 {% if s.detail.style == 'carriers' %}
 <section class="sp-carriers{% if slug in ['products','settlement','start'] %} pc-only{% endif %}" id="detail">
@@ -284,27 +296,35 @@
     <h2>{{ s.detail.headline }}</h2>
     <p class="sp-carriers-eyebrow">{{ s.detail.eyebrow }}</p>
   </div>
-  {# 인트로분리·커서_지시서(2026-12-03) §4-2 — 왼쪽 통신사 이름에 마우스를 올리면(또는
-     키보드 포커스) 오른쪽 빈 여백에 그 통신사의 취급 상품을 보여준다. 전 통신사 패널
-     내용은 처음부터 HTML에 다 있고(CSS .is-active만 보임), JS는 어느 게 .is-active인지
-     토글만 한다 — 크롤러는 숨김 여부와 무관하게 전부 읽는다. #}
+  {# 재구성_지시서(2026-12-03) §2/§3 — 왼쪽 통신사 이름에 마우스를 올리면(또는 키보드
+     포커스) 오른쪽 빈 여백에 그 통신사의 "상품 구성"을 왼쪽과 같은 서체로 보여준다(칩+설명
+     문장 박스는 없앴다 — 판매점 설명 문장은 FAQ로 이동, s.faq 참고). '그 외'도 다른
+     통신사와 같은 크기(§2 — small 모디파이어 제거). 전 통신사 패널 내용은 처음부터 HTML에
+     다 있고(CSS .is-active만 보임), JS는 어느 게 .is-active인지 토글만 한다 — 크롤러는
+     숨김 여부와 무관하게 전부 읽는다. lineup[].items는 팀장이 상품명을 주기 전까지 빈
+     배열(지어내기 금지) — 비어 있으면 상품군 이름만 보인다. #}
   <div class="sp-carriers-body" data-carrier-group>
     <div class="sp-carriers-names" role="list">
       {% for c in s.detail.carriers %}
-      <button type="button" class="sp-carrier-name{% if loop.first %} is-active{% endif %}{% if c.small %} sp-carrier-name--small{% endif %}" data-carrier-name data-carrier-idx="{{ loop.index0 }}">{{ c.name }}</button>
+      <button type="button" class="sp-carrier-name{% if loop.first %} is-active{% endif %}" data-carrier-name data-carrier-idx="{{ loop.index0 }}">{{ c.name }}</button>
       {% endfor %}
     </div>
     <div class="sp-carriers-panel">
       {% for c in s.detail.carriers %}
       <div class="sp-carrier-panel-item{% if loop.first %} is-active{% endif %}" data-carrier-panel-item data-carrier-idx="{{ loop.index0 }}">
-        <div class="sp-carrier-chips">{% for prod in c.products %}<span class="sp-carrier-chip">{{ prod }}</span>{% endfor %}</div>
-        {% if c.desc %}<p class="sp-carrier-panel-desc">{{ c.desc }}</p>{% endif %}
+        <div class="sp-carrier-lineup">
+          {% for lu in c.lineup %}
+          <div class="sp-carrier-lineup-row">
+            <span class="sp-carrier-lineup-group">{{ lu.group }}</span>
+            {% if lu['items'] %}<span class="sp-carrier-lineup-items">{{ lu['items'] | join(' · ') }}</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
       </div>
       {% endfor %}
     </div>
   </div>
   <p class="sp-carriers-desc">{{ s.detail.desc }}</p>
-  <a class="sp-carriers-link" href="{{ s.detail.desc_link_href }}">{{ s.detail.desc_link }}</a>
 </section>
 <script>
 (function () {

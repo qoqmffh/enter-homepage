@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{# 재구성_지시서(2026-12-03 §1) — static/cursor/arrow.png·static/cursor/hand.png는
+   HTML 태그가 아니라 static/common.css의 cursor:url() 폴백으로만 쓰인다. build.py의
+   미참조 PNG 스킵 로직(_load_reference_text)은 templates·content만 훑으므로, 이 주석이
+   없으면 두 PNG가 "안 쓰임"으로 오인돼 dist 복사에서 빠진다 — 지우지 말 것. #}
 {# 캐시 신선도(2026-11-25) — 카카오톡 인앱 WebView 등 일부 브라우저가 페이지를 길게
    캐시해 옛 버전을 보여주는 사례 대응. 브라우저가 매번 서버에 재확인(revalidate)하도록
    유도하는 메타 태그. 다만 이건 "힌트"일 뿐 강제력이 없다 — GitHub Pages 쪽 CDN이
@@ -115,7 +119,7 @@
 @font-face{
   font-family:'Pretendard Variable';
   font-style:normal;
-  font-display:optional;
+  font-display:swap;
   font-weight:300 800;
   src:url('__FONT_SUBSET_HREF__') format('woff2-variations');
 }

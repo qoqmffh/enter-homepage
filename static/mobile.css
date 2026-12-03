@@ -119,12 +119,6 @@
    자동 숨김(translateY) 애니메이션 중에도 배경 자체가 불투명이라 비침 없음. */
 .hp-header{ background:#FBF8F4 !important; }
 
-/* 2) 옛 PC 장식(.hp-trail 커서 잔상 칸)이 모바일 화면에 세로줄로 걸쳐 보임 — 터치
-   기기는 커서가 없어 애초에 그릴 일이 없는 장식이니 아예 display:none. 그리는
-   스크립트(home-poetic-trail.js)는 이미 자체적으로 hover:hover and pointer:fine
-   조건이 아니면 리스너를 안 거니(코드 확인됨) 따로 손 안 대도 된다. */
-.hp-trail{ display:none !important; }
-
 /* 5) 히어로 '정책표 받아보기' — 꽉 찬 폭 주황 버튼, 흰 글자(스티치 원본 코드는
    어두운 글자였으나 실제 화면 검수로 흰 글자가 낫다는 결정, 1202 지시서). 모서리는
    12px(--m-radius-md)로 — 버튼 전용은 lg(16px) 대신 md를 쓴다. */
@@ -345,10 +339,13 @@
 .m-carrier-item summary::-webkit-details-marker{ display:none; }
 .m-carrier-item summary::after{ content:'+'; font-size:20px; font-weight:400; color:var(--m-ink-muted); transition:transform .2s ease; }
 .m-carrier-item[open] summary::after{ transform:rotate(45deg); }
-.m-carrier-item--small summary{ font-size:14px; font-weight:600; color:var(--m-ink-muted); padding:12px 0; }
 .m-carrier-item-body{ padding:0 0 16px; }
-.m-carrier-chips{ display:flex; flex-wrap:wrap; gap:6px; }
-.m-carrier-chip{ padding:6px 12px; border-radius:999px; background:var(--m-accent-soft); color:var(--m-ink); font-size:13px; font-weight:600; }
+/* 재구성_지시서(2026-12-03 §3) — PC 패널과 같은 규칙: 칩·설명문장 대신 상품군+세부상품.
+   '그 외'도 다른 통신사와 같은 크기(--small 모디파이어 제거). */
+.m-carrier-lineup{ display:flex; flex-direction:column; gap:12px; }
+.m-carrier-lineup-row{ display:flex; align-items:baseline; flex-wrap:wrap; gap:10px; }
+.m-carrier-lineup-group{ font-size:16px; font-weight:800; color:var(--m-ink); }
+.m-carrier-lineup-items{ font-size:14px; color:var(--m-ink-muted); }
 
 /* 3단 흐름(정산) — 원 3개 + 화살표, 그 아래 3단 라벨 */
 .m-step-flow{ display:flex; align-items:center; justify-content:center; gap:8px; }

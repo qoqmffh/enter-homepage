@@ -12,8 +12,7 @@
    같은 HTML에 항상 존재하지만 pc-only/m-only로 뷰포트별 하나만 보이므로 실제 렌더
    기준 중복 H1은 없다 — 네이티브 <h1> 태그 자체는 이 한 곳뿐). #}
 
-<section class="hp-section hp-hero hp-trail-host" id="hero" data-trail="gray">
-  <div class="hp-trail pc-only" aria-hidden="true"></div>
+<section class="hp-section hp-hero" id="hero">
   {# 모바일 전면 재구성 지시서(2026-12-01 §1201d-4, 01_홈.png) — 제목·설명·버튼·전화를
      스티치 레이아웃으로. 문구는 그대로(p.hero.headline/subhead), 작은 라벨(h1_question)·
      장식 선화는 모바일에서 뺀다(§3-5). CTA는 기존 lead 모달을 그대로 연다
@@ -107,16 +106,14 @@
   </div>
 </section>
 
-<section class="hp-section hp-statement hp-trail-host hp-section--after-hero pc-only" id="statement" data-trail="gray">
-  <div class="hp-trail" aria-hidden="true"></div>
+<section class="hp-section hp-statement hp-section--after-hero pc-only" id="statement">
   <div class="hp-wrap hp-wrap--narrow">
     <h2 class="hp-headline-lg hp-center hp-two-tone" data-reveal>{{ p.statement.question }}</h2>
     <p class="hp-slogan-sub hp-center">{{ p.statement.headline_ink }} {{ p.statement.headline_green }}</p>
     <p class="hp-statement-desc hp-center" data-reveal>{{ p.statement.desc }}</p>
   </div>
   <div class="hp-wrap">
-    <div class="hp-photo-block hp-trail-host" data-photo-carousel data-interval="5000" data-trail="green" data-reveal>
-      <div class="hp-trail" aria-hidden="true"></div>
+    <div class="hp-photo-block" data-photo-carousel data-interval="5000" data-reveal>
       <div class="hp-photo-stage">
         {% for src in p.statement.photos %}
         <img class="hp-photo-img{% if loop.first %} is-active{% endif %}" {% if loop.first %}src="{{ src }}" loading="lazy"{% else %}data-src="{{ src }}" loading="lazy" decoding="async"{% endif %} width="1600" height="900" alt="ENTER {{ p.statement.photo_caption }} 업무 현장 {{ loop.index }}">
@@ -174,8 +171,7 @@
 </section>
 {% endif %}
 
-<section class="hp-section hp-features hp-trail-host pc-only" id="features" data-trail="gray">
-  <div class="hp-trail" aria-hidden="true"></div>
+<section class="hp-section hp-features pc-only" id="features">
   <div class="hp-wrap">
     <div class="hp-center hp-features-head" data-reveal>
       {{ m.section_label(p.features.label) }}
@@ -185,8 +181,7 @@
 
     <div class="hp-feature-grid">
     {% for card in p.features.cards %}
-    <div class="hp-feature-card hp-trail-host" data-trail="green" data-reveal>
-      <div class="hp-trail" aria-hidden="true"></div>
+    <div class="hp-feature-card" data-reveal>
       <div class="hp-feature-card-head">
         <h3 class="hp-headline-lg">{{ card.question }}</h3>
         <span class="hp-feature-index">/ {{ card.index }}</span>
@@ -312,8 +307,7 @@
   </div>
 </section>
 
-<section class="hp-section hp-bg-dark hp-promise hp-trail-host pc-only" id="promise" data-trail="green">
-  <div class="hp-trail" aria-hidden="true"></div>
+<section class="hp-section hp-bg-dark hp-promise pc-only" id="promise">
   <div class="hp-wrap hp-promise-grid">
     <div class="hp-promise-photo-col" data-reveal>
       <img class="hp-promise-photo-lg" src="{{ p.promise.photo_src }}" width="720" height="900" alt="" aria-hidden="true" loading="lazy">
@@ -447,8 +441,7 @@
   </div>
 </div>
 
-<section class="hp-section hp-bg-tint hp-start hp-trail-host pc-only" id="start" data-trail="gray">
-  <div class="hp-trail" aria-hidden="true"></div>
+<section class="hp-section hp-bg-tint hp-start pc-only" id="start">
   <div class="hp-wrap hp-wrap--narrow">
     <div class="hp-center hp-start-head" data-reveal>
       {{ m.section_label(p.start.label) }}
@@ -470,8 +463,7 @@
   </div>
 </section>
 
-<section class="hp-section hp-trust hp-trail-host pc-only" id="trust" data-trail="gray">
-  <div class="hp-trail" aria-hidden="true"></div>
+<section class="hp-section hp-trust pc-only" id="trust">
   <div class="hp-wrap">
     {{ m.section_label(p.trust.label) }}
     <h2 class="hp-headline-lg" data-reveal>{{ p.trust.question }}</h2>
@@ -491,8 +483,7 @@
   </div>
 </section>
 
-<section class="hp-section hp-bg-dark hp-carriers hp-trail-host pc-only" id="carriers" data-trail="green">
-  <div class="hp-trail" aria-hidden="true"></div>
+<section class="hp-section hp-bg-dark hp-carriers pc-only" id="carriers">
   <div class="hp-wrap">
     <div class="hp-carriers-label">{{ m.section_label(p.carriers.label) }}</div>
     <div class="hp-carriers-names">
@@ -531,8 +522,7 @@
   {% include "partials/_related_confirm.html" %}
 </section>
 
-<section class="hp-section hp-closing hp-trail-host" id="contact" data-trail="gray" data-fn-cta-band>
-  <div class="hp-trail" aria-hidden="true"></div>
+<section class="hp-section hp-closing" id="contact" data-fn-cta-band>
   <div class="hp-wrap hp-center">
     {% if site.cta_brand_line %}<p class="sp-cta-brand">{{ site.cta_brand_line }}</p>{% endif %}
     <h2 class="hp-display-lg hp-two-tone-block" data-scroll-fill data-reveal>

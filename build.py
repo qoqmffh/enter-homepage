@@ -134,7 +134,7 @@ JS_BUNDLES = {
     "common": ["static/megamenu.js", "static/swipe-dots.js"],
     "chrome": ["static/reveal.js", "static/sheet-drag.js", "static/lead-modal.js", "static/floatnav.js"],
     "why": [
-        "static/home-poetic.js", "static/home-poetic-cards.js", "static/home-poetic-trail.js",
+        "static/home-poetic.js", "static/home-poetic-cards.js",
         "static/voices-carousel.js", "static/why-carousels.js", "static/why-chart.js",
     ],
 }
@@ -1028,8 +1028,8 @@ def main():
     # 전용 페이지. 메뉴에는 안 넣고(한쪽 메뉴만) noindex·사이트맵 제외.
     pages["summary"] = {
         "template": "summary.html",
-        "title": "30초 요약 — ENTER 유선전문총판",
-        "meta_description": "ENTER 유선전문총판이 일하는 방식을 지도 스크롤 연출로 30초 안에 보여드립니다.",
+        "title": "ENTER 한눈에 보기 — ENTER 유선전문총판",
+        "meta_description": "ENTER 유선전문총판이 일하는 방식을 지도 스크롤 연출로 한눈에 보여드립니다.",
         "date_published": "2026-12-03",
         "date_modified": "2026-12-03",
         "noindex": True,

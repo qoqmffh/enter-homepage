@@ -3021,17 +3021,15 @@
           "LG헬로비전"
         ],
         "carriers": [
-          {"name": "SKT", "products": ["인터넷", "IPTV", "유심"]},
-          {"name": "SK브로드밴드", "products": ["인터넷", "IPTV", "유심"], "desc": "SK브로드밴드의 인터넷·IPTV 상품을 판매점 접수로 공급합니다. 가전렌탈·CCTV 결합도 함께 접수할 수 있습니다."},
-          {"name": "KT", "products": ["인터넷", "IPTV", "기가아이즈", "유심", "일반전화"], "desc": "KT 인터넷·IPTV 상품을 판매점 접수로 공급합니다. 통신사 상품 정책은 매일 아침 정책방에서 안내합니다."},
-          {"name": "LG U+", "products": ["인터넷", "IPTV", "소호", "CCTV", "인터넷전화"], "desc": "LG U+ 인터넷·IPTV 상품을 판매점 접수로 공급합니다. 유심(UIT) 연계 상품도 함께 다룹니다."},
-          {"name": "스카이라이프", "products": ["인터넷", "IPTV"], "desc": "스카이라이프·LG헬로비전의 IPTV·인터넷 상품도 같은 창구에서 접수합니다."},
-          {"name": "LG헬로비전", "products": ["인터넷", "IPTV"], "desc": "스카이라이프·LG헬로비전의 IPTV·인터넷 상품도 같은 창구에서 접수합니다."},
-          {"name": "그 외", "products": ["캡스", "렌탈", "유심단독"], "small": true}
+          {"name": "SKT", "products": ["인터넷", "IPTV", "유심"], "lineup": [{"group": "인터넷", "items": []}, {"group": "IPTV", "items": []}, {"group": "유심", "items": []}]},
+          {"name": "SK브로드밴드", "products": ["인터넷", "IPTV", "유심"], "lineup": [{"group": "인터넷", "items": []}, {"group": "IPTV", "items": []}, {"group": "유심", "items": []}]},
+          {"name": "KT", "products": ["인터넷", "IPTV", "기가아이즈", "유심", "일반전화"], "lineup": [{"group": "인터넷", "items": []}, {"group": "IPTV", "items": []}, {"group": "기가아이즈", "items": []}, {"group": "유심", "items": []}, {"group": "일반전화", "items": []}]},
+          {"name": "LG U+", "products": ["인터넷", "IPTV", "소호", "CCTV", "인터넷전화"], "lineup": [{"group": "인터넷", "items": []}, {"group": "IPTV", "items": []}, {"group": "소호", "items": []}, {"group": "CCTV", "items": []}, {"group": "인터넷전화", "items": []}]},
+          {"name": "스카이라이프", "products": ["인터넷", "IPTV"], "lineup": [{"group": "인터넷", "items": []}, {"group": "IPTV", "items": []}]},
+          {"name": "LG헬로비전", "products": ["인터넷", "IPTV"], "lineup": [{"group": "인터넷", "items": []}, {"group": "IPTV", "items": []}]},
+          {"name": "그 외", "products": ["캡스", "렌탈", "유심단독"], "lineup": [{"group": "캡스", "items": []}, {"group": "렌탈", "items": []}, {"group": "유심단독", "items": []}]}
         ],
         "desc": "인터넷 · IPTV · CCTV · 가전렌탈 · 유심까지, 유선은 한 곳에서 접수합니다.",
-        "desc_link": "취급 상품 보기 →",
-        "desc_link_href": "#cards",
         "foot_link": "정책 신청하기 →",
         "foot_note": "전국 전 권역 유선 영업망 지원"
       },
@@ -3051,6 +3049,22 @@
         {
           "q": "무선 상품도 취급하나요?",
           "a": "유심(UIT) 연계 상품은 취급하며, 무선 단가는 별도 문의 바랍니다."
+        },
+        {
+          "q": "SK브로드밴드 인터넷도 판매점 접수가 되나요?",
+          "a": "SK브로드밴드의 인터넷·IPTV 상품을 판매점 접수로 공급합니다. 가전렌탈·CCTV 결합도 함께 접수할 수 있습니다."
+        },
+        {
+          "q": "KT 인터넷도 판매점 접수가 되나요?",
+          "a": "KT 인터넷·IPTV 상품을 판매점 접수로 공급합니다. 통신사 상품 정책은 매일 아침 정책방에서 안내합니다."
+        },
+        {
+          "q": "LG U+ 인터넷도 판매점 접수가 되나요?",
+          "a": "LG U+ 인터넷·IPTV 상품을 판매점 접수로 공급합니다. 유심(UIT) 연계 상품도 함께 다룹니다."
+        },
+        {
+          "q": "스카이라이프·LG헬로비전도 접수할 수 있나요?",
+          "a": "스카이라이프·LG헬로비전의 IPTV·인터넷 상품도 같은 창구에서 접수합니다."
         }
       ],
       "cta": {

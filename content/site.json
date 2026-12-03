@@ -77,7 +77,7 @@
         "links": [
           {"label": "왜 ENTER인가", "slug": "why", "desc": "숫자로 보는 정책·정산"},
           {"label": "회사소개", "slug": "about", "desc": "2010년부터 유선 한 길"},
-          {"label": "30초 요약", "slug": "summary", "desc": "일하는 방식을 30초로"}
+          {"label": "ENTER 한눈에 보기", "slug": "summary", "desc": "일하는 방식을 한눈에"}
         ]
       },
       {

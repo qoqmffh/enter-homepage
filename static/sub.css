@@ -254,26 +254,27 @@
 .sp-carriers-head{ max-width:1200px; margin:0 auto; }
 .sp-carriers-head h2{ font-size:28px; font-weight:800; letter-spacing:-.01em; margin:10px 0 0; }
 .sp-carriers-eyebrow{ font-size:12px; color:#F2A16E; font-weight:600; margin:14px 0 0; }
-.sp-carriers-names{ max-width:1200px; margin:18px auto 0; }
 .sp-carriers-desc{ max-width:1200px; margin:24px auto 0; font-size:14px; color:rgba(255,255,250,.7); line-height:1.6; }
-.sp-carriers-link{ max-width:1200px; display:block; margin:14px auto 0; font-size:14px; font-weight:600; color:var(--hp-white); }
-.sp-carriers-link:hover{ color:#F2A16E; }
 
-/* 인트로분리·커서_지시서(2026-12-03) §4-2 — 왼쪽 통신사 이름 + 오른쪽 호버 패널. */
+/* 재구성_지시서(2026-12-03) §2/§3 — 왼쪽 통신사 이름 + 오른쪽 "상품 구성"(칩·설명문장
+   박스 없음 — 판매점 설명 문장은 FAQ로 이동). '그 외'도 다른 통신사와 같은 크기·굵기라
+   --small 모디파이어는 없앴다. */
 .sp-carriers-body{ max-width:1200px; margin:18px auto 0; display:grid; grid-template-columns:1.1fr 1fr; gap:48px; align-items:start; }
 .sp-carrier-name{ all:unset; display:block; width:100%; cursor:pointer; text-align:left; font-size:40px; font-weight:800; letter-spacing:-.02em; line-height:1.25; color:rgba(255,255,250,.5); transition:color .2s ease; }
 .sp-carrier-name:hover, .sp-carrier-name:focus-visible{ color:rgba(255,255,250,.85); }
 .sp-carrier-name.is-active{ color:#F2A16E; }
-.sp-carrier-name--small{ font-size:20px; font-weight:700; margin-top:8px; color:rgba(255,255,250,.4); }
-.sp-carrier-name--small:hover, .sp-carrier-name--small:focus-visible{ color:rgba(255,255,250,.65); }
-.sp-carrier-name--small.is-active{ color:#F2A16E; }
-.sp-carriers-panel{ position:relative; background:rgba(255,255,250,.06); border:1px solid rgba(255,255,250,.14); border-radius:var(--radius-card); padding:28px; min-height:180px; }
+/* 박스(배경·테두리) 제거 — padding·min-height만 남겨 통신사 전환 시 레이아웃이
+   안 튀게 한다(KT 5줄 기준으로 넉넉히). */
+.sp-carriers-panel{ position:relative; padding:4px 0; min-height:260px; }
 .sp-carrier-panel-item{ display:none; }
 .sp-carrier-panel-item.is-active{ display:block; animation:spCarrierFade .2s ease; }
 @keyframes spCarrierFade{ from{ opacity:0 } to{ opacity:1 } }
-.sp-carrier-chips{ display:flex; flex-wrap:wrap; gap:8px; }
-.sp-carrier-chip{ display:inline-block; padding:8px 14px; border-radius:999px; background:rgba(255,255,250,.1); color:var(--hp-white); font-size:14px; font-weight:600; }
-.sp-carrier-panel-desc{ margin:20px 0 0; font-size:14px; color:rgba(255,255,250,.7); line-height:1.6; }
+/* "상품 구성" — 왼쪽 통신사 이름과 같은 굵은 서체, 크기만 한 단계 작게.
+   lineup[].items가 비어 있으면(팀장이 아직 상품명을 안 준 상태) 상품군 이름만 보인다. */
+.sp-carrier-lineup{ display:flex; flex-direction:column; gap:18px; }
+.sp-carrier-lineup-row{ display:flex; align-items:baseline; flex-wrap:wrap; gap:16px; }
+.sp-carrier-lineup-group{ font-size:24px; font-weight:800; letter-spacing:-.02em; color:var(--hp-white); }
+.sp-carrier-lineup-items{ font-size:18px; color:rgba(255,255,250,.6); }
 @media (max-width:640px){
   .sp-carriers-body{ grid-template-columns:1fr; gap:20px; }
   .sp-carrier-name{ font-size:28px; }
@@ -349,7 +350,7 @@
   .sp-cta h2{ font-size:40px; letter-spacing:-.02em; }
   .sp-carriers-head h2{ font-size:36px; }
   .sp-carrier-name{ font-size:52px; }
-  .sp-carrier-name--small{ font-size:24px; }
+  .sp-carrier-lineup-group{ font-size:32px; }
   .sp-board-featured{ grid-template-columns:repeat(3,1fr); }
 }
 

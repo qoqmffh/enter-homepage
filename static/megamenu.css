@@ -23,19 +23,22 @@
   .hp-nav[data-active-group="about"] [data-group="about"] .hp-nav-group-label,
   .hp-nav[data-active-group="products"] [data-group="products"] .hp-nav-group-label,
   .hp-nav[data-active-group="settlement"] [data-group="settlement"] .hp-nav-group-label,
-  .hp-nav[data-active-group="start"] [data-group="start"] .hp-nav-group-label,
-  .hp-nav[data-active-group="info"] [data-group="info"] .hp-nav-group-label{ color:var(--hp-green); }
+  .hp-nav[data-active-group="start"] [data-group="start"] .hp-nav-group-label{ color:var(--hp-green); }
 
   /* 정보마당 버튼만 다른 모양 — 앞 5개 바로가기와 구분선으로 떨어뜨리고, 연한
      배경 알약(주황 채움 금지) + 책 모양 아이콘. 알약 틀(배경·테두리·여백)은
      버튼 자체에, 글자색은 기존처럼 .hp-nav-group-label에(아이콘·글자가 알약 안에
      나란히 들어가게 — 아이콘은 label의 형제 요소). */
   .hp-nav-group--infohub{ margin-left:16px; padding:8px 16px; border-left:1px solid var(--hp-line); gap:6px; border-radius:999px; background:var(--hp-grey-bg); transition:background-color .15s ease; }
-  .hp-nav-group--infohub .hp-nav-group-label{ font-size:15px; }
-  .hp-nav-group--infohub .hp-nav-group-icon{ flex:0 0 auto; color:var(--hp-ink); }
-  .hp-nav-group--infohub:hover,
-  .hp-nav-group--infohub[aria-expanded="true"]{ background:var(--hp-line); }
-  .hp-nav[data-active-group="info"] .hp-nav-group--infohub .hp-nav-group-icon{ color:var(--hp-green); }
+  .hp-nav-group--infohub .hp-nav-group-label{ font-size:15px; transition:color .15s ease; }
+  .hp-nav-group--infohub .hp-nav-group-icon{ flex:0 0 auto; color:var(--hp-ink); transition:color .15s ease; }
+  /* 재구성_지시서(2026-12-03 §6) — 정보마당이 현재 위치/호버일 때는 아래 밑줄
+     인디케이터(.hp-nav-indicator)가 알약으로 미끄러지지 않는다(static/megamenu.js
+     setActiveGroup이 'info'는 건너뜀) — 대신 알약 자체가 연한 주황 배경 + 주황
+     글자·아이콘으로 바뀐다. 기존의 회색 hover/열림 배경은 이 규칙으로 대체. */
+  .hp-nav[data-active-group="info"] .hp-nav-group--infohub{ background:var(--hp-accent-tint); }
+  .hp-nav[data-active-group="info"] .hp-nav-group--infohub .hp-nav-group-label,
+  .hp-nav[data-active-group="info"] .hp-nav-group--infohub .hp-nav-group-icon{ color:var(--hp-accent-text); }
 
   /* §A-1 "1280 폭에서 한 줄에 들어가게... 1024~1279에서 넘치면 '왜 ENTER인가'를
      '왜 ENTER'로 줄여 표시" — 좁은 구간만 간격을 줄이고 긴 라벨을 짧은 걸로 바꾼다. */
