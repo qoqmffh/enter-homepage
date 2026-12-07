@@ -129,7 +129,8 @@
     submitBtn.textContent = SUBMIT_LABEL;
   }
 
-  function open(triggerEl) {
+  function open(triggerEl, opts) {
+    opts = opts || {};
     lastFocused = (triggerEl && triggerEl.focus) ? triggerEl : document.activeElement;
     resetForm();
     showView(SITE.leadFormEnabled ? 'form' : 'contact');
@@ -137,8 +138,11 @@
     requestAnimationFrame(function () { backdrop.classList.add('is-open'); });
     document.documentElement.classList.add('lm-scroll-lock');
     document.addEventListener('keydown', onKeydown);
-    if (SITE.leadFormEnabled) setTimeout(function () { nameInput.focus(); }, 60);
-    if (window.ENTER_TRACK) window.ENTER_TRACK('lead_open');
+    // 광고랜딩 지시서(2026-12-07) — 자동 열림 + 모바일(폭<768)이면 입력칸에 포커스하지
+    // 않는다(키보드가 바로 올라와 화면을 가리는 것을 막음). PC·수동 열림은 기존 그대로.
+    var skipFocus = opts.autoOpen && window.innerWidth < 768;
+    if (SITE.leadFormEnabled && !skipFocus) setTimeout(function () { nameInput.focus(); }, 60);
+    if (window.ENTER_TRACK) window.ENTER_TRACK(opts.autoOpen ? 'lead_autoopen' : 'lead_open');
   }
 
   function close() {
@@ -150,6 +154,12 @@
   }
 
   backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
+  // 광고랜딩 지시서(2026-12-07) 검증 중 발견 — 이름 칸에 포커스가 있는 상태(PC 자동/수동
+  // 열림 전부 해당)에서 닫기(×) 버튼을 누르면, mousedown이 먼저 이름 칸을 blur시켜
+  // 에러 문구가 끼어들며 레이아웃이 밀리고, 그 바람에 mouseup이 버튼을 벗어나 닫히지
+  // 않는 경우가 있었다(Playwright로 재현). 닫기 버튼 mousedown에서 기본 포커스 이동을
+  // 막아 이 밀림 자체를 없앤다 — 어차피 닫히면 폼은 다음 열 때 reset된다.
+  closeBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
   closeBtn.addEventListener('click', close);
   confirmBtns.forEach(function (btn) { btn.addEventListener('click', close); });
 
@@ -210,7 +220,7 @@
       submitBtn.textContent = SUBMIT_LABEL;
       if (!result.res.ok || !result.data.ok) { showView('error'); return; }
       showView('success');
-      if (window.ENTER_TRACK) window.ENTER_TRACK('generate_lead');
+      if (window.ENTER_TRACK) { window.ENTER_TRACK('generate_lead'); window.ENTER_TRACK('lead_submit'); }
     }).catch(function () {
       submitBtn.textContent = SUBMIT_LABEL;
       showView('error');
@@ -224,6 +234,17 @@
     e.preventDefault();
     open(trigger);
   });
+
+  // ---------- 자동 열림(광고랜딩 지시서 2026-12-07) ----------
+  // data-lead-autoopen(페이지 루트) 또는 ?lead=open(문자·블로그 링크, 다른 쿼리와 공존)이면
+  // 로드 직후 자동으로 연다. history는 건드리지 않아(아래 open() 자체가 pushState를 안 함)
+  // 뒤로가기 한 번에 이전 사이트로 나갈 수 있다. 방문 기록·attribution은 base.html의 동기
+  // 인라인 head 스크립트가 이 defer 스크립트보다 먼저 실행되어 이미 sessionStorage에 있다.
+  try {
+    var autoOpen = document.body.hasAttribute('data-lead-autoopen') ||
+      new URLSearchParams(location.search).get('lead') === 'open';
+    if (autoOpen) open(null, { autoOpen: true });
+  } catch (e) { /* 조용히 무시 */ }
 
   window.ENTER_LEAD_MODAL = { open: open, close: close };
 })();

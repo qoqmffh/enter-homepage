@@ -70,7 +70,11 @@ function auditTextInPage() {
   const CARD_TITLE_SEL = 'h3, .sp-card-head h3, .info-hub-card h3, .sp-num-label, .sp-record-tag';
   // FAQ 아코디언 summary는 질문 문장이라 여러 줄이 정상 — 짧은 CTA성 버튼류만 대상.
   const BTN_SEL = 'button, .hp-pill, .fn-bar-btn, .fn-tab, .fn-quick-item';
-  const SKIP_ANCESTOR_SEL = 'script, style, svg, noscript, template';
+  // 광고랜딩 지시서(2026-12-07) 검증 중 발견 — apply.html은 모달이 로드 직후 자동으로
+  // 열려서(data-lead-autoopen) 스팸 방지용 허니팟(.lm-honeypot, aria-hidden="true")도
+  // 같이 렌더링된다. 허니팟은 -9999px 화면 밖으로 치워둔 1x1px 요소라 isVisible()의
+  // px 기준은 통과하지만 실제로는 아무도 못 보는 요소라 여기서 아예 제외한다.
+  const SKIP_ANCESTOR_SEL = 'script, style, svg, noscript, template, [aria-hidden="true"]';
 
   function isVisible(el) {
     const r = el.getBoundingClientRect();

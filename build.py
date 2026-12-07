@@ -1120,7 +1120,8 @@ def main():
         # §B-6 — why.html 자체는 계속 만들되(리디렉션 스텁 — 직접 들어오는 링크·오래된
         # 북마크 대비), 사이트맵엔 안 넣는다(이제 진짜 콘텐츠는 index에 있다).
         # 인트로분리_지시서(2026-12-03) §1 — summary도 noindex 전용 페이지라 같이 제외.
-        if slug not in ("why", "summary"):
+        # 광고랜딩 지시서(2026-12-07) — apply는 광고·링크 전용 페이지라 검색엔진용이 아님.
+        if slug not in ("why", "summary", "apply"):
             sitemap_entries.append((slug, lastmod, page_categories[slug]))
         print(f"  생성: {slug}.html")
 
@@ -1285,7 +1286,10 @@ def main():
     print("  생성: llms.txt")
 
     llms_full_lines = [llms_txt, "---", ""]
+    # 광고랜딩 지시서(2026-12-07) — apply는 광고·링크 전용 페이지라 AI 검색 대응 파일에서도 제외.
     for s, p in pages.items():
+        if s == "apply":
+            continue
         llms_full_lines.append(f"## {p.get('title', s)}")
         llms_full_lines.append(f"URL: {page_url(s)}")
         if date_modified_map.get(s):
@@ -1367,7 +1371,9 @@ def main():
     # A34-2: 고아 페이지(내부 링크 없는 dist 페이지) 검사
     # §B-6 — why는 일부러 href="/#why"(해시)로만 걸려 있어 href="/slug" 정규식에 안 걸린다.
     # 실제로는 메뉴·푸터·본문 전부가 링크하므로(해시만 다를 뿐) 고아가 아니다 — 제외.
-    orphans = [s for s in find_orphan_pages(DIST_DIR, all_slugs) if s != "why"]
+    # 광고랜딩 지시서(2026-12-07) — apply는 일부러 내부 링크가 없는 광고·링크 전용
+    # 페이지라 고아로 잡혀도 정상이다(제외).
+    orphans = [s for s in find_orphan_pages(DIST_DIR, all_slugs) if s not in ("why", "apply")]
     # index는 모든 페이지가 '정상적으로' 링크 안 할 수 있는 시작점이라 제외하지 않고 그대로 보고하되,
     # 실제로는 헤더 로고(a.hp-brand)가 모든 페이지에서 index.html로 링크하므로 보통 고아가 아니다.
     if orphans:

@@ -287,7 +287,7 @@
 <script src="{{ bundle_href('chrome', 'js') }}" defer></script>
 {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body{% if page.lead_autoopen %} data-lead-autoopen{% endif %}>
 <!--
 THESIS: Numbers prove what words only claim. We refuse the generic B2B hero+card-grid cliché and let a real settlement ledger, a real process table, and a numbered reasons list carry the page.
 OWN-WORLD: White paper, thin vertical grid rail (itsua.com pattern), ONE Mobile Bold at extreme scale, 4-role color system (ink/blue/green/gold), section labels as "§0X · NAME" + "/slug", operational-ledger tables (audit ledger, journey table, numbered category cards) over icon-card grids.

@@ -75,6 +75,11 @@
       <h2 class="lm-title lm-title--center" id="lmTitleSuccess">신청이 접수되었습니다.</h2>
       <p class="lm-sub lm-sub--center">영업일 기준 당일 중 담당자가 연락드립니다.</p>
       <button type="button" class="lm-submit" data-lm-confirm>확인</button>
+      {# 광고랜딩 지시서(2026-12-07) §3 — 이 랜딩 페이지에서만 완료 화면에 홈 이동 버튼을
+         하나 더 보여준다(다른 페이지는 "확인"으로 본문에 그대로 남는 게 자연스럽다). #}
+      {% if slug == 'apply' %}
+      <a href="{{ page_href('index') }}" class="lm-submit lm-submit--outline">홈페이지 둘러보기</a>
+      {% endif %}
     </div>
 
     <div data-lm-view="error" hidden>
