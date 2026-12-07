@@ -200,17 +200,19 @@
 
 /* 팀카드_지시서(2026-12-07) — /about 팀 소개 카드만(다른 페이지의 #cards는 그대로).
    위계: 팀명 > 말머리(가장 눈에 들어와야 함) > 설명. 1203b가 설명만 16px로 키워
-   말머리(13px)보다 커진 역전을 바로잡는다 — 설명은 15px로 되돌리고, 말머리를 17px로
-   키운다. 팀명(h3)은 --fs-h3가 이미 데스크톱 20px 고정이라 안 건드림. */
-.sp-cards--about .sp-card-desc{ font-size:15px; line-height:1.6; }
-.sp-cards--about .sp-card-bullets li{ font-size:17px; font-weight:600; line-height:1.5; }
-@media (max-width:899px){
-  .sp-cards--about .sp-card-bullets li{ font-size:16px; }
-}
+   말머리(13px)보다 커진 역전을 바로잡는다 — 설명은 15px로 되돌리고, 말머리를 키운다.
+   팀명(h3)은 --fs-h3가 이미 데스크톱 20px 고정이라 안 건드림.
+   팀카드_조정(2026-12-07 추가) — 말머리 17px은 과했다는 피드백으로 15px로 2단계 축소
+   (PC·모바일 동일, 전용 모바일 16px 분기는 더 이상 의미 없어 제거). desc는 margin-top
+   2px로 bullets→desc 간격만 2px 더(head→bullets 16px, bullets→desc 18px가 되도록 —
+   flex gap은 형제 전체에 균일해서 한쪽만 다르게 벌리려면 margin으로 보정). */
+.sp-cards--about .sp-card-desc{ font-size:15px; line-height:1.6; margin-top:2px; }
+.sp-cards--about .sp-card-bullets li{ font-size:15px; font-weight:600; line-height:1.5; }
 
-/* 카드 세로 길이 축소 — 내용 높이만큼만(같은 줄끼리는 .sp-cards grid가 높이를 맞춰줌).
-   다른 페이지 .sp-card(이유 카드 등)에는 영향 없게 .sp-cards--about 범위로만. */
-.sp-cards--about .sp-card{ min-height:0; justify-content:flex-start; gap:12px; }
+/* 카드 세로 길이 — 내용 높이만큼만 늘어나되(min-height 고정 없이), 머리↔말머리 16px
+   여백으로 PC 카드가 기존보다 15~20% 더 여유 있게(같은 줄끼리는 .sp-cards grid가 높이를
+   맞춰줌). 다른 페이지 .sp-card(이유 카드 등)에는 영향 없게 .sp-cards--about 범위로만. */
+.sp-cards--about .sp-card{ min-height:0; justify-content:flex-start; gap:16px; }
 
 /* 카드 미니 UI — 주 스트립 */
 .sp-week{ background:#1A1C22; border:1px solid rgba(255,255,255,.05); border-radius:var(--radius-card); padding:14px; font-family:inherit; }
@@ -361,8 +363,9 @@
   .sp-hero-fact-value{ font-size:32px; }
   .sp-cards{ grid-template-columns:repeat(3,1fr); gap:24px; }
   .sp-card{ min-height:420px; padding:36px 32px; }
-  /* 팀카드_지시서(2026-12-07) — .sp-cards--about만 36px 32px → 24px 24px, min-height 해제 */
-  .sp-cards--about .sp-card{ min-height:0; padding:24px 24px; }
+  /* 팀카드_지시서(2026-12-07) — .sp-cards--about만 36px 32px → 24px 24px, min-height 해제.
+     팀카드_조정(추가) — 카드가 너무 짧아졌다는 피드백으로 위아래만 24→30px(좌우는 그대로). */
+  .sp-cards--about .sp-card{ min-height:0; padding:30px 24px; }
   .sp-detail-head h2{ font-size:36px; }
   .sp-row-title{ font-size:20px; }
   .sp-cta h2{ font-size:40px; letter-spacing:-.02em; }
