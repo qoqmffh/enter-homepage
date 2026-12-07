@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
+<script>
+(function () {
+  try {
+    var cores = navigator.hardwareConcurrency;
+    var mem = navigator.deviceMemory;
+    if ((typeof cores === 'number' && cores <= 4) || (typeof mem === 'number' && mem <= 4)) {
+      document.documentElement.classList.add('low-power');
+    }
+  } catch (e) {}
+})();
+</script>
+
 
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -86,26 +98,40 @@
 })();
 </script>
 
-<link rel="preload" href="static/fonts/pretendard/pretendard-subset.53e77e85.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/fonts/pretendard/pretendard-subset.abd94940.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{
   font-family:'Pretendard Variable';
   font-style:normal;
   font-display:swap;
   font-weight:300 800;
-  src:url('static/fonts/pretendard/pretendard-subset.53e77e85.woff2') format('woff2-variations');
+  src:url('static/fonts/pretendard/pretendard-subset.abd94940.woff2') format('woff2-variations');
 }
 </style>
 
 <meta name="google-site-verification" content="nt_En3bZdbAeOCELge02ilb1QQT6p8wMLYRm82tFxMs">
 <meta name="naver-site-verification" content="f6999f8762d2a9ea61d5dda35cb0c4b5287cd938">
 
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-7ZSW55MY3H"></script>
+
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){ dataLayer.push(arguments); }
   gtag('js', new Date());
   gtag('config', 'G-7ZSW55MY3H');
+  (function () {
+    function loadGtagScript() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-7ZSW55MY3H';
+      document.head.appendChild(s);
+    }
+    function schedule() {
+      if ('requestIdleCallback' in window) requestIdleCallback(loadGtagScript, { timeout: 2000 });
+      else setTimeout(loadGtagScript, 0);
+    }
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule);
+  })();
 </script>
 
 
@@ -156,7 +182,7 @@
 <meta name="apple-mobile-web-app-title" content="ENTER">
 <link rel="stylesheet" href="static/fonts/pretendard/pretendard-fallback.css?v=a36e7f8d">
 
-<link rel="stylesheet" href="static/common.006bdba4.css">
+<link rel="stylesheet" href="static/common.6dacedcb.css">
 <link rel="stylesheet" href="static/chrome.e34dc4c2.css">
 
 <link rel="stylesheet" href="static/mobile.css?v=5a63696d" media="(max-width:899px)">
@@ -261,8 +287,10 @@ html.he-pending .he-overlay{ display:block; }
 })();
 </script>
 
-<link rel="stylesheet" href="static/why.83ce9d7c.css">
-<script src="static/why.d89c4f26.js" defer></script>
+<link rel="stylesheet" href="static/why.3f398138.css">
+
+<link rel="preload" as="script" href="static/why.feda78ea.js">
+<script>window.__whyJsHref = "static/why.feda78ea.js";</script>
 
 
 <script type="application/ld+json">{
@@ -751,7 +779,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </nav>
 </header>
 
-<script src="static/common.955d84c4.js" defer></script>
+<script src="static/common.a3726895.js" defer></script>
 
 <main>
 
@@ -765,10 +793,28 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 <script>
 (function () {
   var html = document.documentElement;
-  if (!html.classList.contains('he-pending')) return;
+  var whyJsLoaded = false;
+  function loadWhyJs() {
+    if (whyJsLoaded || !window.__whyJsHref) return;
+    whyJsLoaded = true;
+    function inject() {
+      var s = document.createElement('script');
+      s.src = window.__whyJsHref;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+    // 성능_1203 — finish() 시점(연출 끝) 그대로 주입하면 때마침 진행 중인 스크롤·
+    // 레이아웃 작업과 겹쳐 메인 스레드를 다툴 수 있다(A-5 gtag와 같은 이유로 같은
+    // 패턴 재사용). 메인 스레드가 비는 때를 기다려 넣는다 — 체감 지연은 거의 없다.
+    if ('requestIdleCallback' in window) requestIdleCallback(inject, { timeout: 1000 });
+    else setTimeout(inject, 0);
+  }
+  if (!html.classList.contains('he-pending')) { loadWhyJs(); return; }
   var overlay = document.querySelector('[data-he-overlay]');
-  if (!overlay) { html.classList.remove('he-pending'); return; }
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!overlay) { html.classList.remove('he-pending'); loadWhyJs(); return; }
+  // 성능_1203 §G "진입 연출 단축" — prefers-reduced-motion과 같은 규칙을 재사용해
+  // 저사양에서도 주황 띠 와이프 없이 로고 페이드만(0.3s+0.26s)으로 짧게 끝낸다.
+  var reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || html.classList.contains('low-power');
   var done = false;
   function finish() {
     if (done) return;
@@ -777,6 +823,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     html.classList.remove('he-pending');
     document.removeEventListener('pointerdown', skip);
     document.removeEventListener('keydown', skip);
+    loadWhyJs();
+    // 성능_1203 §D-2 — 연출 끝난 뒤엔 다시 쓸 일 없는 오버레이 막을 DOM에서도 치운다
+    // (display:none으로 숨기는 것 자체는 이미 돼 있었다 — 개수까지 줄이는 추가 조치).
+    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
   }
   function skip() { finish(); }
   document.addEventListener('pointerdown', skip, { once: true });
@@ -943,13 +993,21 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <div class="hp-photo-block" data-photo-carousel data-interval="5000" data-reveal>
       <div class="hp-photo-stage">
         
-        <img class="hp-photo-img is-active" src="static/photos/Headquarters/1.webp" loading="lazy" width="1600" height="900" alt="ENTER 전주 본사 도매정산·개통운영센터 업무 현장 1">
         
-        <img class="hp-photo-img" data-src="static/photos/Headquarters/2.webp" loading="lazy" decoding="async" width="1600" height="900" alt="ENTER 전주 본사 도매정산·개통운영센터 업무 현장 2">
         
-        <img class="hp-photo-img" data-src="static/photos/Headquarters/3.webp" loading="lazy" decoding="async" width="1600" height="900" alt="ENTER 전주 본사 도매정산·개통운영센터 업무 현장 3">
+        <img class="hp-photo-img is-active" src="static/photos/Headquarters/1.webp" srcset="static/photos/Headquarters/1-1120w.webp 1120w, static/photos/Headquarters/1.webp 1600w" fetchpriority="high" sizes="(min-width:900px) 1118px, 100vw" width="1600" height="900" alt="ENTER 전주 본사 도매정산·개통운영센터 업무 현장 1">
         
-        <img class="hp-photo-img" data-src="static/photos/Headquarters/4.webp" loading="lazy" decoding="async" width="1600" height="900" alt="ENTER 전주 본사 도매정산·개통운영센터 업무 현장 4">
+        
+        
+        <img class="hp-photo-img" data-src="static/photos/Headquarters/2.webp" data-srcset="static/photos/Headquarters/2-1120w.webp 1120w, static/photos/Headquarters/2.webp 1600w" loading="lazy" decoding="async" sizes="(min-width:900px) 1118px, 100vw" width="1600" height="900" alt="ENTER 전주 본사 도매정산·개통운영센터 업무 현장 2">
+        
+        
+        
+        <img class="hp-photo-img" data-src="static/photos/Headquarters/3.webp" data-srcset="static/photos/Headquarters/3-1120w.webp 1120w, static/photos/Headquarters/3.webp 1600w" loading="lazy" decoding="async" sizes="(min-width:900px) 1118px, 100vw" width="1600" height="900" alt="ENTER 전주 본사 도매정산·개통운영센터 업무 현장 3">
+        
+        
+        
+        <img class="hp-photo-img" data-src="static/photos/Headquarters/4.webp" data-srcset="static/photos/Headquarters/4-1120w.webp 1120w, static/photos/Headquarters/4.webp 1600w" loading="lazy" decoding="async" sizes="(min-width:900px) 1118px, 100vw" width="1600" height="900" alt="ENTER 전주 본사 도매정산·개통운영센터 업무 현장 4">
         
       </div>
       <div class="hp-photo-overlay"></div>
@@ -1045,6 +1103,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
       
       
+      
+      
       <div class="hp-mockup hp-mockup--ledger">
         <div class="hp-mockup-head">
           <div class="hp-mockup-head-left">
@@ -1057,7 +1117,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <span>정산일</span><span>요일</span><span>개통건수</span><span>입금액</span><span>상태</span>
         </div>
         <div class="hp-ledger-viewport">
-          <div class="hp-ledger-track" style="--hp-ledger-dur:144.0s">
+          <div class="hp-ledger-track" style="--hp-ledger-dur:38.400000000000006s">
             
             
             <div class="hp-ledger-row">
@@ -1252,534 +1312,6 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
               <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
             </div>
             
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.04.24</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">120건</span>
-              <span class="hp-num hp-strong">308,837,524원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.04.17</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">108건</span>
-              <span class="hp-num hp-strong">228,124,534원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.04.10</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">130건</span>
-              <span class="hp-num hp-strong">243,467,667원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.04.03</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">127건</span>
-              <span class="hp-num hp-strong">330,217,096원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.03.27</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">123건</span>
-              <span class="hp-num hp-strong">387,159,700원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.03.20</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">134건</span>
-              <span class="hp-num hp-strong">383,691,030원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.03.13</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">101건</span>
-              <span class="hp-num hp-strong">250,491,230원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.03.06</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">134건</span>
-              <span class="hp-num hp-strong">398,562,207원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.02.27</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">166건</span>
-              <span class="hp-num hp-strong">472,409,257원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.02.20</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">10건</span>
-              <span class="hp-num hp-strong">24,372,299원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.02.13</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">114건</span>
-              <span class="hp-num hp-strong">268,862,068원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.02.06</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">135건</span>
-              <span class="hp-num hp-strong">314,162,770원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.01.30</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">122건</span>
-              <span class="hp-num hp-strong">332,744,291원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.01.23</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">130건</span>
-              <span class="hp-num hp-strong">376,308,437원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.01.16</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">130건</span>
-              <span class="hp-num hp-strong">308,432,315원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.01.09</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">117건</span>
-              <span class="hp-num hp-strong">185,899,004원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.01.02</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">98건</span>
-              <span class="hp-num hp-strong">201,798,350원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.12.26</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">127건</span>
-              <span class="hp-num hp-strong">294,062,095원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.12.19</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">114건</span>
-              <span class="hp-num hp-strong">274,734,097원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.12.12</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">108건</span>
-              <span class="hp-num hp-strong">236,239,701원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.12.05</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">125건</span>
-              <span class="hp-num hp-strong">295,285,941원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.11.28</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">109건</span>
-              <span class="hp-num hp-strong">217,117,924원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.11.21</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">110건</span>
-              <span class="hp-num hp-strong">230,606,479원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.11.14</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">108건</span>
-              <span class="hp-num hp-strong">179,359,972원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.11.07</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">112건</span>
-              <span class="hp-num hp-strong">234,683,095원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.10.31</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">119건</span>
-              <span class="hp-num hp-strong">238,836,685원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.10.24</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">109건</span>
-              <span class="hp-num hp-strong">205,633,198원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.10.17</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">105건</span>
-              <span class="hp-num hp-strong">278,389,096원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.10.10</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">7건</span>
-              <span class="hp-num hp-strong">2,859,747원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.10.02</span>
-              <span class="hp-muted">목</span>
-              <span class="hp-num">108건</span>
-              <span class="hp-num hp-strong">262,016,549원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.09.26</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">117건</span>
-              <span class="hp-num hp-strong">232,634,296원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.09.19</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">105건</span>
-              <span class="hp-num hp-strong">229,219,820원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.09.12</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">110건</span>
-              <span class="hp-num hp-strong">220,912,006원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.09.05</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">126건</span>
-              <span class="hp-num hp-strong">264,838,137원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.08.29</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">122건</span>
-              <span class="hp-num hp-strong">252,848,963원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.08.22</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">101건</span>
-              <span class="hp-num hp-strong">209,789,193원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.08.14</span>
-              <span class="hp-muted">목</span>
-              <span class="hp-num">99건</span>
-              <span class="hp-num hp-strong">194,784,685원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.08.08</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">115건</span>
-              <span class="hp-num hp-strong">251,100,059원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.08.01</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">99건</span>
-              <span class="hp-num hp-strong">219,787,791원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.07.25</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">119건</span>
-              <span class="hp-num hp-strong">281,398,822원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.07.18</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">211건</span>
-              <span class="hp-num hp-strong">237,438,855원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.07.11</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">120건</span>
-              <span class="hp-num hp-strong">251,690,171원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.07.04</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">110건</span>
-              <span class="hp-num hp-strong">263,421,603원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.06.27</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">112건</span>
-              <span class="hp-num hp-strong">189,657,154원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.06.20</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">113건</span>
-              <span class="hp-num hp-strong">199,581,507원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.06.13</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">102건</span>
-              <span class="hp-num hp-strong">113,775,398원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.06.05</span>
-              <span class="hp-muted">목</span>
-              <span class="hp-num">111건</span>
-              <span class="hp-num hp-strong">201,646,287원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.05.30</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">119건</span>
-              <span class="hp-num hp-strong">188,800,915원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.05.23</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">128건</span>
-              <span class="hp-num hp-strong">222,734,280원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.05.16</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">106건</span>
-              <span class="hp-num hp-strong">170,954,396원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.05.09</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">103건</span>
-              <span class="hp-num hp-strong">194,852,515원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.05.02</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">106건</span>
-              <span class="hp-num hp-strong">236,134,950원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.04.25</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">112건</span>
-              <span class="hp-num hp-strong">192,070,399원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.04.18</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">107건</span>
-              <span class="hp-num hp-strong">172,626,830원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.04.11</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">120건</span>
-              <span class="hp-num hp-strong">198,403,545원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.04.04</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">115건</span>
-              <span class="hp-num hp-strong">203,807,856원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.03.28</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">129건</span>
-              <span class="hp-num hp-strong">221,922,325원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.03.21</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">110건</span>
-              <span class="hp-num hp-strong">228,088,753원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.03.14</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">115건</span>
-              <span class="hp-num hp-strong">208,564,161원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.03.07</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">130건</span>
-              <span class="hp-num hp-strong">291,284,875원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.02.28</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">131건</span>
-              <span class="hp-num hp-strong">266,813,980원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.02.21</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">104건</span>
-              <span class="hp-num hp-strong">232,120,714원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.02.14</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">116건</span>
-              <span class="hp-num hp-strong">198,266,484원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.02.07</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">140건</span>
-              <span class="hp-num hp-strong">296,106,940원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.01.31</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">14건</span>
-              <span class="hp-num hp-strong">9,616,260원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.01.24</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">102건</span>
-              <span class="hp-num hp-strong">204,129,160원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
             
             
             <div class="hp-ledger-row">
@@ -1971,534 +1503,6 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
               <span class="hp-muted">목</span>
               <span class="hp-num">112건</span>
               <span class="hp-num hp-strong">246,882,431원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.04.24</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">120건</span>
-              <span class="hp-num hp-strong">308,837,524원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.04.17</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">108건</span>
-              <span class="hp-num hp-strong">228,124,534원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.04.10</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">130건</span>
-              <span class="hp-num hp-strong">243,467,667원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.04.03</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">127건</span>
-              <span class="hp-num hp-strong">330,217,096원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.03.27</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">123건</span>
-              <span class="hp-num hp-strong">387,159,700원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.03.20</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">134건</span>
-              <span class="hp-num hp-strong">383,691,030원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.03.13</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">101건</span>
-              <span class="hp-num hp-strong">250,491,230원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.03.06</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">134건</span>
-              <span class="hp-num hp-strong">398,562,207원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.02.27</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">166건</span>
-              <span class="hp-num hp-strong">472,409,257원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.02.20</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">10건</span>
-              <span class="hp-num hp-strong">24,372,299원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.02.13</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">114건</span>
-              <span class="hp-num hp-strong">268,862,068원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.02.06</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">135건</span>
-              <span class="hp-num hp-strong">314,162,770원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.01.30</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">122건</span>
-              <span class="hp-num hp-strong">332,744,291원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.01.23</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">130건</span>
-              <span class="hp-num hp-strong">376,308,437원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.01.16</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">130건</span>
-              <span class="hp-num hp-strong">308,432,315원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.01.09</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">117건</span>
-              <span class="hp-num hp-strong">185,899,004원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2026.01.02</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">98건</span>
-              <span class="hp-num hp-strong">201,798,350원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.12.26</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">127건</span>
-              <span class="hp-num hp-strong">294,062,095원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.12.19</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">114건</span>
-              <span class="hp-num hp-strong">274,734,097원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.12.12</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">108건</span>
-              <span class="hp-num hp-strong">236,239,701원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.12.05</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">125건</span>
-              <span class="hp-num hp-strong">295,285,941원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.11.28</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">109건</span>
-              <span class="hp-num hp-strong">217,117,924원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.11.21</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">110건</span>
-              <span class="hp-num hp-strong">230,606,479원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.11.14</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">108건</span>
-              <span class="hp-num hp-strong">179,359,972원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.11.07</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">112건</span>
-              <span class="hp-num hp-strong">234,683,095원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.10.31</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">119건</span>
-              <span class="hp-num hp-strong">238,836,685원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.10.24</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">109건</span>
-              <span class="hp-num hp-strong">205,633,198원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.10.17</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">105건</span>
-              <span class="hp-num hp-strong">278,389,096원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.10.10</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">7건</span>
-              <span class="hp-num hp-strong">2,859,747원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.10.02</span>
-              <span class="hp-muted">목</span>
-              <span class="hp-num">108건</span>
-              <span class="hp-num hp-strong">262,016,549원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.09.26</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">117건</span>
-              <span class="hp-num hp-strong">232,634,296원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.09.19</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">105건</span>
-              <span class="hp-num hp-strong">229,219,820원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.09.12</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">110건</span>
-              <span class="hp-num hp-strong">220,912,006원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.09.05</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">126건</span>
-              <span class="hp-num hp-strong">264,838,137원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.08.29</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">122건</span>
-              <span class="hp-num hp-strong">252,848,963원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.08.22</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">101건</span>
-              <span class="hp-num hp-strong">209,789,193원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.08.14</span>
-              <span class="hp-muted">목</span>
-              <span class="hp-num">99건</span>
-              <span class="hp-num hp-strong">194,784,685원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.08.08</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">115건</span>
-              <span class="hp-num hp-strong">251,100,059원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.08.01</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">99건</span>
-              <span class="hp-num hp-strong">219,787,791원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.07.25</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">119건</span>
-              <span class="hp-num hp-strong">281,398,822원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.07.18</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">211건</span>
-              <span class="hp-num hp-strong">237,438,855원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.07.11</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">120건</span>
-              <span class="hp-num hp-strong">251,690,171원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.07.04</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">110건</span>
-              <span class="hp-num hp-strong">263,421,603원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.06.27</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">112건</span>
-              <span class="hp-num hp-strong">189,657,154원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.06.20</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">113건</span>
-              <span class="hp-num hp-strong">199,581,507원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.06.13</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">102건</span>
-              <span class="hp-num hp-strong">113,775,398원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.06.05</span>
-              <span class="hp-muted">목</span>
-              <span class="hp-num">111건</span>
-              <span class="hp-num hp-strong">201,646,287원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.05.30</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">119건</span>
-              <span class="hp-num hp-strong">188,800,915원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.05.23</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">128건</span>
-              <span class="hp-num hp-strong">222,734,280원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.05.16</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">106건</span>
-              <span class="hp-num hp-strong">170,954,396원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.05.09</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">103건</span>
-              <span class="hp-num hp-strong">194,852,515원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.05.02</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">106건</span>
-              <span class="hp-num hp-strong">236,134,950원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.04.25</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">112건</span>
-              <span class="hp-num hp-strong">192,070,399원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.04.18</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">107건</span>
-              <span class="hp-num hp-strong">172,626,830원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.04.11</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">120건</span>
-              <span class="hp-num hp-strong">198,403,545원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.04.04</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">115건</span>
-              <span class="hp-num hp-strong">203,807,856원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.03.28</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">129건</span>
-              <span class="hp-num hp-strong">221,922,325원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.03.21</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">110건</span>
-              <span class="hp-num hp-strong">228,088,753원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.03.14</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">115건</span>
-              <span class="hp-num hp-strong">208,564,161원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.03.07</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">130건</span>
-              <span class="hp-num hp-strong">291,284,875원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.02.28</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">131건</span>
-              <span class="hp-num hp-strong">266,813,980원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.02.21</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">104건</span>
-              <span class="hp-num hp-strong">232,120,714원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.02.14</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">116건</span>
-              <span class="hp-num hp-strong">198,266,484원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.02.07</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">140건</span>
-              <span class="hp-num hp-strong">296,106,940원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.01.31</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">14건</span>
-              <span class="hp-num hp-strong">9,616,260원</span>
-              <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
-            </div>
-            
-            <div class="hp-ledger-row">
-              <span class="hp-strong">2025.01.24</span>
-              <span class="hp-muted">금</span>
-              <span class="hp-num">102건</span>
-              <span class="hp-num hp-strong">204,129,160원</span>
               <span class="hp-num"><span class="hp-chip hp-chip--tint">● <span class="hp-chip-label">정산완료</span></span></span>
             </div>
             

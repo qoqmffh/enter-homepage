@@ -106,9 +106,19 @@
   var cv = canvas, X = cv.getContext('2d');
   var W, H, D, mob, HDR;
   function size() {
-    D = Math.min(2, window.devicePixelRatio || 1);
     W = window.innerWidth; H = window.innerHeight; mob = W < 700;
     HDR = 76; // 실제 사이트 헤더 높이(static/site.css .hp-header-inner) — 모바일도 동일
+    // 성능_1203 §F-2(승인) — 큰 화면일수록 캔버스 내부 픽셀 수가 늘어 그리기 비용이
+    // 그대로 뛴다(해상도 제곱에 비례). 짧은 변 기준 1080px을 내부 렌더 해상도 상한으로
+    // 두고(그 이상은 브라우저가 CSS 박스 크기로 확대해 채운다), 2560px 이상 뷰포트는
+    // DPR도 1로 고정한다. 모바일·일반 1920 창(짧은 변이 원래 1080 이하)은 사실상
+    // 그대로다 — 상한이 실제로 깎는 건 2560 이상·세로가 긴 큰 화면뿐이다.
+    var dpr = window.devicePixelRatio || 1;
+    var cap = Math.min(2, dpr);
+    if (W >= 2560) cap = Math.min(cap, 1);
+    var shortSide = Math.min(W, H) || 1;
+    cap = Math.min(cap, 1080 / shortSide);
+    D = Math.max(cap, 0.5);
     cv.width = W * D; cv.height = H * D;
     X.setTransform(D, 0, 0, D, 0, 0);
   }
@@ -174,10 +184,11 @@
 
   /* ---- 마우스 기울기: yaw +mx*5°, pitch -my*2.5°. 터치 기기(pointer:coarse)에서는
      끈다(목표를 항상 0으로 둬서 자연히 안 움직임). ---- */
-  var MX = 0, MY = 0, mx = 0, my = 0;
+  var MX = 0, MY = 0, mx = 0, my = 0, lastMouseMoveAt = 0;
   function onMouseMove(e) {
     MX = (e.clientX / W - .5) * 2;
     MY = (e.clientY / H - .5) * 2;
+    lastMouseMoveAt = performance.now();
     startLoop();
   }
   /* 검증용 훅(기준 구현의 window.__mouse처럼) — 정확한 좌표로 즉시 반영, 시안 비교용. */
@@ -541,7 +552,17 @@
 
   function tick() {
     var dm = Math.abs(MX - mx) + Math.abs(MY - my);
-    mx += (MX - mx) * .06; my += (MY - my) * .06;
+    // 성능_1203 §E — 지수 감쇠(mx += (MX-mx)*.06)는 문턱을 아무리 좁혀도 "다가갈수록
+    // 느려지는" 특성상 저사양(CPU 6x 기준 실측 프레임당 ~100ms+)에서 꼬리가 몇 초씩
+    // 간다(실측: 마우스를 멈춘 뒤에도 유휴 10초 중 최대 9.9초가 작업 중이었다 — 전혀
+    // 유휴가 아니었음). 마지막 실제 마우스 입력에서 350ms 넘게 지났으면 그냥
+    // mx/my를 목표값으로 스냅해 꼬리를 바로 끊는다 — 350ms 전에 이미 거의 다 따라간
+    // 상태라(육안상 0.35초 더 끄는 것과 차이 없음) 체감 차이가 없다.
+    if (dm > 1e-4 && performance.now() - lastMouseMoveAt > 350) {
+      mx = MX; my = MY; dm = 0;
+    } else {
+      mx += (MX - mx) * .06; my += (MY - my) * .06;
+    }
     var moving = Math.abs(target - P) > 1e-5 || dm > 1e-4;
     if (moving) {
       draw(P + (target - P) * LERP);
@@ -557,6 +578,14 @@
   }
   function startLoop() { if (!raf) raf = requestAnimationFrame(tick); }
   function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+
+  // 성능_1203 §F-2 — 탭이 숨겨지면 즉시 멈춘다(브라우저가 백그라운드 탭의 rAF를
+  // 알아서 멈춰 주지만, 돌아왔을 때 쌓인 델타로 한 번에 몰려 그리는 것을 막기 위해
+  // 명시적으로 끊는다). 숨긴 동안 target이 그대로라 보이는 그림은 달라지지 않는다.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopLoop();
+    else if (Math.abs(target - P) > 1e-5) startLoop();
+  });
 
   function maybeFireSceneEvent(p) {
     var scene = Math.floor(p * 10 + 1e-6);

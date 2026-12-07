@@ -36,10 +36,17 @@ html.he-pending .he-overlay{ display:block; }
 })();
 </script>
 {# 인트로분리_지시서(2026-12-03) §1 — 인트로(지도 스크롤 연출)는 /summary로 옮겼다.
-   홈은 왜 ENTER 본문이 바로 로드된다 — "인트로가 끝난 뒤에만" 끼워 넣던 why 묶음을
-   이제는 다른 페이지들과 똑같이 그냥 바로 받는다. #}
+   홈은 왜 ENTER 본문이 바로 로드된다. 성능_1203 §B-2 — CSS(모양)는 바로 받되,
+   JS(캐러셀·차트 등 무거운 초기화)는 진입 연출(he-overlay, 최대 1.18초)이 끝난
+   뒤에 끼워 넣는다 — 안 그러면 연출 애니메이션 프레임과 같은 메인스레드를 다퉈
+   TBT가 40→150ms로 뛴다(진입 연출 자체는 CSS transform/opacity뿐이라 원인이 아니다). #}
 <link rel="stylesheet" href="{{ bundle_href('why', 'css') }}">
-<script src="{{ bundle_href('why', 'js') }}" defer></script>
+{# 성능_1203 — <script> 태그는 연출이 끝난 뒤(loadWhyJs)에야 끼워 넣지만, 바이트는
+   지금 미리 받아 둔다(preload) — 안 그러면 "연출 끝 + 유휴" 시점에야 네트워크
+   요청이 시작돼, 막 시작한 스크롤과 받아오는 시간이 겹친다. 미리 받아 두면 그
+   시점엔 파싱·실행만 남는다(수십 ms, 네트워크 왕복 없음). #}
+<link rel="preload" as="script" href="{{ bundle_href('why', 'js') }}">
+<script>window.__whyJsHref = {{ bundle_href('why', 'js') | tojson }};</script>
 {# §B-6 — 왜 ENTER 본문이 이 페이지에 그대로 실리므로 그 스키마(WebPage·FAQPage)도
    여기서 낸다. index 자신의 title·description은 그대로(홈 고유), FAQ만 why_page 것. #}
 {% set webpage_ld = {
@@ -73,10 +80,28 @@ html.he-pending .he-overlay{ display:block; }
 <script>
 (function () {
   var html = document.documentElement;
-  if (!html.classList.contains('he-pending')) return;
+  var whyJsLoaded = false;
+  function loadWhyJs() {
+    if (whyJsLoaded || !window.__whyJsHref) return;
+    whyJsLoaded = true;
+    function inject() {
+      var s = document.createElement('script');
+      s.src = window.__whyJsHref;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+    // 성능_1203 — finish() 시점(연출 끝) 그대로 주입하면 때마침 진행 중인 스크롤·
+    // 레이아웃 작업과 겹쳐 메인 스레드를 다툴 수 있다(A-5 gtag와 같은 이유로 같은
+    // 패턴 재사용). 메인 스레드가 비는 때를 기다려 넣는다 — 체감 지연은 거의 없다.
+    if ('requestIdleCallback' in window) requestIdleCallback(inject, { timeout: 1000 });
+    else setTimeout(inject, 0);
+  }
+  if (!html.classList.contains('he-pending')) { loadWhyJs(); return; }
   var overlay = document.querySelector('[data-he-overlay]');
-  if (!overlay) { html.classList.remove('he-pending'); return; }
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!overlay) { html.classList.remove('he-pending'); loadWhyJs(); return; }
+  // 성능_1203 §G "진입 연출 단축" — prefers-reduced-motion과 같은 규칙을 재사용해
+  // 저사양에서도 주황 띠 와이프 없이 로고 페이드만(0.3s+0.26s)으로 짧게 끝낸다.
+  var reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || html.classList.contains('low-power');
   var done = false;
   function finish() {
     if (done) return;
@@ -85,6 +110,10 @@ html.he-pending .he-overlay{ display:block; }
     html.classList.remove('he-pending');
     document.removeEventListener('pointerdown', skip);
     document.removeEventListener('keydown', skip);
+    loadWhyJs();
+    // 성능_1203 §D-2 — 연출 끝난 뒤엔 다시 쓸 일 없는 오버레이 막을 DOM에서도 치운다
+    // (display:none으로 숨기는 것 자체는 이미 돼 있었다 — 개수까지 줄이는 추가 조치).
+    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
   }
   function skip() { finish(); }
   document.addEventListener('pointerdown', skip, { once: true });

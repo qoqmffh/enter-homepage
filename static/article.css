@@ -126,8 +126,11 @@
 .post-more-row.is-current .post-more-row-title{ color:var(--hp-accent); font-weight:700; }
 .post-more-row-date{ font-size:12.5px; color:var(--hp-grey); flex:0 0 auto; }
 
-/* ---------- 읽기 진행률 바 ---------- */
-.post-progress{ position:fixed; left:0; top:0; height:2px; width:0%; background:var(--hp-accent); z-index:40; transition:width .1s linear; }
+/* ---------- 읽기 진행률 바 ----------
+   성능_1203 §C-2/C-3 — 스크롤마다(최대 초당 60회) width를 직접 바꾸면 매 프레임
+   레이아웃을 유발한다. 항상 100% 너비로 두고 transform:scaleX(0~1)만 바꾼다
+   (position:fixed라 형제 레이아웃 영향 없음 — 합성 스레드만으로 끝난다). */
+.post-progress{ position:fixed; left:0; top:0; height:2px; width:100%; transform:scaleX(0); transform-origin:0 0; background:var(--hp-accent); z-index:40; transition:transform .1s linear; }
 @media (prefers-reduced-motion:reduce){
   .post-progress{ transition:none; }
 }

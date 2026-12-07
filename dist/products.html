@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
+<script>
+(function () {
+  try {
+    var cores = navigator.hardwareConcurrency;
+    var mem = navigator.deviceMemory;
+    if ((typeof cores === 'number' && cores <= 4) || (typeof mem === 'number' && mem <= 4)) {
+      document.documentElement.classList.add('low-power');
+    }
+  } catch (e) {}
+})();
+</script>
+
 
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -86,26 +98,40 @@
 })();
 </script>
 
-<link rel="preload" href="static/fonts/pretendard/pretendard-subset.53e77e85.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/fonts/pretendard/pretendard-subset.abd94940.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{
   font-family:'Pretendard Variable';
   font-style:normal;
   font-display:swap;
   font-weight:300 800;
-  src:url('static/fonts/pretendard/pretendard-subset.53e77e85.woff2') format('woff2-variations');
+  src:url('static/fonts/pretendard/pretendard-subset.abd94940.woff2') format('woff2-variations');
 }
 </style>
 
 <meta name="google-site-verification" content="nt_En3bZdbAeOCELge02ilb1QQT6p8wMLYRm82tFxMs">
 <meta name="naver-site-verification" content="f6999f8762d2a9ea61d5dda35cb0c4b5287cd938">
 
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-7ZSW55MY3H"></script>
+
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){ dataLayer.push(arguments); }
   gtag('js', new Date());
   gtag('config', 'G-7ZSW55MY3H');
+  (function () {
+    function loadGtagScript() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-7ZSW55MY3H';
+      document.head.appendChild(s);
+    }
+    function schedule() {
+      if ('requestIdleCallback' in window) requestIdleCallback(loadGtagScript, { timeout: 2000 });
+      else setTimeout(loadGtagScript, 0);
+    }
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule);
+  })();
 </script>
 
 
@@ -156,7 +182,7 @@
 <meta name="apple-mobile-web-app-title" content="ENTER">
 <link rel="stylesheet" href="static/fonts/pretendard/pretendard-fallback.css?v=a36e7f8d">
 
-<link rel="stylesheet" href="static/common.006bdba4.css">
+<link rel="stylesheet" href="static/common.6dacedcb.css">
 <link rel="stylesheet" href="static/chrome.e34dc4c2.css">
 
 <link rel="stylesheet" href="static/mobile.css?v=5a63696d" media="(max-width:899px)">
@@ -214,7 +240,7 @@
 
 <script src="static/chrome.86f6c202.js" defer></script>
 
-<link rel="stylesheet" href="static/sub.css?v=3ea9e664">
+<link rel="stylesheet" href="static/sub.css?v=306b6686">
 
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -755,7 +781,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </nav>
 </header>
 
-<script src="static/common.955d84c4.js" defer></script>
+<script src="static/common.a3726895.js" defer></script>
 
 <main>
 

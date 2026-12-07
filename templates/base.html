@@ -3,6 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{# 성능_1203(2026-12-03) §G — 저사양 자동 대응. 코어 4개 이하 또는 메모리 4GB
+   이하(deviceMemory는 크롬 계열만 지원 — 없으면 이 조건은 그냥 통과 안 함,
+   hardwareConcurrency 쪽만으로도 판정된다)면 html.low-power를 붙인다. 프레임을
+   재서 판정하지 않는다(지시서 금지 — 그래픽만 약한 PC는 이 방식으론 못 잡지만,
+   그건 A~F(구조적 최적화)가 맡고 G는 "저사양 기기"라는 더 확실한 신호에 대한
+   보조 대응이다). 다른 스크립트(캐러셀·인트로)가 쓰기 전에 가장 먼저 둔다. #}
+<script>
+(function () {
+  try {
+    var cores = navigator.hardwareConcurrency;
+    var mem = navigator.deviceMemory;
+    if ((typeof cores === 'number' && cores <= 4) || (typeof mem === 'number' && mem <= 4)) {
+      document.documentElement.classList.add('low-power');
+    }
+  } catch (e) {}
+})();
+</script>
 {# 재구성_지시서(2026-12-03 §1) — static/cursor/arrow.png·static/cursor/hand.png는
    HTML 태그가 아니라 static/common.css의 cursor:url() 폴백으로만 쓰인다. build.py의
    미참조 PNG 스킵 로직(_load_reference_text)은 templates·content만 훑으므로, 이 주석이
@@ -128,12 +145,30 @@
 {% if site.google_verify %}<meta name="google-site-verification" content="{{ site.google_verify }}">{% endif %}
 {% if site.naver_verify %}<meta name="naver-site-verification" content="{{ site.naver_verify }}">{% endif %}
 {% if site.ga_id %}
-<script async src="https://www.googletagmanager.com/gtag/js?id={{ site.ga_id }}"></script>
+{# 성능_1203 §A-5 — gtag.js 자체(외부 스크립트, 약 100KB+)는 첫 화면이 그려진
+   뒤(load 이후 requestIdleCallback, 미지원 브라우저는 setTimeout 0)에 받는다.
+   dataLayer/gtag 스텁과 config 호출은 그대로 즉시 실행 — gtag.js가 늦게 와도
+   dataLayer에 쌓인 'js'/'config' 호출을 그대로 읽어 페이지뷰를 놓치지 않는다
+   (GA4 공식 비동기 패턴 그대로, 측정 데이터 누락 없음). #}
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){ dataLayer.push(arguments); }
   gtag('js', new Date());
   gtag('config', '{{ site.ga_id }}');
+  (function () {
+    function loadGtagScript() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id={{ site.ga_id }}';
+      document.head.appendChild(s);
+    }
+    function schedule() {
+      if ('requestIdleCallback' in window) requestIdleCallback(loadGtagScript, { timeout: 2000 });
+      else setTimeout(loadGtagScript, 0);
+    }
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule);
+  })();
 </script>
 {% endif %}
 {# GA4 전환 이벤트(지시서 2026-11-16 §5) — tel: 링크 전부와 문자 신청 버튼을 문서 레벨

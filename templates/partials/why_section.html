@@ -116,7 +116,12 @@
     <div class="hp-photo-block" data-photo-carousel data-interval="5000" data-reveal>
       <div class="hp-photo-stage">
         {% for src in p.statement.photos %}
-        <img class="hp-photo-img{% if loop.first %} is-active{% endif %}" {% if loop.first %}src="{{ src }}" loading="lazy"{% else %}data-src="{{ src }}" loading="lazy" decoding="async"{% endif %} width="1600" height="900" alt="ENTER {{ p.statement.photo_caption }} 업무 현장 {{ loop.index }}">
+        {# 성능_1203 §A-3/§F-1 — 실제 표시 폭(~1118px)에 맞는 1120w 변형을 기본으로,
+           1600w(약 1.4x, 4K 등 고밀도 대비)는 srcset 2순위로 제공한다. 첫 장(즉시
+           보이는 화면 요소)만 loading=lazy를 빼고 fetchpriority=high를 준다 — 나머지
+           3장은 기존 data-src 지연로드(2026-11-14 "최적화" §2)에 data-srcset을 더했다. #}
+        {% set small = src | replace('.webp', '-1120w.webp') %}
+        <img class="hp-photo-img{% if loop.first %} is-active{% endif %}" {% if loop.first %}src="{{ src }}" srcset="{{ small }} 1120w, {{ src }} 1600w" fetchpriority="high"{% else %}data-src="{{ src }}" data-srcset="{{ small }} 1120w, {{ src }} 1600w" loading="lazy" decoding="async"{% endif %} sizes="(min-width:900px) 1118px, 100vw" width="1600" height="900" alt="ENTER {{ p.statement.photo_caption }} 업무 현장 {{ loop.index }}">
         {% endfor %}
       </div>
       <div class="hp-photo-overlay"></div>
@@ -190,6 +195,12 @@
 
       {% if card.mockup == 'ledger' %}
       {% set ticker_rows = (page.evidence_summary.ticker_rows | reverse | list) %}
+      {# 성능_1203 §A-1(승인) — 화면엔 5.5행만 보이는 뷰포트라, 전체 90건을 2배 복제해
+         180개 DOM을 만들 필요가 없다. 보이는 폭+여유만(24행) 남기고 2배 복제한다 —
+         translateY(-50%) 루프 트릭은 복제 수만 2개면 행 수와 무관하게 그대로 작동한다
+         (이번에도 똑같이 "꼭 절반 지점에서 이어붙게" 보장). "최근 90회" 근거 숫자는
+         ticker_rows(원본 90건) 길이 그대로 쓴다 — 줄어드는 건 화면에 그리는 DOM 수뿐. #}
+      {% set ledger_rows = ticker_rows[:24] %}
       <div class="hp-mockup hp-mockup--ledger">
         <div class="hp-mockup-head">
           <div class="hp-mockup-head-left">
@@ -202,9 +213,9 @@
           {% for c in p.ledger.columns %}<span>{{ c }}</span>{% endfor %}
         </div>
         <div class="hp-ledger-viewport">
-          <div class="hp-ledger-track" style="--hp-ledger-dur:{{ (ticker_rows|length) * 1.6 }}s">
+          <div class="hp-ledger-track" style="--hp-ledger-dur:{{ (ledger_rows|length) * 1.6 }}s">
             {% for _ in range(2) %}
-            {% for row in ticker_rows %}
+            {% for row in ledger_rows %}
             <div class="hp-ledger-row">
               <span class="hp-strong">{{ row.date }}</span>
               <span class="hp-muted">{{ row.dow[:1] }}</span>

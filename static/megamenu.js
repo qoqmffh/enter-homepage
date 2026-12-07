@@ -48,8 +48,7 @@
     var left = label.offsetLeft;
     var width = label.offsetWidth;
     var top = label.offsetTop + label.offsetHeight + 8;
-    indicator.style.transform = 'translate(' + left + 'px,' + top + 'px)';
-    indicator.style.width = width + 'px';
+    indicator.style.transform = 'translate(' + left + 'px,' + top + 'px) scaleX(' + width + ')';
     indicator.style.opacity = '1';
   }
   function resetActiveGroup() {
@@ -136,8 +135,15 @@
     if (!header.contains(e.relatedTarget)) scheduleClose();
   });
 
+  // 성능_1203 §B-3 — resize는 드래그 중 연속 발생하므로 rAF 1회로 묶는다.
+  var resizeTicking = false;
   window.addEventListener('resize', function () {
-    if (!isDesktop() && isOpen) closePanel();
+    if (resizeTicking) return;
+    resizeTicking = true;
+    requestAnimationFrame(function () {
+      resizeTicking = false;
+      if (!isDesktop() && isOpen) closePanel();
+    });
   });
 
   /* ---------- 열 강조: 패널 안에서 마우스가 올라간 열만 잉크, 나머지는 회색 ---------- */

@@ -54,10 +54,13 @@
     .hp-replay-link{ display:none; }
   }
 
+  /* 성능_1203 §C-3 — width 애니메이션(레이아웃 유발)을 transform:scaleX로 바꾼다.
+     기준 폭 1px 고정, JS가 scaleX(목표폭)을 넣어 정확히 그 px만큼 늘어나게 한다
+     (position:absolute라 형제 레이아웃에는 애초에 영향 없음 — 순수 자기 리페인트만 절약). */
   .hp-nav-indicator{
-    position:absolute; top:0; left:0; height:2px; width:0; background:var(--hp-green);
+    position:absolute; top:0; left:0; height:2px; width:1px; transform-origin:0 0; background:var(--hp-green);
     opacity:0; pointer-events:none;
-    transition:transform .25s ease, width .25s ease, opacity .15s ease;
+    transition:transform .25s ease, opacity .15s ease;
   }
   @media (prefers-reduced-motion:reduce){
     .hp-nav-indicator{ transition:opacity .15s ease; }

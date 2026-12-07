@@ -222,6 +222,10 @@
   .hp-ledger-track{ animation:none !important; transform:none !important; }
   .hp-ledger-reduced-note{ display:block; }
 }
+/* 성능_1203 §D-4(승인) — 저사양(html.low-power)에서도 같은 규칙 재사용 */
+html.low-power .hp-ledger-viewport{ height:calc(var(--hp-ledger-row-h) * 5); mask-image:none; -webkit-mask-image:none; }
+html.low-power .hp-ledger-track{ animation:none !important; transform:none !important; }
+html.low-power .hp-ledger-reduced-note{ display:block; }
 
 .hp-crm-grid{ display:grid; grid-template-columns:1fr; gap:10px; }
 .hp-crm-field{ background:#F6F6F1; border:1px solid var(--hp-line); border-radius:var(--radius-card); padding:12px; display:flex; flex-direction:column; gap:4px; }
@@ -243,7 +247,15 @@
 .hp-policy-sheet-head{ display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:600; padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--hp-line); }
 .hp-policy-sheet-row{ display:grid; grid-template-columns:54px 1fr auto; gap:8px; align-items:center; font-size:12px; padding:5px 0; }
 .hp-policy-sheet-row span:first-child{ font-weight:600; }
-.hp-policy-sheet-price{ font-weight:600; filter:blur(4px); -webkit-filter:blur(4px); user-select:none; }
+/* 성능_1203 §D-3(승인) — 매 프레임 재계산되는 filter:blur 대신 정적 마스크 바로
+   대체한다(실제 숫자는 그대로 두되 투명하게 칠하고, 그 위에 고정폭 점 표시를 얹는다
+   — 브라우저·엔진에 따라 동작이 갈리는 -webkit-text-security 대신 어디서나 똑같이
+   가려지는 순수 CSS 방식). 그리기 비용 0, 실시간 블러 재계산 없음. */
+.hp-policy-sheet-price{ font-weight:600; user-select:none; position:relative; color:transparent; }
+.hp-policy-sheet-price::after{
+  content:"●●●●●"; position:absolute; inset:0; display:flex; align-items:center; justify-content:flex-end;
+  color:var(--hp-ink); letter-spacing:1px; font-size:.78em;
+}
 
 /* 메시지 등장 애니메이션: 기본은 전부 보이는 안전한 상태(JS 꺼지면 이대로 멈춤).
    static/home-poetic-cards.js가 로드를 확인한 뒤에만 이 클래스를 붙여서 숨겼다가

@@ -220,7 +220,10 @@ html:not(.ad-pending) #hpHeaderCta:hover{ background:var(--hp-ink); }
 /* ---------- 헤더(사이트 전체 공통) ----------
    01/02/03 그룹 버튼·메가 패널·모바일 메뉴 전용 스타일은 static/megamenu.css.
    여기는 헤더 뼈대(로고·높이·레이아웃)와 알약 버튼만 남는다. */
-.hp-header{ position:sticky; top:0; z-index:40; background:rgba(251,248,244,.97); border-bottom:1px solid var(--hp-line); transition:background .3s ease, border-color .3s ease; }
+/* 성능_1203 D-1 — 반투명(rgba .97) 고정 헤더는 스크롤마다 뒤 콘텐츠와 매 프레임 블렌딩해
+   그려야 해서 합성 비용이 든다. .97은 육안으로 거의 불투명과 구분 안 되므로 그냥
+   불투명 단색(--hp-white, 같은 rgb값)으로 바꾼다 — 시각적 차이 없음. */
+.hp-header{ position:sticky; top:0; z-index:40; background:var(--hp-white); border-bottom:1px solid var(--hp-line); transition:background .3s ease, border-color .3s ease; }
 .hp-header-inner{ max-width:1200px; margin:0 auto; padding:0 20px; height:76px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .hp-brand{ display:inline-flex; align-items:center; flex:0 0 auto; }
 @media (max-width:1023px){ .hp-brand{ min-height:44px; } }

@@ -4,9 +4,10 @@
 (function () {
   'use strict';
 
+  // 성능_1203 §G — 저사양도 prefers-reduced-motion과 같은 규칙으로 자동 전환을 끈다.
   var reduceMotion = false;
   try {
-    reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reduceMotion = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('low-power');
   } catch (e) {}
 
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
@@ -88,6 +89,7 @@
      한 장만 먼저 받는다 — 둘 중 먼저 오는 쪽이 이긴다(ensureLoaded는 멱등). */
   function ensureLoaded(img) {
     if (img && img.dataset && img.dataset.src) {
+      if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
       img.src = img.dataset.src;
       delete img.dataset.src;
     }

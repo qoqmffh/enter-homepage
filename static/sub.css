@@ -102,8 +102,14 @@
 .voices-arrow--next{ right:calc(50% - 320px - 26px); }
 
 .voices-dots{ display:flex; justify-content:center; align-items:center; gap:8px; margin-top:32px; }
-.voices-dot{ width:6px; height:6px; border-radius:999px; background:var(--hp-line); border:0; padding:0; cursor:pointer; transition:width .2s ease, background-color .2s ease; }
-.voices-dot.is-active{ width:24px; background:var(--hp-accent); }
+/* 성능_1203 §C-3 — width 애니메이션(레이아웃 유발)을 transform:scaleX로 바꾼다.
+   기준 박스는 그대로 6px(비활성 상태와 레이아웃 폭 동일 — flex 형제 밀림 없음),
+   활성 시 scaleX(4)=24px로 시각적으로만 늘어난다(border-radius:999px라 늘어나도
+   완전히 둥근 캡슐 모양 유지). 참고: 기존엔 활성 점이 실제로 24px만큼 레이아웃을
+   차지해 옆 점들이 살짝 밀렸는데, transform은 밀지 않고 양옆 gap 쪽으로 겹쳐
+   퍼진다 — 점 사이 8px gap보다 살짝 더 퍼지는 정도라 육안상 거의 차이 없음. */
+.voices-dot{ width:6px; height:6px; border-radius:999px; background:var(--hp-line); border:0; padding:0; cursor:pointer; transition:transform .2s ease, background-color .2s ease; }
+.voices-dot.is-active{ transform:scaleX(4); background:var(--hp-accent); }
 
 .voices-more{ text-align:center; margin-top:24px; }
 .voices-more a{ font-size:14px; font-weight:700; color:var(--hp-ink); }

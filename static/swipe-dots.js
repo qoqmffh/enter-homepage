@@ -22,7 +22,10 @@
       b.className = 'voices-dot' + (i === 0 ? ' is-active' : '');
       b.setAttribute('aria-label', (i + 1) + ' / ' + cards.length);
       b.addEventListener('click', function () {
-        cards[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+        // 성능_1203 §D-6 — 앵커(#) 이동은 CSS scroll-behavior라 저사양에서도 그대로
+        // 부드럽다. 이건 JS가 거는 스크롤이라 저사양에서만 즉시 이동으로 바꾼다.
+        var lowPower = document.documentElement.classList.contains('low-power');
+        cards[i].scrollIntoView({ behavior: lowPower ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
       });
       host.appendChild(b);
       return b;
@@ -53,6 +56,12 @@
       host.style.display = scrollable ? '' : 'none';
     }
     syncVisibility();
-    window.addEventListener('resize', syncVisibility);
+    // 성능_1203 §B-3 — resize를 rAF 1회로 묶는다.
+    var resizeTicking = false;
+    window.addEventListener('resize', function () {
+      if (resizeTicking) return;
+      resizeTicking = true;
+      requestAnimationFrame(function () { resizeTicking = false; syncVisibility(); });
+    });
   });
 })();

@@ -38,10 +38,18 @@
       var total = rect.height - window.innerHeight;
       var scrolled = -rect.top;
       var pct = total > 0 ? Math.min(100, Math.max(0, (scrolled / total) * 100)) : 0;
-      bar.style.width = pct + '%';
+      bar.style.transform = 'scaleX(' + (pct / 100) + ')';
     };
-    document.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    // 성능_1203 §B-3 — 네이티브 scroll 이벤트마다 바로 레이아웃을 읽던 것을
+    // rAF 1회로 묶는다(floatnav.js·info-wing.js와 같은 패턴).
+    var ticking = false;
+    var scheduleUpdate = function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; update(); });
+    };
+    document.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
     update();
   }
 })();

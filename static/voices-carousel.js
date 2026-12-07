@@ -8,8 +8,10 @@
 (function () {
   'use strict';
 
+  // 성능_1203 §G — 저사양은 prefers-reduced-motion과 같은 규칙을 그대로 탄다
+  // (자동 넘김 정지 + 전환 애니메이션 생략, 지시서가 명시한 재사용 방식).
   var reduce = false;
-  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('low-power'); } catch (e) {}
 
   var AUTOPLAY_MS = 4000; // 모바일 앱형화면 지시서(2026-12-01 §1201c-4-2 패턴 B) — "4초 간격"
   var SWIPE_THRESHOLD = 40;
