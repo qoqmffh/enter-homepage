@@ -222,6 +222,10 @@
 .sp-card-desc{ color:var(--m-ink-muted) !important; font-size:13px !important; }
 /* 인트로분리·커서_지시서(2026-12-03) §3 — /about 팀 카드만 모바일도 15px 이상. */
 .sp-cards--about .sp-card-desc{ font-size:15px !important; line-height:1.6 !important; }
+/* 팀카드_조정2(2026-12-07) — 위 .sp-card{padding:16px!important;gap:12px!important}가
+   /about 카드도 덮어써서 PC 쪽 여백 확대가 모바일엔 전혀 안 먹혔다(체감 높이 그대로라는
+   피드백의 원인). .sp-cards--about만 더 높은 특정성 + !important로 따로 지정. */
+.sp-cards--about .sp-card{ padding:24px !important; gap:14px !important; }
 .sp-card-big{ color:var(--m-accent-text) !important; font-size:26px !important; }
 .sp-card-big--green{ color:var(--m-accent-text) !important; }
 .sp-card-bullets li{ color:var(--m-ink-muted) !important; }
