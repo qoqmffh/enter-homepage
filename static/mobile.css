@@ -125,16 +125,7 @@
 .m-btn{ border-radius:var(--m-radius-md); }
 .m-btn--primary{ color:#fff !important; }
 
-/* 4) 맨 아래 CTA 띠·GEO 답변 섹션(#home-intro)·확인 기준 문단 — 모바일 부품 키트로.
-   #home-intro는 템플릿상 일반 article 텍스트 블록(.wrap/.doclist, common.css)이라
-   폭 제한이 없었다 — 좌우 20px 통일, 링크는 파란색 금지(--ink/--accent-text만). */
-#home-intro .wrap{ padding:24px var(--m-page-margin) !important; }
-#home-intro h2{ font-size:17px !important; font-weight:700 !important; }
-#home-intro .doclist{ margin-top:16px !important; }
-#home-intro .doclist li{ background:var(--m-card) !important; border-color:var(--m-border) !important; border-radius:var(--m-radius-md) !important; }
-#home-intro .more-link{ color:var(--m-accent-text) !important; }
-
-/* 확인 기준(confirm_box.html) 문단 — 글자색은 이미 회색(#8A7D73, 파란색 아님),
+/* 4) 확인 기준(confirm_box.html) 문단 — 글자색은 이미 회색(#8A7D73, 파란색 아님),
    좌우 여백만 없었다. related-block(관련 글 제목)도 같이 20px 통일. */
 .confirm-box-text,
 .related-block{ padding-left:var(--m-page-margin); padding-right:var(--m-page-margin); }

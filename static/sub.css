@@ -198,9 +198,19 @@
 .sp-card-bullets li{ font-size:13px; color:rgba(255,255,250,.85); line-height:1.5; padding-left:14px; position:relative; }
 .sp-card-bullets li::before{ content:'·'; position:absolute; left:0; color:#F2A16E; font-weight:800; }
 
-/* 인트로분리·커서_지시서(2026-12-03) §3 — /about 팀 소개 카드만(다른 페이지의 #cards는
-   그대로) 설명 문구를 키운다. 팀명(h3)은 --fs-h3가 이미 데스크톱 20px 고정이라 안 건드림. */
-.sp-cards--about .sp-card-desc{ font-size:16px; line-height:1.6; }
+/* 팀카드_지시서(2026-12-07) — /about 팀 소개 카드만(다른 페이지의 #cards는 그대로).
+   위계: 팀명 > 말머리(가장 눈에 들어와야 함) > 설명. 1203b가 설명만 16px로 키워
+   말머리(13px)보다 커진 역전을 바로잡는다 — 설명은 15px로 되돌리고, 말머리를 17px로
+   키운다. 팀명(h3)은 --fs-h3가 이미 데스크톱 20px 고정이라 안 건드림. */
+.sp-cards--about .sp-card-desc{ font-size:15px; line-height:1.6; }
+.sp-cards--about .sp-card-bullets li{ font-size:17px; font-weight:600; line-height:1.5; }
+@media (max-width:899px){
+  .sp-cards--about .sp-card-bullets li{ font-size:16px; }
+}
+
+/* 카드 세로 길이 축소 — 내용 높이만큼만(같은 줄끼리는 .sp-cards grid가 높이를 맞춰줌).
+   다른 페이지 .sp-card(이유 카드 등)에는 영향 없게 .sp-cards--about 범위로만. */
+.sp-cards--about .sp-card{ min-height:0; justify-content:flex-start; gap:12px; }
 
 /* 카드 미니 UI — 주 스트립 */
 .sp-week{ background:#1A1C22; border:1px solid rgba(255,255,255,.05); border-radius:var(--radius-card); padding:14px; font-family:inherit; }
@@ -351,6 +361,8 @@
   .sp-hero-fact-value{ font-size:32px; }
   .sp-cards{ grid-template-columns:repeat(3,1fr); gap:24px; }
   .sp-card{ min-height:420px; padding:36px 32px; }
+  /* 팀카드_지시서(2026-12-07) — .sp-cards--about만 36px 32px → 24px 24px, min-height 해제 */
+  .sp-cards--about .sp-card{ min-height:0; padding:24px 24px; }
   .sp-detail-head h2{ font-size:36px; }
   .sp-row-title{ font-size:20px; }
   .sp-cta h2{ font-size:40px; letter-spacing:-.02em; }
