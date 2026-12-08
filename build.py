@@ -141,7 +141,7 @@ JS_BUNDLES = {
 # 어느 묶음에도 안 들어가지만 그 자체로 압축은 해야 하는 단일 파일(원래 이름 그대로 둠).
 STANDALONE_MINIFY = {
     "css": ["static/article.css", "static/sub.css", "static/home-ad.css", "static/mobile.css"],
-    "js": ["static/home-ad.js", "static/post-interactions.js", "static/voices-carousel.js"],
+    "js": ["static/home-ad.js", "static/post-interactions.js", "static/voices-carousel.js", "static/enter-track.js"],
 }
 # 묶음에만 들어가고 따로는 아무도 안 쓰는 원본 — dist에서 지운다(common.css 등은 어차피
 # 아무 페이지도 더는 직접 안 받지만, 안 지우면 쓸모없이 그대로 배포된다).
@@ -1007,7 +1007,7 @@ def main():
         "title": "개인정보처리방침 | ENTER",
         "meta_description": "ENTER(엔터) 유선전문총판의 개인정보처리방침 — 수집 항목, 이용 목적, 보관 기간, 파기 방법, 문의처를 안내합니다.",
         "date_published": "2026-11-10",
-        "date_modified": "2026-11-10",
+        "date_modified": "2026-12-08",
     }
     page_categories["privacy"] = "pages"
     page_source_file["privacy"] = "build.py"

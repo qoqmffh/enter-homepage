@@ -55,78 +55,13 @@
   } catch (e) { /* 시크릿 모드 등 localStorage 차단 시 조용히 무시(제외 적용 안 됨) */ }
 })();
 </script>
-{# 관리자 페이지 지시서(2026-11-24) §4-1 — 접수 폼에 실어 보낼 첫 유입 정보(처음
-   들어온 페이지의 utm_*·리퍼러)를 세션 동안 기억한다. 이후 다른 페이지에서 신청해도
-   처음 유입 기준으로 남게. sessionStorage라 탭을 닫으면 사라진다(의도된 동작).
-   접속경로 지시서(2026-11-24) — 같은 자리에서 세션당 1회(처음 들어온 페이지에서만)
-   방문 기록을 카페24 서버로 보낸다. sendBeacon이라 전송 성공 여부와 무관하게
-   페이지 동작에 전혀 영향이 없다(응답을 기다리지도, 실패해도 아무 처리 안 함).
-   접속경로 후속수정(2026-11-25) — 카카오톡 인앱 브라우저 일부(특히 iOS WebView)는
-   sendBeacon 자체를 지원하거나 호출은 되어도 실제로 전송을 안 하는 경우가 있어,
-   sendBeacon이 false를 반환하거나 아예 없으면 fetch(keepalive)로 한 번 더 시도한다.
-   fetch도 실패하면 조용히 포기한다(사이트 동작에 영향 없음이 최우선). #}
-<script>
-(function () {
-  try {
-    if (window.ENTER_EXCLUDED) return; // 제외 IP 기능 보완 지시서(2026-11-27) §2 — 이 기기는 방문 기록도 안 보냄
-    var p = new URLSearchParams(location.search);
-    var hasUtm = ['utm_source', 'utm_medium', 'utm_campaign'].some(function (k) { return p.has(k); });
-    var isFirstPageOfSession = !sessionStorage.getItem('enter_visit_sent');
-    if (hasUtm || !sessionStorage.getItem('enter_attribution')) {
-      sessionStorage.setItem('enter_attribution', JSON.stringify({
-        utm_source: p.get('utm_source') || '',
-        utm_medium: p.get('utm_medium') || '',
-        utm_campaign: p.get('utm_campaign') || '',
-        referrer: document.referrer || '',
-        landing_page: location.pathname
-      }));
-    }
-    if (!sessionStorage.getItem('enter_session_id')) {
-      sessionStorage.setItem('enter_session_id', (Date.now().toString(36) + Math.random().toString(36).slice(2)));
-    }
-    if (isFirstPageOfSession) {
-      sessionStorage.setItem('enter_visit_sent', '1');
-      var visitEndpoint = {{ site.visit_endpoint | tojson }};
-      if (visitEndpoint) {
-        var payload = JSON.stringify({
-          session_id: sessionStorage.getItem('enter_session_id'),
-          referrer: document.referrer || '',
-          first_page: location.pathname,
-          utm_source: p.get('utm_source') || '',
-          utm_medium: p.get('utm_medium') || '',
-          utm_campaign: p.get('utm_campaign') || '',
-          utm_term: p.get('utm_term') || '',
-          n_query: p.get('n_query') || '',
-          n_keyword: p.get('n_keyword') || '',
-          query: p.get('query') || '',
-          oquery: p.get('oquery') || ''
-        });
-        {# text/plain이면 "단순 요청"이라 사전 확인(preflight) 자체가 안 생긴다 — 다른
-           도메인(카페24)로 보내는 sendBeacon이 application/json이면 브라우저가 미리
-           물어보는 OPTIONS 요청을 보내는데, 거기 자격 증명(Credentials) 정책이 안 맞아
-           막히는 걸 로컬 테스트 중 발견(2026-11-24). 내용은 그대로 JSON 글자라
-           서버(visit.php)는 Content-Type을 안 보고 그냥 읽어서 문제 없다. #}
-        var sent = false;
-        try {
-          if (navigator.sendBeacon) {
-            sent = navigator.sendBeacon(visitEndpoint, new Blob([payload], { type: 'text/plain' }));
-          }
-        } catch (e) { sent = false; }
-        if (!sent && window.fetch) {
-          fetch(visitEndpoint, {
-            method: 'POST',
-            body: payload,
-            headers: { 'Content-Type': 'text/plain' },
-            keepalive: true,
-            mode: 'cors',
-            credentials: 'omit'
-          }).catch(function () { /* 전송 실패해도 사이트 동작엔 영향 없음 */ });
-        }
-      }
-    }
-  } catch (e) { /* 시크릿 모드 등 sessionStorage 차단 시 조용히 무시 */ }
-})();
-</script>
+{# 유입추적 고도화 지시서(2026-12-08) §1-2 — 방문자 식별·세션·페이지뷰·체류시간·
+   클릭 수집은 전부 static/enter-track.js 하나로 옮겼다(옛 sessionStorage 기반
+   attribution + visit.php 1회성 beacon 인라인 스크립트를 대체). 이 태그는 defer라
+   문서 파싱이 끝난 뒤 실행되지만, 같은 defer인 chrome 묶음(lead-modal.js 포함)보다
+   앞에 둬서 — defer 스크립트는 문서 순서대로 실행되므로 — lead-modal.js가 쓰는
+   window.ENTER_TRACK_CTX·ENTER_TRACK_LOC·ENTER_TRACK이 먼저 준비돼 있게 한다. #}
+<script src="static/enter-track.js" defer></script>
 {# 속도 개선 지시서(2026-11-23) §2-① — 실제로 쓰는 글자·굵기(300~800)만 담은 가변
    폰트 1개를 <head> 맨 앞에서 인라인 @font-face + preload한다. 파일 이름의
    __FONT_SUBSET_HREF__ 자리표시자는 build.py가 dist 전체를 쓴 뒤 실제 글자 집합
@@ -171,24 +106,11 @@
   })();
 </script>
 {% endif %}
-{# GA4 전환 이벤트(지시서 2026-11-16 §5) — tel: 링크 전부와 문자 신청 버튼을 문서 레벨
-   위임으로 잡는다. 페이지마다 버튼을 일일이 못 박지 않고 "위치" 값은 페이지 slug로
-   통일한다(지시서가 허용한 "버튼 위치 data 속성 또는 페이지명" 중 페이지명 방식). #}
-<script>
-(function () {
-  function track(name, params) {
-    if (typeof gtag === 'function') gtag('event', name, params || {});
-  }
-  document.addEventListener('click', function (e) {
-    if (!e.target || !e.target.closest) return;
-    var tel = e.target.closest('a[href^="tel:"]');
-    if (tel) { track('click_phone', { location: tel.getAttribute('data-ga-location') || '{{ slug }}' }); return; }
-    var sms = e.target.closest('[data-lm-sms]');
-    if (sms) { track('click_sms', { location: '{{ slug }}' }); }
-  });
-  window.ENTER_TRACK = track;
-})();
-</script>
+{# GA4 전환 이벤트(지시서 2026-11-16 §5)의 tel:/문자 클릭 위임은 유입추적 고도화
+   지시서(2026-12-08)로 static/enter-track.js의 클릭 위임 하나로 합쳤다(그 안에서
+   gtag('click_phone'/'click_sms')도 그대로 보낸다 — GA4 쪽 이벤트명·동작 변화 없음).
+   window.ENTER_TRACK도 그 파일이 정의한다(defer라 이 자리보다 늦게 실행되지만,
+   home-ad.js·lead-modal.js의 ENTER_TRACK 호출은 전부 사용자 동작 이후라 문제 없음). #}
 <title>{{ page.title }}</title>
 <meta name="description" content="{{ page.meta_description }}">
 <link rel="canonical" href="{{ page_url(slug) }}">
@@ -282,6 +204,7 @@
      어디 있어도 상관없이 항상 먼저 실행된다. */
   window.ENTER_SITE = {
     leadEndpoint: "{{ site.lead_endpoint }}",
+    collectEndpoint: "{{ site.collect_endpoint }}",
     leadFormEnabled: {{ 'true' if site.lead_form_enabled else 'false' }},
     phone: "{{ site.phone }}"
   };

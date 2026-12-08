@@ -62,6 +62,26 @@
           <div class="lm-consent-detail" data-lm-consent-detail hidden>수집 항목: 이름, 상호명, 연락처 · 이용 목적: 정책 안내 및 거래 상담 · 보관 장소: 카페24 호스팅 서버(국내) · 보관 기간: 상담 종료 후 1년(거래 시작 건은 거래 종료 후까지)</div>
         </div>
 
+        {# 유입추적 고도화 지시서(2026-12-08) §1-6 — 필수 항목·버튼 위치는 그대로 두고
+           (전환율 영향 방지), 기존 필드 아래 접힌 "선택 입력" 한 줄만 추가한다. #}
+        <div class="lm-optional">
+          <button type="button" class="lm-optional-toggle" data-lm-hf-toggle aria-expanded="false">어떻게 알게 되셨어요? (선택)</button>
+          <div class="lm-optional-body" data-lm-hf-body hidden>
+            <div class="lm-hf-chips" role="group" aria-label="어떻게 알게 되셨어요?">
+              <button type="button" class="lm-hf-chip" data-lm-hf-chip="naver">네이버 검색</button>
+              <button type="button" class="lm-hf-chip" data-lm-hf-chip="google">구글 검색</button>
+              <button type="button" class="lm-hf-chip" data-lm-hf-chip="ai">AI(ChatGPT 등)</button>
+              <button type="button" class="lm-hf-chip" data-lm-hf-chip="referral">지인 소개</button>
+              <button type="button" class="lm-hf-chip" data-lm-hf-chip="community">카페·커뮤니티</button>
+              <button type="button" class="lm-hf-chip" data-lm-hf-chip="etc">기타</button>
+            </div>
+            <div class="lm-field lm-hf-text" data-lm-hf-text hidden>
+              <label for="lmHowFoundText">검색어나 AI에 물어본 내용 (선택)</label>
+              <input type="text" id="lmHowFoundText" maxlength="60" placeholder="예) 유선 도매 정산 주기" data-lm-input="how_found_text">
+            </div>
+          </div>
+        </div>
+
         <button type="submit" class="lm-submit" data-lm-submit disabled>정책 받기 신청</button>
       </form>
 

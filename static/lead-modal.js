@@ -33,6 +33,39 @@
   var honeypot = backdrop.querySelector('.lm-honeypot input');
   var confirmBtns = Array.prototype.slice.call(backdrop.querySelectorAll('[data-lm-confirm]'));
 
+  // 유입추적 고도화 지시서(2026-12-08) §1-6 — "어떻게 알게 되셨어요?" 선택 입력
+  var hfToggle = backdrop.querySelector('[data-lm-hf-toggle]');
+  var hfBody = backdrop.querySelector('[data-lm-hf-body]');
+  var hfChips = Array.prototype.slice.call(backdrop.querySelectorAll('[data-lm-hf-chip]'));
+  var hfTextWrap = backdrop.querySelector('[data-lm-hf-text]');
+  var hfTextInput = backdrop.querySelector('[data-lm-input="how_found_text"]');
+  var howFound = '';
+  var SEARCH_LIKE = { naver: 1, google: 1, ai: 1 };
+  var ctaLoc = null;
+  var formStarted = false;
+
+  if (hfToggle) {
+    hfToggle.addEventListener('click', function () {
+      var willShow = hfBody.hidden;
+      hfBody.hidden = !willShow;
+      hfToggle.setAttribute('aria-expanded', String(willShow));
+    });
+  }
+  hfChips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var val = chip.getAttribute('data-lm-hf-chip');
+      var already = chip.classList.contains('is-active');
+      hfChips.forEach(function (c) { c.classList.remove('is-active'); });
+      if (already) {
+        howFound = '';
+      } else {
+        chip.classList.add('is-active');
+        howFound = val;
+      }
+      if (hfTextWrap) hfTextWrap.hidden = !SEARCH_LIKE[howFound];
+    });
+  });
+
   var SITE = window.ENTER_SITE || {};
   var SUBMIT_LABEL = submitBtn.textContent;
   var lastFocused = null;
@@ -77,13 +110,21 @@
     submitBtn.disabled = !ok;
   }
 
+  // 유입추적 고도화 지시서(2026-12-08) §1-2 form_start — 셋 중 아무 칸이나 처음 입력될 때 1회
+  function trackFormStart() {
+    if (formStarted) return;
+    formStarted = true;
+    if (window.ENTER_TRACK_EVENT) window.ENTER_TRACK_EVENT('form_start', {});
+  }
+
   phoneInput.addEventListener('input', function () {
     phoneInput.value = formatPhone(phoneInput.value);
     if (!phoneInput.classList.contains('is-error')) { /* 입력 중엔 조용히 */ }
+    trackFormStart();
     updateSubmitState();
   });
-  nameInput.addEventListener('input', updateSubmitState);
-  shopInput.addEventListener('input', updateSubmitState);
+  nameInput.addEventListener('input', function () { trackFormStart(); updateSubmitState(); });
+  shopInput.addEventListener('input', function () { trackFormStart(); updateSubmitState(); });
   consentInput.addEventListener('change', updateSubmitState);
 
   nameInput.addEventListener('blur', function () { toggleFieldError('name', !isValidName(nameInput.value)); });
@@ -125,6 +166,12 @@
     toggleFieldError('phone', false);
     consentDetail.hidden = true;
     consentToggle.setAttribute('aria-expanded', 'false');
+    if (hfBody) hfBody.hidden = true;
+    if (hfToggle) hfToggle.setAttribute('aria-expanded', 'false');
+    hfChips.forEach(function (c) { c.classList.remove('is-active'); });
+    howFound = '';
+    if (hfTextWrap) hfTextWrap.hidden = true;
+    formStarted = false;
     updateSubmitState();
     submitBtn.textContent = SUBMIT_LABEL;
   }
@@ -132,6 +179,7 @@
   function open(triggerEl, opts) {
     opts = opts || {};
     lastFocused = (triggerEl && triggerEl.focus) ? triggerEl : document.activeElement;
+    ctaLoc = (triggerEl && window.ENTER_TRACK_LOC) ? window.ENTER_TRACK_LOC(triggerEl) : (opts.autoOpen ? 'auto' : null);
     resetForm();
     showView(SITE.leadFormEnabled ? 'form' : 'contact');
     backdrop.hidden = false;
@@ -182,22 +230,29 @@
     if (!consentInput.checked) return;
     if (honeypot && honeypot.value) return; // 스팸봇 — 조용히 무시, 전송 안 함
 
-    var attribution = {};
-    try { attribution = JSON.parse(sessionStorage.getItem('enter_attribution') || '{}'); } catch (e2) { /* 무시 */ }
-
+    // 유입추적 고도화 지시서(2026-12-08) §1-6 — 옛 sessionStorage attribution 대신
+    // enter-track.js가 들고 있는 vid/sid(기기 식별)로 접수를 연결한다. referrer·utm_*는
+    // 지금 페이지 기준으로만(과거 attribution 저장 없이도 서버가 vid로 첫/마지막 유입을
+    // 따로 채운다 — lib/tracking_ingest.php의 tracking_lookup_lead_attribution()).
+    var ctx = window.ENTER_TRACK_CTX || {};
+    var qp = new URLSearchParams(location.search);
     var payload = {
       name: nameInput.value.trim(),
       shop_name: shopInput.value.trim(),
       phone: phoneInput.value.replace(/[^0-9]/g, ''),
-      session_id: sessionStorage.getItem('enter_session_id') || '',
-      referrer: attribution.referrer || document.referrer || '',
-      utm_source: attribution.utm_source || '',
-      utm_medium: attribution.utm_medium || '',
-      utm_campaign: attribution.utm_campaign || '',
-      landing_page: attribution.landing_page || location.pathname,
+      session_id: ctx.sid || '',
+      vid: ctx.vid || '',
+      referrer: document.referrer || '',
+      utm_source: qp.get('utm_source') || '',
+      utm_medium: qp.get('utm_medium') || '',
+      utm_campaign: qp.get('utm_campaign') || '',
+      landing_page: location.pathname,
       submit_page: location.pathname,
       submitted_at: new Date().toISOString(),
-      consent: true
+      consent: true,
+      cta_loc: ctaLoc || '',
+      how_found: howFound,
+      how_found_text: (hfTextInput && !hfTextWrap.hidden) ? hfTextInput.value.trim().slice(0, 60) : ''
     };
 
     if (!SITE.leadEndpoint) {
@@ -221,6 +276,7 @@
       if (!result.res.ok || !result.data.ok) { showView('error'); return; }
       showView('success');
       if (window.ENTER_TRACK) { window.ENTER_TRACK('generate_lead'); window.ENTER_TRACK('lead_submit'); }
+      if (window.ENTER_TRACK_EVENT) window.ENTER_TRACK_EVENT('form_submit', { lead_id: result.data.id || null });
     }).catch(function () {
       submitBtn.textContent = SUBMIT_LABEL;
       showView('error');

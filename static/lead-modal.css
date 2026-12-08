@@ -59,13 +59,30 @@
 .lm-consent-more:hover{ color:var(--hp-ink); }
 .lm-consent-detail{ margin:10px 0 0 24px; font-size:12px; color:var(--hp-grey); line-height:1.6; }
 
+/* 선택 입력(지시서 2026-12-08 §1-6) — 접힌 한 줄, 필수 흐름과 분리해 눈에 덜 띄게 */
+.lm-optional{ margin-bottom:20px; }
+.lm-optional-toggle{
+  display:block; width:100%; text-align:left; background:none; border:0; padding:0;
+  font-size:13px; color:var(--hp-grey); text-decoration:underline; font-family:inherit; cursor:pointer;
+}
+.lm-optional-toggle:hover{ color:var(--hp-ink); }
+.lm-optional-body{ margin-top:12px; }
+.lm-hf-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.lm-hf-chip{
+  padding:8px 14px; border:1px solid var(--hp-line); border-radius:999px; background:#fff;
+  font-size:13px; color:var(--hp-ink); font-family:inherit; cursor:pointer; transition:border-color .15s ease, background .15s ease;
+}
+.lm-hf-chip:hover{ background:var(--hp-grey-bg); }
+.lm-hf-chip.is-active{ border-color:var(--hp-accent); background:var(--hp-accent-tint); color:var(--hp-accent-text); font-weight:700; }
+.lm-hf-text{ margin-top:12px; margin-bottom:0; }
+
 .lm-submit{
   display:block; width:100%; height:52px; border:0; border-radius:var(--radius-btn);
   background:var(--hp-accent-strong); color:#fff; font-size:16px; font-weight:700; font-family:inherit;
   cursor:pointer; transition:background .15s ease;
 }
 .lm-submit:hover:not(:disabled){ background:var(--hp-ink); }
-.lm-submit:disabled{ background:var(--hp-line); color:#A39D90; cursor:default; }
+.lm-submit:disabled{ background:var(--hp-line); color:#A39D90; cursor:not-allowed; } /* 2026-12-08: 입력 전 비활성 버튼은 윈도우 기본 금지 표시(흰 기본 화살표로 튀지 않게) */
 .lm-submit{ text-decoration:none; text-align:center; line-height:52px; box-sizing:border-box; }
 
 /* 전화·문자 임시 연결 안내("contact" 뷰, 지시서 2026-11-16 §2) — 관리자 페이지가 생기기
