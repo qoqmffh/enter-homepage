@@ -1117,6 +1117,32 @@ def main():
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(html)
         main_text_map[slug] = extract_main_text(html)
+        # 트레일링 슬래시 404 수정 지시서(2026-12-08) — GitHub Pages는 slug.html만 서빙하고
+        # slug/ 요청(끝에 /)은 404를 낸다. 광고·문자 링크가 실수로 끝에 /를 붙이는 경우에
+        # 대비해 slug/index.html도 만든다 — 순수 리다이렉트 전용(본문을 통째로 복사하지
+        # 않음: 정적 에셋이 상대경로라 한 단계 더 깊은 폴더에서는 깨진다). 쿼리스트링·해시
+        # (광고 n_keyword 등)는 location.replace가 그대로 들고 간다. index 자신은 이미
+        # "/"가 디렉터리 루트라 대상에서 뺀다. *.html만 보는 금지어·고아페이지 검사는
+        # 이 하위 폴더 파일을 애초에 보지 않는다(별도 제외 처리 불필요).
+        if slug != "index":
+            redirect_target = f"/{slug}"
+            redirect_title = xml_escape.escape(page.get("title", site["site_name"]))
+            redirect_html = (
+                "<!doctype html>\n"
+                "<html lang=\"ko\"><head><meta charset=\"utf-8\">\n"
+                f"<meta http-equiv=\"refresh\" content=\"0; url={redirect_target}\">\n"
+                f"<link rel=\"canonical\" href=\"{redirect_target}\">\n"
+                "<meta name=\"robots\" content=\"noindex, nofollow\">\n"
+                f"<title>{redirect_title}</title>\n"
+                "</head><body>\n"
+                f"<script>location.replace({json.dumps(redirect_target)} + location.search + location.hash);</script>\n"
+                f"<p><a href=\"{redirect_target}\">{redirect_title}</a></p>\n"
+                "</body></html>\n"
+            )
+            redirect_dir = os.path.join(DIST_DIR, slug)
+            os.makedirs(redirect_dir, exist_ok=True)
+            with open(os.path.join(redirect_dir, "index.html"), "w", encoding="utf-8") as f:
+                f.write(redirect_html)
         # §B-6 — why.html 자체는 계속 만들되(리디렉션 스텁 — 직접 들어오는 링크·오래된
         # 북마크 대비), 사이트맵엔 안 넣는다(이제 진짜 콘텐츠는 index에 있다).
         # 인트로분리_지시서(2026-12-03) §1 — summary도 noindex 전용 페이지라 같이 제외.
