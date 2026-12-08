@@ -202,12 +202,14 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="static/brand/favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
-<link rel="icon" href="static/brand/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+{# 파비콘 순서(2026-12-08): favicon.ico → PNG → SVG. 크롤러(네이버 광고 등)는 media를 무시하고
+   아무 링크나 가져가서, 예전 다크 전용 SVG(흰 기둥 #FFFFFA)를 흰 배경에 띄워 기둥이 사라졌다.
+   → media로 나눈 SVG 링크를 없애고, SVG는 favicon.svg 하나(기본 검정 기둥 #1F1A17, 파일 안
+   @media (prefers-color-scheme: dark)에서만 흰 기둥)로 맨 뒤에 둔다. 크롤러가 먼저 집는 건 ICO·PNG.
+   구글 권장: 48px의 배수(GEO 2차 지시서 2026-11-18 §2). 루트 /favicon.ico(16·32·48)는
+   build.py가 static/brand/favicon.ico를 복사해서 만든다. #}
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="static/brand/favicon-32.png" type="image/png" sizes="32x32">
-{# 구글 권장: 파비콘은 48px의 배수(GEO 2차 지시서 2026-11-18 §2). 크림(#FBF8F4) 바탕이라
-   검색 결과 흰/어두운 배경 어디서나 잘 보인다. 사이트 루트 /favicon.ico(16·32·48)는
-   build.py가 static/brand/favicon.ico를 복사해서 만든다(링크 불필요, 브라우저 기본 탐색). #}
 <link rel="icon" href="static/brand/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="icon" href="static/brand/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="icon" href="static/brand/favicon-192.png" type="image/png" sizes="192x192">
@@ -219,6 +221,7 @@
 <link rel="icon" href="static/brand/icon-512.png" type="image/png" sizes="512x512">
 <link rel="icon" href="static/brand/icon-192-maskable.png" type="image/png" sizes="192x192">
 <link rel="icon" href="static/brand/icon-512-maskable.png" type="image/png" sizes="512x512">
+<link rel="icon" href="static/brand/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF8F4">
 <meta name="apple-mobile-web-app-capable" content="yes">
