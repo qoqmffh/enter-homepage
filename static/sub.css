@@ -340,7 +340,7 @@
 .sp-board-list{ display:flex; flex-direction:column; }
 .sp-board-row{ display:flex; gap:16px; align-items:center; border-top:1px solid var(--hp-line); padding:18px 0; text-decoration:none; color:inherit; }
 .sp-board-row:last-child{ border-bottom:1px solid var(--hp-line); }
-.sp-board-row--pending{ cursor:default; opacity:.6; }
+.sp-board-row--pending{ opacity:.6; } /* 2026-12-08: cursor:default 제거 — 사이트 공통 주황 화살표 유지 */
 .sp-board-thumb{ width:88px; height:64px; flex:0 0 auto; border-radius:var(--radius-card); background:var(--hp-grey-bg); background-size:cover; background-position:center; }
 .sp-board-row-body{ flex:1 1 auto; min-width:0; }
 .sp-board-tag{ display:block; font-size:12px; font-weight:600; color:var(--hp-accent-text); text-transform:uppercase; letter-spacing:.04em; }
