@@ -72,6 +72,8 @@ jobs:
         # 이 단계를 맨 마지막으로 둔다.
         run: |
           set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git reset --hard -q HEAD
           git fetch origin master
           git checkout -q -B master-sync origin/master
