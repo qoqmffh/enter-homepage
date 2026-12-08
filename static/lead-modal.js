@@ -273,12 +273,19 @@
       });
     }).then(function (result) {
       submitBtn.textContent = SUBMIT_LABEL;
-      if (!result.res.ok || !result.data.ok) { showView('error'); return; }
+      if (!result.res.ok || !result.data.ok) {
+        // 유입추적 고도화 지시서(2026-12-08) §4 — 접수 전송 실패 기록(화면은 기존처럼
+        // 전화 안내로만 — showView('error')는 그대로, 사용자 경험 변경 없음).
+        if (window.ENTER_TRACK_EVENT) window.ENTER_TRACK_EVENT('form_error', { el_kind: 'server', loc: ctaLoc || '' });
+        showView('error');
+        return;
+      }
       showView('success');
       if (window.ENTER_TRACK) { window.ENTER_TRACK('generate_lead'); window.ENTER_TRACK('lead_submit'); }
       if (window.ENTER_TRACK_EVENT) window.ENTER_TRACK_EVENT('form_submit', { lead_id: result.data.id || null });
     }).catch(function () {
       submitBtn.textContent = SUBMIT_LABEL;
+      if (window.ENTER_TRACK_EVENT) window.ENTER_TRACK_EVENT('form_error', { el_kind: 'network', loc: ctaLoc || '' });
       showView('error');
     });
   });

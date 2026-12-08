@@ -192,10 +192,68 @@
   function flushEngage() {
     push('engage', { seq: pageSeq, active_sec: activeSeconds, max_scroll: maxScrollBucket });
   }
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') { flushEngage(); flush(); }
+
+  // ---------- 사이트 건강(지시서 §4) — 실사용 속도(LCP/CLS/INP, 지원 브라우저만) ----------
+  var perf = {};
+  try {
+    if (window.PerformanceObserver) {
+      var supported = PerformanceObserver.supportedEntryTypes || [];
+      if (supported.indexOf('largest-contentful-paint') !== -1) {
+        new PerformanceObserver(function (list) {
+          var entries = list.getEntries();
+          if (entries.length) perf.lcp = Math.round(entries[entries.length - 1].startTime);
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+      }
+      if (supported.indexOf('layout-shift') !== -1) {
+        perf.cls = 0;
+        new PerformanceObserver(function (list) {
+          list.getEntries().forEach(function (e) { if (!e.hadRecentInput) perf.cls += e.value; });
+        }).observe({ type: 'layout-shift', buffered: true });
+      }
+      if (supported.indexOf('event') !== -1) {
+        new PerformanceObserver(function (list) {
+          list.getEntries().forEach(function (e) {
+            if (e.interactionId && e.duration > (perf.inp || 0)) perf.inp = Math.round(e.duration);
+          });
+        }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
+      }
+    }
+  } catch (e) { /* 미지원 브라우저 — 조용히 무시 */ }
+  var perfSent = false;
+  function flushPerf() {
+    if (perfSent) return;
+    perfSent = true;
+    if (perf.lcp) push('perf', { el_kind: 'LCP', label: String(perf.lcp) });
+    if (perf.cls !== undefined) push('perf', { el_kind: 'CLS', label: String(Math.round(perf.cls * 1000) / 1000) });
+    if (perf.inp) push('perf', { el_kind: 'INP', label: String(perf.inp) });
+  }
+
+  // ---------- 사이트 건강 — 실사용 오류(window.onerror·unhandledrejection, 세션당 1회) ----------
+  var errSeenKey = 'enter_err_seen_' + sid;
+  var errSeen = [];
+  try { errSeen = JSON.parse(lsGet(errSeenKey) || '[]'); } catch (e) { errSeen = []; }
+  function reportError(kind, message, loc) {
+    var sig = kind + '|' + message + '|' + loc;
+    if (errSeen.indexOf(sig) !== -1) return;
+    errSeen.push(sig);
+    if (errSeen.length > 20) errSeen.shift();
+    lsSet(errSeenKey, JSON.stringify(errSeen));
+    push('error', { el_kind: kind, label: String(message || '').slice(0, 100), href: String(loc || '').slice(0, 500) });
+  }
+  window.addEventListener('error', function (e) {
+    if (!e || (!e.message && !e.error)) return;
+    reportError('js', e.message || (e.error && e.error.message) || '알 수 없는 오류', (e.filename || '') + ':' + (e.lineno || 0) + ':' + (e.colno || 0));
   });
-  window.addEventListener('pagehide', function () { flushEngage(); flush(); });
+  window.addEventListener('unhandledrejection', function (e) {
+    var reason = e && e.reason;
+    var message = (reason && reason.message) ? reason.message : String(reason);
+    reportError('promise', message, location.pathname);
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { flushEngage(); flushPerf(); flush(); }
+  });
+  window.addEventListener('pagehide', function () { flushEngage(); flushPerf(); flush(); });
 
   // ---------- 클릭 위임(지시서 §1-2 click/cta_open/contact/outbound) ----------
   function textLabel(el) {

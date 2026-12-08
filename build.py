@@ -1151,6 +1151,23 @@ def main():
             sitemap_entries.append((slug, lastmod, page_categories[slug]))
         print(f"  생성: {slug}.html")
 
+    # 유입추적 고도화 지시서(2026-12-08) §4 — 커스텀 404 페이지. GitHub Pages가 모든
+    # 매칭 안 되는 주소에 dist/404.html을 그대로 서빙한다(리다이렉트가 아니라 그 주소
+    # 그대로 보여주는 404 응답). content/pages.json의 일반 페이지가 아니라 pages 루프
+    # 밖에서 따로 렌더한다 — 사이트맵·고아페이지 검사·트레일링 슬래시 리다이렉트 스텁
+    # 전부 대상 아님(all_slugs에 "404"가 없어 자동으로 빠짐).
+    notfound_page = {"title": "페이지를 찾을 수 없습니다 — ENTER", "meta_description": "요청하신 페이지를 찾을 수 없습니다. ENTER 홈에서 다시 찾아보세요.", "noindex": True}
+    notfound_html = env.get_template("404.html").render(
+        site=site, page=notfound_page, slug="404", legal_text=site["legal_footer"],
+        blog_posts=blog_posts["pages"], stories=pages["stories"], menu_summaries=menu_summaries,
+        info_nav=info_nav, why_page=pages["why"], index_page=pages["index"], date_modified=today,
+        site_host=base_url.split("//")[-1],
+    )
+    notfound_html = add_cache_busting(notfound_html)
+    with open(os.path.join(DIST_DIR, "404.html"), "w", encoding="utf-8") as f:
+        f.write(notfound_html)
+    print("  생성: 404.html")
+
     if glossary_link_stats:
         total_links = sum(len(v) for v in glossary_link_stats.values())
         print(f"  용어 사전 자동 링크: {len(glossary_link_stats)}개 페이지, 총 {total_links}개")
