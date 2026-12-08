@@ -141,7 +141,7 @@ JS_BUNDLES = {
 # 어느 묶음에도 안 들어가지만 그 자체로 압축은 해야 하는 단일 파일(원래 이름 그대로 둠).
 STANDALONE_MINIFY = {
     "css": ["static/article.css", "static/sub.css", "static/home-ad.css", "static/mobile.css"],
-    "js": ["static/home-ad.js", "static/post-interactions.js", "static/voices-carousel.js"],
+    "js": ["static/home-ad.js", "static/post-interactions.js", "static/voices-carousel.js", "static/enter-track.js"],
 }
 # 묶음에만 들어가고 따로는 아무도 안 쓰는 원본 — dist에서 지운다(common.css 등은 어차피
 # 아무 페이지도 더는 직접 안 받지만, 안 지우면 쓸모없이 그대로 배포된다).
@@ -1007,7 +1007,7 @@ def main():
         "title": "개인정보처리방침 | ENTER",
         "meta_description": "ENTER(엔터) 유선전문총판의 개인정보처리방침 — 수집 항목, 이용 목적, 보관 기간, 파기 방법, 문의처를 안내합니다.",
         "date_published": "2026-11-10",
-        "date_modified": "2026-11-10",
+        "date_modified": "2026-12-08",
     }
     page_categories["privacy"] = "pages"
     page_source_file["privacy"] = "build.py"
@@ -1117,12 +1117,56 @@ def main():
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(html)
         main_text_map[slug] = extract_main_text(html)
+        # 트레일링 슬래시 404 수정 지시서(2026-12-08) — GitHub Pages는 slug.html만 서빙하고
+        # slug/ 요청(끝에 /)은 404를 낸다. 광고·문자 링크가 실수로 끝에 /를 붙이는 경우에
+        # 대비해 slug/index.html도 만든다 — 순수 리다이렉트 전용(본문을 통째로 복사하지
+        # 않음: 정적 에셋이 상대경로라 한 단계 더 깊은 폴더에서는 깨진다). 쿼리스트링·해시
+        # (광고 n_keyword 등)는 location.replace가 그대로 들고 간다. index 자신은 이미
+        # "/"가 디렉터리 루트라 대상에서 뺀다. *.html만 보는 금지어·고아페이지 검사는
+        # 이 하위 폴더 파일을 애초에 보지 않는다(별도 제외 처리 불필요).
+        if slug != "index":
+            redirect_target = f"/{slug}"
+            redirect_title = xml_escape.escape(page.get("title", site["site_name"]))
+            redirect_html = (
+                "<!doctype html>\n"
+                "<html lang=\"ko\"><head><meta charset=\"utf-8\">\n"
+                f"<meta http-equiv=\"refresh\" content=\"0; url={redirect_target}\">\n"
+                f"<link rel=\"canonical\" href=\"{redirect_target}\">\n"
+                "<meta name=\"robots\" content=\"noindex, nofollow\">\n"
+                f"<title>{redirect_title}</title>\n"
+                "</head><body>\n"
+                f"<script>location.replace({json.dumps(redirect_target)} + location.search + location.hash);</script>\n"
+                f"<p><a href=\"{redirect_target}\">{redirect_title}</a></p>\n"
+                "</body></html>\n"
+            )
+            redirect_dir = os.path.join(DIST_DIR, slug)
+            os.makedirs(redirect_dir, exist_ok=True)
+            with open(os.path.join(redirect_dir, "index.html"), "w", encoding="utf-8") as f:
+                f.write(redirect_html)
         # §B-6 — why.html 자체는 계속 만들되(리디렉션 스텁 — 직접 들어오는 링크·오래된
         # 북마크 대비), 사이트맵엔 안 넣는다(이제 진짜 콘텐츠는 index에 있다).
         # 인트로분리_지시서(2026-12-03) §1 — summary도 noindex 전용 페이지라 같이 제외.
-        if slug not in ("why", "summary"):
+        # 광고랜딩 지시서(2026-12-07) — apply는 광고·링크 전용 페이지라 검색엔진용이 아님.
+        if slug not in ("why", "summary", "apply"):
             sitemap_entries.append((slug, lastmod, page_categories[slug]))
         print(f"  생성: {slug}.html")
+
+    # 유입추적 고도화 지시서(2026-12-08) §4 — 커스텀 404 페이지. GitHub Pages가 모든
+    # 매칭 안 되는 주소에 dist/404.html을 그대로 서빙한다(리다이렉트가 아니라 그 주소
+    # 그대로 보여주는 404 응답). content/pages.json의 일반 페이지가 아니라 pages 루프
+    # 밖에서 따로 렌더한다 — 사이트맵·고아페이지 검사·트레일링 슬래시 리다이렉트 스텁
+    # 전부 대상 아님(all_slugs에 "404"가 없어 자동으로 빠짐).
+    notfound_page = {"title": "페이지를 찾을 수 없습니다 — ENTER", "meta_description": "요청하신 페이지를 찾을 수 없습니다. ENTER 홈에서 다시 찾아보세요.", "noindex": True}
+    notfound_html = env.get_template("404.html").render(
+        site=site, page=notfound_page, slug="404", legal_text=site["legal_footer"],
+        blog_posts=blog_posts["pages"], stories=pages["stories"], menu_summaries=menu_summaries,
+        info_nav=info_nav, why_page=pages["why"], index_page=pages["index"], date_modified=today,
+        site_host=base_url.split("//")[-1],
+    )
+    notfound_html = add_cache_busting(notfound_html)
+    with open(os.path.join(DIST_DIR, "404.html"), "w", encoding="utf-8") as f:
+        f.write(notfound_html)
+    print("  생성: 404.html")
 
     if glossary_link_stats:
         total_links = sum(len(v) for v in glossary_link_stats.values())
@@ -1285,7 +1329,10 @@ def main():
     print("  생성: llms.txt")
 
     llms_full_lines = [llms_txt, "---", ""]
+    # 광고랜딩 지시서(2026-12-07) — apply는 광고·링크 전용 페이지라 AI 검색 대응 파일에서도 제외.
     for s, p in pages.items():
+        if s == "apply":
+            continue
         llms_full_lines.append(f"## {p.get('title', s)}")
         llms_full_lines.append(f"URL: {page_url(s)}")
         if date_modified_map.get(s):
@@ -1367,7 +1414,9 @@ def main():
     # A34-2: 고아 페이지(내부 링크 없는 dist 페이지) 검사
     # §B-6 — why는 일부러 href="/#why"(해시)로만 걸려 있어 href="/slug" 정규식에 안 걸린다.
     # 실제로는 메뉴·푸터·본문 전부가 링크하므로(해시만 다를 뿐) 고아가 아니다 — 제외.
-    orphans = [s for s in find_orphan_pages(DIST_DIR, all_slugs) if s != "why"]
+    # 광고랜딩 지시서(2026-12-07) — apply는 일부러 내부 링크가 없는 광고·링크 전용
+    # 페이지라 고아로 잡혀도 정상이다(제외).
+    orphans = [s for s in find_orphan_pages(DIST_DIR, all_slugs) if s not in ("why", "apply")]
     # index는 모든 페이지가 '정상적으로' 링크 안 할 수 있는 시작점이라 제외하지 않고 그대로 보고하되,
     # 실제로는 헤더 로고(a.hp-brand)가 모든 페이지에서 index.html로 링크하므로 보통 고아가 아니다.
     if orphans:

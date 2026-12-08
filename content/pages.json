@@ -4123,5 +4123,28 @@
         "cta_secondary": "전화 010-2222-4183"
       }
     }
+  },
+  "apply": {
+    "template": "landing_apply.html",
+    "title": "정책 받기 | ENTER(엔터) 유선전문총판",
+    "meta_description": "ENTER(엔터) 유선전문총판 — 판매점·대리점 대상 유선(인터넷) 도매. 상호명과 연락처만 남기면 담당자 확인 후 다음 날 아침부터 정책표를 보내드립니다.",
+    "date_published": "2026-12-07",
+    "date_modified": "2026-12-07",
+    "noindex": true,
+    "lead_autoopen": true,
+    "headline_lines": ["매일 아침 정책표를", "먼저 보내드립니다."],
+    "subline": "ENTER(엔터) 유선전문총판 — 판매점·대리점 대상 유선(인터넷) 도매",
+    "stats": [
+      {"value": "16년", "label": "업력"},
+      {"value": "3,000곳", "label": "거래처"},
+      {"value": "0회", "label": "정산 지연", "desc": "최근 90회 기준"}
+    ],
+    "steps": [
+      {"num": "1", "text": "상호명·연락처 남기기"},
+      {"num": "2", "text": "담당자 확인 연락"},
+      {"num": "3", "text": "매일 아침 정책표 수신"}
+    ],
+    "cta_label": "정책 받기 신청",
+    "bottom_link_label": "ENTER가 어떤 곳인지 먼저 보기 →"
   }
 }

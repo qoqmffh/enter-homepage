@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{# 광고랜딩 지시서(2026-12-07) — 네이버 파워링크 등 광고의 연결 URL 전용 페이지.
+   noindex·사이트맵/llms/고아페이지 검사·헤더메뉴 제외는 build.py·content/pages.json의
+   apply 항목(noindex, lead_autoopen)이 맡는다. 모달 자동 열림은 base.html의 body
+   data-lead-autoopen 속성 + static/lead-modal.js가 맡는다(이 템플릿은 모달을 직접
+   열지 않는다). 본문은 모달 뒤에 실제로 깔리는 콘텐츠(네이버 광고 검수 대상). #}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/sub.css">
+<style>
+#apply-landing{ padding:48px 0 56px; }
+#apply-landing .wrap{ max-width:620px; background-image:none; }
+#apply-landing .apply-stats{ margin-top:28px; }
+#apply-landing .apply-steps{ list-style:none; margin:28px 0 0; padding:0; display:flex; flex-direction:column; gap:14px; }
+#apply-landing .apply-steps li{ display:flex; align-items:baseline; gap:10px; font-size:15px; color:var(--hp-ink); }
+#apply-landing .apply-step-num{ flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:var(--hp-grey-bg); color:var(--hp-ink); font-size:13px; font-weight:700; line-height:24px; text-align:center; }
+#apply-landing .apply-step-arrow{ color:var(--hp-grey); margin-left:auto; }
+#apply-landing .apply-cta{ margin-top:32px; display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+#apply-landing .apply-cta .hp-pill{ font-size:17px; padding:16px 32px; }
+#apply-landing .apply-tel{ font-size:14px; font-weight:600; color:var(--hp-ink); }
+#apply-landing .apply-bottom-link{ margin-top:28px; }
+#apply-landing .apply-bottom-link a{ font-size:14px; color:var(--hp-grey); text-decoration:underline; }
+@media (max-width:639px){
+  #apply-landing{ padding:32px 0 40px; }
+  #apply-landing .apply-cta{ flex-direction:column; align-items:stretch; }
+  #apply-landing .apply-cta .hp-pill{ width:100%; }
+  #apply-landing .apply-tel{ text-align:center; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section id="apply-landing">
+  <div class="wrap">
+    <div class="eyebrow">ENTER 유선전문총판</div>
+    <h1>{{ page.headline_lines[0] }}<br>{{ page.headline_lines[1] }}</h1>
+    <p class="lead">{{ page.subline }}</p>
+
+    <div class="sp-num-grid apply-stats">
+      {% for f in page.stats %}
+      <div class="sp-num-card">
+        <span class="sp-num-value"{% if f.value | countable %} data-count{% endif %}>{{ f.value }}</span>
+        <span class="sp-num-label">{{ f.label }}</span>
+        {% if f.desc %}<p class="sp-num-desc">{{ f.desc }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <ol class="apply-steps">
+      {% for s in page.steps %}
+      <li>
+        <span class="apply-step-num">{{ s.num }}</span>
+        <span>{{ s.text }}</span>
+        {% if not loop.last %}<span class="apply-step-arrow" aria-hidden="true">→</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+
+    <div class="apply-cta">
+      <a class="hp-pill hp-pill--primary" href="#lead" data-lead-trigger>{{ page.cta_label }}</a>
+      <a class="apply-tel" href="tel:{{ site.phone }}">전화 {{ site.phone }}</a>
+    </div>
+
+    <p class="apply-bottom-link"><a href="{{ page_href('why') }}">{{ page.bottom_link_label }}</a></p>
+  </div>
+</section>
+{% endblock %}

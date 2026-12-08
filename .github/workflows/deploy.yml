@@ -13,6 +13,7 @@ on:
       - 'static/**'
       - 'templates/**'
       - 'build.py'
+  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -58,10 +59,23 @@ jobs:
           git commit -q -m "자동 배포: ${{ github.sha }}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages-deploy:gh-pages
 
-      - name: master를 subpages와 맞춤
-        run: |
-          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:master
-
       - name: IndexNow 알림(선택, 실패해도 배포는 이미 끝난 상태)
         continue-on-error: true
         run: python scripts/indexnow_notify.py
+
+      - name: master를 subpages와 맞춤
+        # 단순 push가 아니라 병합: master에는 subpages를 거치지 않고 직접 올라간
+        # 파일(예: .github/workflows/ads-cron.yml — 스케줄 트리거는 기본 브랜치에서만
+        # 돌아서 master에만 있음)이 있을 수 있어서, 그걸 밀어내지 않고 같이 들고 간다.
+        # git reset --hard로 먼저 "사이트 빌드" 단계가 만든(커밋 안 된) 작업트리 변경을
+        # 버려야 브랜치 전환이 된다 — IndexNow가 그 결과물을 다 읽은 뒤에만 버리도록
+        # 이 단계를 맨 마지막으로 둔다.
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git reset --hard -q HEAD
+          git fetch origin master
+          git checkout -q -B master-sync origin/master
+          git merge -q --no-edit "${{ github.sha }}" -m "자동 배포: subpages 병합(${{ github.sha }})"
+          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" master-sync:master
