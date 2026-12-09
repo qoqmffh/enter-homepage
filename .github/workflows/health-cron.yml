@@ -1,0 +1,79 @@
+# 관리자 백업/감시 지시서(2026-12-08) ② 서버 감시 — 10분마다 system_health.php 호출.
+# enter-homepage 저장소 "기본 브랜치(master)"의 .github/workflows/health-cron.yml 로
+# 복사해서 쓴다(스케줄 워크플로는 기본 브랜치에 있어야 돈다 — ads-cron.yml과 같은 이유).
+# 필요한 Secrets(저장소 Settings > Secrets and variables > Actions):
+#   HEALTH_CHECK_TOKEN — admin-server config/secrets.local.php의 같은 이름 값
+#   ADMIN_URL          — ads-cron/backup-cron과 같은 값(끝에 / 없이) 재사용
+# 저장소가 public이라 토큰·주소는 반드시 Secrets로만.
+#
+# 동작: curl -f로 상세 응답을 받아온다(실패하면 HTTP 코드가 4xx/5xx라 curl -f 자체가
+# 비정상 종료 → 이 스텝이 실패로 표시됨). 연속 실패에서 Issue를 "health-alert" 라벨로
+# 중복 없이 1개만 열고, 정상으로 돌아오면 그 Issue를 자동으로 닫는다.
+# 토큰·장애 내용은 저장소가 public이라도 이 워크플로 로그/Issue 본문에 값 자체를
+# 그대로 남기지 않는다(응답 바디는 로그에 남지만 토큰은 쿼리스트링이라 Actions가
+# Secrets 값을 자동으로 ***로 마스킹한다).
+name: health-cron
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: health-cron
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: label 보장
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh label create health-alert --color d73a4a --force --repo "$GITHUB_REPOSITORY"
+
+      - name: Call admin system_health.php
+        id: health
+        env:
+          ADMIN_URL: ${{ secrets.ADMIN_URL }}
+          TOKEN: ${{ secrets.HEALTH_CHECK_TOKEN }}
+        run: |
+          set +e
+          curl -fsS --max-time 30 "$ADMIN_URL/api/system_health.php?token=$TOKEN" -o /tmp/health.json
+          CODE=$?
+          cat /tmp/health.json 2>/dev/null || true
+          if [ $CODE -ne 0 ]; then
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "healthy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Issue 열기(장애 감지, 중복 방지)
+        if: steps.health.outputs.healthy == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          EXISTING=$(gh issue list --repo "$GITHUB_REPOSITORY" --label health-alert --state open --json number --jq '.[0].number')
+          if [ -z "$EXISTING" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "[서버 감시] 상태 점검 실패" --label health-alert --body "system_health.php가 실패를 응답했습니다. 관리자 설정 > 서버 감시(또는 홈 화면 상단 배너)에서 확인하세요. ($(date -u +%Y-%m-%dT%H:%M:%SZ) UTC, 이 실행: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+          else
+            echo "이미 열린 장애 Issue #$EXISTING 있음 — 중복 생성 안 함"
+          fi
+
+      - name: Issue 닫기(복구 감지)
+        if: steps.health.outputs.healthy == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          EXISTING=$(gh issue list --repo "$GITHUB_REPOSITORY" --label health-alert --state open --json number --jq '.[0].number')
+          if [ -n "$EXISTING" ]; then
+            gh issue close "$EXISTING" --repo "$GITHUB_REPOSITORY" --comment "복구됨 — 상태 점검 정상 ($(date -u +%Y-%m-%dT%H:%M:%SZ) UTC)"
+          fi
+
+      - name: 실패 시 워크플로 자체도 실패 처리
+        if: steps.health.outputs.healthy == 'false'
+        run: exit 1
