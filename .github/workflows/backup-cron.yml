@@ -1,0 +1,44 @@
+# DB 백업 지시서(2026-12-08) ① — 매일 새벽 4시(KST) DB 백업 + daily_stats 채우기 트리거.
+# enter-homepage 저장소 "기본 브랜치(master)"의 .github/workflows/backup-cron.yml 로
+# 복사해서 쓴다(스케줄 워크플로는 기본 브랜치에 있어야 돈다 — ads-cron.yml과 같은 이유).
+# 필요한 Secrets(저장소 Settings > Secrets and variables > Actions):
+#   BACKUP_CRON_TOKEN — admin-server config/secrets.local.php의 같은 이름 값
+#   ADMIN_URL         — ads-cron과 같은 값(https://ehao0584.mycafe24.com, 끝에 / 없이) 재사용
+# 저장소가 public이라 토큰·주소는 반드시 Secrets로만.
+# 표가 많아 한 번에 안 끝나면(status: "partial") backup_run.php가 바로 그렇게 응답하므로
+# 여기서 몇 번 더 불러 이어간다(최대 5회, 매 호출 사이 10초).
+name: backup-cron
+
+on:
+  schedule:
+    - cron: '0 19 * * *' # 19:00 UTC = 04:00 KST
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: backup-cron
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Call admin backup_run.php (이어서 처리될 때까지 재시도)
+        env:
+          ADMIN_URL: ${{ secrets.ADMIN_URL }}
+          TOKEN: ${{ secrets.BACKUP_CRON_TOKEN }}
+        run: |
+          set -e
+          for i in 1 2 3 4 5; do
+            RESPONSE=$(curl -fsS --max-time 280 "$ADMIN_URL/api/backup_run.php?token=$TOKEN")
+            echo "시도 $i: $RESPONSE"
+            STATUS=$(echo "$RESPONSE" | grep -o '"status":"[a-z]*"' | head -1 | cut -d'"' -f4)
+            if [ "$STATUS" != "partial" ]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "5번 시도 후에도 partial 상태 — 다음 날 크론이 이어받거나 수동 확인 필요"
+          exit 1
