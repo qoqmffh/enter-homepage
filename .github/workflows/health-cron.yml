@@ -15,8 +15,7 @@
 name: health-cron
 
 on:
-  schedule:
-    - cron: '*/10 * * * *'
+  # 2026-12-09: 예약 실행은 cron-job.org(외부 크론)로 옮김 — 여기서는 수동 실행용으로만 남김.
   workflow_dispatch:
 
 permissions:
