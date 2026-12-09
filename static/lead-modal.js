@@ -70,6 +70,37 @@
   var SUBMIT_LABEL = submitBtn.textContent;
   var lastFocused = null;
 
+  // 관리자 백업/감시 지시서(2026-12-08) §사이트 쪽 소수정 — 접수 전송 실패 시 localStorage에
+  // 보관해 두고, 다음 방문(페이지 로드) 때 조용히 한 번 재전송한다. 전화·문자 안내 화면은
+  // 기존 그대로(이 재전송은 백그라운드일 뿐 UX를 바꾸지 않는다).
+  var PENDING_LEAD_KEY = 'enter_pending_lead_v1';
+  function stashPendingLead(payload) {
+    try { localStorage.setItem(PENDING_LEAD_KEY, JSON.stringify(payload)); } catch (e) { /* 조용히 무시 */ }
+  }
+  function retryPendingLeadIfAny() {
+    if (!SITE.leadEndpoint) return;
+    var raw;
+    try { raw = localStorage.getItem(PENDING_LEAD_KEY); } catch (e) { return; }
+    if (!raw) return;
+    var payload;
+    try { payload = JSON.parse(raw); } catch (e) { try { localStorage.removeItem(PENDING_LEAD_KEY); } catch (e2) {} return; }
+    payload.delayed_submit = true;
+    fetch(SITE.leadEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { res: res, data: data };
+      });
+    }).then(function (result) {
+      if (result.res.ok && result.data.ok) {
+        try { localStorage.removeItem(PENDING_LEAD_KEY); } catch (e) { /* 조용히 무시 */ }
+      }
+      // 실패하면 다음 방문 때 다시 시도하도록 그대로 둔다.
+    }).catch(function () { /* 다음 방문 때 재시도 */ });
+  }
+
   function showView(name) {
     Object.keys(views).forEach(function (k) {
       if (views[k]) views[k].hidden = (k !== name);
@@ -277,6 +308,7 @@
         // 유입추적 고도화 지시서(2026-12-08) §4 — 접수 전송 실패 기록(화면은 기존처럼
         // 전화 안내로만 — showView('error')는 그대로, 사용자 경험 변경 없음).
         if (window.ENTER_TRACK_EVENT) window.ENTER_TRACK_EVENT('form_error', { el_kind: 'server', loc: ctaLoc || '' });
+        stashPendingLead(payload);
         showView('error');
         return;
       }
@@ -286,6 +318,7 @@
     }).catch(function () {
       submitBtn.textContent = SUBMIT_LABEL;
       if (window.ENTER_TRACK_EVENT) window.ENTER_TRACK_EVENT('form_error', { el_kind: 'network', loc: ctaLoc || '' });
+      stashPendingLead(payload);
       showView('error');
     });
   });
@@ -308,6 +341,8 @@
       new URLSearchParams(location.search).get('lead') === 'open';
     if (autoOpen) open(null, { autoOpen: true });
   } catch (e) { /* 조용히 무시 */ }
+
+  retryPendingLeadIfAny();
 
   window.ENTER_LEAD_MODAL = { open: open, close: close };
 })();
