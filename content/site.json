@@ -8,6 +8,7 @@
   "lead_endpoint": "https://ehao0584.mycafe24.com/api/lead.php",
   "visit_endpoint": "https://ehao0584.mycafe24.com/api/visit.php",
   "collect_endpoint": "https://ehao0584.mycafe24.com/api/collect.php",
+  "go_endpoint": "https://ehao0584.mycafe24.com/go.php",
   "lead_form_enabled": true,
   "consult_enabled": false,
   "google_verify": "nt_En3bZdbAeOCELge02ilb1QQT6p8wMLYRm82tFxMs",

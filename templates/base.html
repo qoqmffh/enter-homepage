@@ -37,9 +37,20 @@
    두면 gtag.js 자체가 아무 것도 전송하지 않는데, 그 변수는 gtag.js 스크립트 태그가
    실행되기 전에 미리 있어야 하므로 <head> 맨 위, 아래 방문 기록 스크립트보다도 먼저
    둔다(둘 다 이 블록 뒤라 ENTER_EXCLUDED를 그대로 읽을 수 있음). #}
+{# 추적 링크 짧은 주소(2026-12-10, 관리자 > 마케팅 > 추적 링크) — 유선도매.kr/go/코드는 GitHub Pages에
+   없는 주소라 404.html이 열린다. 여기서 GA·방문 기록이 돌기 전에(제외 표시로 막고) 관리자 서버
+   go.php로 넘기면, go.php가 클릭 수를 올리고 utm이 붙은 진짜 도착 페이지로 다시 보낸다. 새 링크를
+   만들 때 사이트를 다시 배포할 필요가 없다. #}
 <script>
 (function () {
   try {
+    var gm = location.pathname.match(/^\/go\/([A-Za-z0-9]{3,12})\/?$/);
+    if (gm) {
+      window.ENTER_EXCLUDED = true;
+      {% if site.ga_id %}window['ga-disable-{{ site.ga_id }}'] = true;{% endif %}
+      location.replace('{{ site.go_endpoint }}?c=' + gm[1].toLowerCase());
+      return;
+    }
     var p = new URLSearchParams(location.search);
     if (p.has('exclude_me')) {
       if (p.get('exclude_me') === '0') {
