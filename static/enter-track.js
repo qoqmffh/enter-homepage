@@ -172,14 +172,23 @@
   // 포인터·스크롤·키 입력 중 하나라도 처음 일어나면 세션당 1번만 'human'을 보낸다.
   // 관리자 쪽 봇 판정(이 이벤트가 한 번도 없으면 봇 의심 후보)에 쓰인다.
   var humanSent = lsGet('enter_human_sid') === sid;
-  function markHuman() {
+  // 1210 단서 — 무엇으로 처음 움직였는지(마우스/터치/펜/스크롤/키)를 label로 남긴다.
+  function humanKind(e) {
+    if (!e) return '';
+    if (e.pointerType) return e.pointerType === 'touch' || e.pointerType === 'pen' ? e.pointerType : 'mouse';
+    if (e.type === 'touchstart') return 'touch';
+    if (e.type === 'keydown') return 'key';
+    if (e.type === 'scroll') return 'scroll';
+    return '';
+  }
+  function markHuman(e) {
     if (humanSent) return;
     humanSent = true;
     lsSet('enter_human_sid', sid);
     ['pointerdown', 'pointermove', 'scroll', 'keydown', 'touchstart'].forEach(function (evt) {
       window.removeEventListener(evt, markHuman, { passive: true, capture: true });
     });
-    push('human', {});
+    push('human', { label: humanKind(e) });
     flush();
   }
   if (!humanSent) {
