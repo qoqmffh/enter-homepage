@@ -365,6 +365,18 @@ def faq_main_entity(items):
 _git_date_cache = {}
 
 
+def hop_script(target):
+    """1211 출처 보존 — 리디렉트 스텁(slug/index.html, why.html)을 거치면 도착 페이지의 document.referrer가
+    스텁 주소(우리 도메인)로 바뀌어 원래 출처(구글·네이버)가 사라진다. 넘기기 직전 원래 리퍼러를 같은 탭
+    sessionStorage(enter_hop)에 적어 두면 enter-track.js가 도착 페이지에서 그걸 쓴다(15초 안·도착 경로가
+    target과 같을 때만). 스텁이 두 번 이어지면(/why/ → /why → /) 앞 스텁이 적은 원래 값을 이어받는다."""
+    return (
+        "try{var r=document.referrer||'',o=JSON.parse(sessionStorage.getItem('enter_hop')||'null');"
+        "if(o&&o.to===location.pathname&&Date.now()-o.t<15000&&(r===''||r.indexOf(location.origin+'/')===0))r=o.r;"
+        "sessionStorage.setItem('enter_hop',JSON.stringify({r:r,to:" + json.dumps(target) + ",t:Date.now()}))}catch(e){}"
+    )
+
+
 def git_last_modified_date(rel_path):
     """content 파일의 git 마지막 커밋 날짜(YYYY-MM-DD) — 개별 글에 date_modified가 없을 때
     쓰는 대체값(A01-4). 항목별로 git blame까지 뜨는 건 너무 느려서, "이 항목이 들어있는
@@ -1052,6 +1064,7 @@ def main():
     env.filters["breadcrumb_ld"] = breadcrumb_ld
     env.filters["mobile_break"] = mobile_break
     env.globals["page_url"] = page_url
+    env.globals["hop_script"] = hop_script
     env.globals["page_href"] = page_href
     # A30-1/A30-2(마케팅 P0 2026-11-10) — tojson 기본값(ensure_ascii=True)이면
     # JSON-LD 속 한글이 \uXXXX로 이스케이프된다. 사람이 읽을 수 있게 끈다.
@@ -1135,7 +1148,8 @@ def main():
                 "<meta name=\"robots\" content=\"noindex, nofollow\">\n"
                 f"<title>{redirect_title}</title>\n"
                 "</head><body>\n"
-                f"<script>location.replace({json.dumps(redirect_target)} + location.search + location.hash);</script>\n"
+                # 1211 출처 보존 — hop_script() 설명 참고
+                f"<script>{hop_script(redirect_target)}location.replace({json.dumps(redirect_target)} + location.search + location.hash);</script>\n"
                 f"<p><a href=\"{redirect_target}\">{redirect_title}</a></p>\n"
                 "</body></html>\n"
             )

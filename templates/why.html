@@ -7,6 +7,9 @@
    이동"으로 처리하는 방법(0초 지연). JS 없이도 동작해서 오래된 북마크·외부 링크를
    안전하게 홈의 #why로 보낸다. #}
 {% block extra_head %}
+{# 1211 출처 보존 — 넘기기 전에 원래 리퍼러를 enter_hop에 적고 바로 이동(쿼리 유지). 이 스텁 자체는
+   추적하지 않는다(ENTER_HOP_PAGE) — 도착한 홈이 원래 출처로 세션을 연다. meta refresh는 JS 꺼진 경우 대비. #}
+<script>window.ENTER_HOP_PAGE=1;{{ hop_script('/') | safe }}location.replace('/'+location.search+'#why');</script>
 <meta http-equiv="refresh" content="0;url=/#why">
 {% endblock %}
 
