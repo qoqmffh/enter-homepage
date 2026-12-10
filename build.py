@@ -1007,7 +1007,7 @@ def main():
         "title": "개인정보처리방침 | ENTER",
         "meta_description": "ENTER(엔터) 유선전문총판의 개인정보처리방침 — 수집 항목, 이용 목적, 보관 기간, 파기 방법, 문의처를 안내합니다.",
         "date_published": "2026-11-10",
-        "date_modified": "2026-12-08",
+        "date_modified": "2026-12-10",
     }
     page_categories["privacy"] = "pages"
     page_source_file["privacy"] = "build.py"
