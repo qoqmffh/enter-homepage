@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- 재구성_지시서(2026-12-03 §1) — 윈도우 기본 화살표와 같은 모양, 채움만 주황(#E5702A).
+       핫스팟(0,0)이 화살표 끝과 겹치게 끝점을 캔버스 모서리에 붙였다. -->
+  <path d="M1,1 L1,18.5 L5,15 L7,21.5 L10,20.3 L7.2,13.8 L15,13.6 Z"
+        fill="#E5702A" stroke="#FFFFFF" stroke-width="1.1" stroke-linejoin="round"/>
+</svg>
