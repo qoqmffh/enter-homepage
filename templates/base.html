@@ -106,6 +106,30 @@
   })();
 </script>
 {% endif %}
+{#- 네이버 애널리틱스(2026-12-10) — site.json의 naver_wa(발급 ID)가 비어 있으면 아무것도
+   안 나간다. 관리자 제외 기기(?exclude_me=1 → localStorage enter_exclude_me, 위 블록이
+   window.ENTER_EXCLUDED로 표시)에서는 wcslog.js를 아예 받지 않는다. 공식 설치 코드
+   (wcslog.js + wcs_add["wa"] + wcs_do())와 같은 순서를, GA4처럼 첫 화면 뒤(load 이후)에 실행. #}
+{%- if site.naver_wa %}
+<script>
+  (function () {
+    if (window.ENTER_EXCLUDED) return;
+    function loadWcs() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://wcs.naver.net/wcslog.js';
+      s.onload = function () {
+        if (!window.wcs_add) window.wcs_add = {};
+        window.wcs_add['wa'] = '{{ site.naver_wa }}';
+        if (window.wcs) window.wcs_do();
+      };
+      document.head.appendChild(s);
+    }
+    if (document.readyState === 'complete') loadWcs();
+    else window.addEventListener('load', loadWcs);
+  })();
+</script>
+{%- endif %}
 {# GA4 전환 이벤트(지시서 2026-11-16 §5)의 tel:/문자 클릭 위임은 유입추적 고도화
    지시서(2026-12-08)로 static/enter-track.js의 클릭 위임 하나로 합쳤다(그 안에서
    gtag('click_phone'/'click_sms')도 그대로 보낸다 — GA4 쪽 이벤트명·동작 변화 없음).
