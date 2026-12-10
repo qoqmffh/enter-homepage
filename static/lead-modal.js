@@ -273,7 +273,8 @@
       phone: phoneInput.value.replace(/[^0-9]/g, ''),
       session_id: ctx.sid || '',
       vid: ctx.vid || '',
-      referrer: document.referrer || '',
+      // 1211 — 세션을 연 페이지의 원래 리퍼러(사이트 안 이동이면 document.referrer는 우리 주소라 유입경로가 안 됨)
+      referrer: (typeof ctx.sessRef === 'string' ? ctx.sessRef : (document.referrer || '')),
       utm_source: qp.get('utm_source') || '',
       utm_medium: qp.get('utm_medium') || '',
       utm_campaign: qp.get('utm_campaign') || '',

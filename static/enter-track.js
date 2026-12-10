@@ -7,6 +7,7 @@
 (function () {
   'use strict';
   if (window.ENTER_EXCLUDED) return;
+  if (window.ENTER_HOP_PAGE) return; // 1211 — 리디렉트 스텁(why.html)은 기록 안 함, 도착 페이지가 기록
 
   var SITE = window.ENTER_SITE || {};
   var ENDPOINT = SITE.collectEndpoint || '';
@@ -107,8 +108,27 @@
   lsSet('enter_page_seq', String(pageSeq));
   lsSet('enter_last_path', location.pathname);
 
+  // 1211 출처 보존 — 리디렉트 스텁(/about/, /why.html 등)을 거쳐 왔으면 document.referrer는 스텁
+  // 주소다. 스텁이 넘기기 직전 적어 둔 원래 리퍼러(enter_hop)를 쓴다 — 같은 탭·15초 안·도착 경로가
+  // 스텁이 보낸 곳과 같고·지금 리퍼러가 우리 사이트이거나 빈 경우만(그 밖엔 진짜 리퍼러 그대로).
+  var landingRef = document.referrer || '';
+  try {
+    var hopRaw = sessionStorage.getItem('enter_hop');
+    if (hopRaw) {
+      sessionStorage.removeItem('enter_hop');
+      var hop = JSON.parse(hopRaw);
+      var refIsOwn = landingRef === '' || landingRef.indexOf(location.origin + '/') === 0;
+      if (hop && typeof hop.r === 'string' && now - (hop.t || 0) < 15000 && hop.to === location.pathname && refIsOwn) {
+        landingRef = hop.r;
+      }
+    }
+  } catch (e) { /* sessionStorage 막힘 — 그냥 document.referrer */ }
+  // 세션을 연 페이지의 원래 리퍼러 — 접수 폼이 "유입경로"로 보낸다(지금 페이지 리퍼러는 사이트 안 이동이라 우리 주소).
+  if (isNewSession) lsSet('enter_sess_ref', landingRef);
+  var sessRef = isNewSession ? landingRef : (lsGet('enter_sess_ref') || '');
+
   var ctx = {
-    referrer: document.referrer || '',
+    referrer: landingRef,
     landing_path: location.pathname,
     raw_query: maskPhoneLike(location.search || ''),
     screen: window.innerWidth + 'x' + window.innerHeight,
@@ -116,7 +136,7 @@
   };
   for (var k in urlVals) { if (urlVals[k]) ctx[k] = urlVals[k]; }
 
-  window.ENTER_TRACK_CTX = { vid: vid, sid: sid, visitNo: visitNo };
+  window.ENTER_TRACK_CTX = { vid: vid, sid: sid, visitNo: visitNo, sessRef: sessRef };
 
   // ---------- 위치 이름표(data-track-loc 또는 가장 가까운 section id) ----------
   function resolveLoc(el) {
