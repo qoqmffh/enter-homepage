@@ -391,7 +391,7 @@
     ],
     "meta_description": "인터넷·유선 정책(판매점 도매 정책)은 정책·정산·답변 속도로 비교합니다. 거래처 3,000곳, 월 평균 4,000건, 정산 지연 0회 — ENTER를 고르는 이유를 숫자로 보여드립니다.",
     "date_published": "2026-10-19",
-    "date_modified": "2026-11-25",
+    "date_modified": "2026-12-18",
     "confirm_sources": [
       {"label": "과학기술정보통신부 「초고속인터넷 사업자별 회선 수」(KOSIS 국가통계포털, 2026년 7월 수록)", "url": "https://kosis.kr/serviceInfo/newContrainDataDetail.do?boardIdx=1998012&boardOrgId=127"},
       {"label": "한국통신사업자연합회(KTOA) 통계", "url": "http://stat.ktoa.or.kr/02_service/service_03_client.asp"}
@@ -3810,7 +3810,7 @@
     "h2_proof_question": "언제부터 유선 도매를 했나요?",
     "meta_description": "ENTER는 유선(인터넷·IPTV) 분야에서 (유)위드컴퍼니가 운영하는 유선전문총판입니다. 2010년 LG U+ 대리점으로 시작해 16년, 거래처 3,000곳과 함께합니다. 인증과 수상 실적을 소개합니다.",
     "date_published": "2026-10-19",
-    "date_modified": "2026-11-18",
+    "date_modified": "2026-12-18",
     "sub": {
       "hero": {
         "label": "회사소개",
